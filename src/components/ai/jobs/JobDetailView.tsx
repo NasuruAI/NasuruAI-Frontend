@@ -48,6 +48,7 @@ function Similar({ id }: { id: string }) {
               fit={job.fit}
               postedAt={job.posted_at ?? undefined}
               href={`/ai/jobs/${job.id}`}
+              credit={<SourceCredit job={job} />}
             />
           </li>
         ))}
