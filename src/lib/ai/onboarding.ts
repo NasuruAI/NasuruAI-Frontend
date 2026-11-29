@@ -9,6 +9,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiErrorFrom } from "@/lib/api";
 import { ai, unwrap } from "./client";
 import type { components } from "./schema";
 import { shellKeys } from "./shell";
@@ -52,6 +53,46 @@ export const onboardingKeys = {
 /** A document still being read by the model. */
 export function isReading(document: CandidateDocument): boolean {
   return document.status === "uploaded" || document.status === "extracting";
+}
+
+/** Human labels for each kind of document a candidate can upload. */
+export const DOCUMENT_KIND_LABEL: Record<DocumentKind, string> = {
+  cv: "CV",
+  degree_certificate: "Degree certificate",
+  transcript: "Transcript",
+  passport_bio: "Passport",
+  language_test: "Language test",
+  bank_statement: "Bank statement",
+  tb_certificate: "TB certificate",
+  police_certificate: "Police certificate",
+  offer_letter: "Offer letter",
+  visa: "Visa",
+  other: "Document",
+};
+
+/**
+ * Fetch a stored document and hand it to the browser to save. The download
+ * endpoint is owner-only and authenticated (bearer token), so it cannot be a
+ * plain link: we fetch the decrypted bytes through the session client, then
+ * trigger a save from the resulting blob.
+ */
+export async function downloadCandidateDocument(doc: CandidateDocument): Promise<void> {
+  const { data, response } = await ai.GET("/api/ai/v1/me/documents/{document_id}/download/", {
+    params: { path: { document_id: doc.id } },
+    parseAs: "blob",
+  });
+  if (!response.ok || !data) throw apiErrorFrom(response.status, data);
+  const url = URL.createObjectURL(data as unknown as Blob);
+  try {
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = doc.original_filename || "document";
+    window.document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /** The candidate's documents; polled every 3 s while any is still being read. */

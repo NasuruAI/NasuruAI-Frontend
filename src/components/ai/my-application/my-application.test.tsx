@@ -266,6 +266,10 @@ describe("ApplicationDetailView", () => {
 describe("DocumentsView", () => {
   it("flags expired documents and shows version history", async () => {
     api.GET.mockImplementation((path: string) => {
+      // The profile-documents section lists CandidateDocuments from this endpoint.
+      if (path === "/api/ai/v1/me/documents/") {
+        return ok([]);
+      }
       if (path === "/api/documents/") {
         return ok({
           count: 1,
