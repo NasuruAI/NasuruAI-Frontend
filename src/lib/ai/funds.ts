@@ -6,8 +6,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CandidateDocument } from "./onboarding";
 import { ai, unwrap } from "./client";
+import { type CandidateDocument, onboardingKeys } from "./onboarding";
 import { useTaskProgress } from "./stream";
 import type { components } from "./schema";
 
@@ -120,7 +120,7 @@ export function useUploadStatement() {
         }),
       ) as unknown as Promise<CandidateDocument>;
     },
-    onSuccess: () => void client.invalidateQueries({ queryKey: ["ai", "documents"] }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: onboardingKeys.documents }),
   });
 }
 

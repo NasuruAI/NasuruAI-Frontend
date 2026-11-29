@@ -40,7 +40,11 @@ export type CompareRow = Schemas["CompareRow"];
 export type EligibilityResult = Schemas["EligibilityResult"];
 
 export const onboardingKeys = {
-  documents: ["ai", "documents"] as const,
+  // The candidate's own documents (/api/ai/v1/me/documents/). Namespaced under
+  // "me" so it never collides with the application-checklist documents cache
+  // (@/lib/ai/documents, key ["ai","documents"], /api/documents/) when both are
+  // shown on the same page (the document vault).
+  documents: ["ai", "me", "documents"] as const,
   questionnaire: ["ai", "questionnaire"] as const,
   facts: ["ai", "facts"] as const,
   occupation: ["ai", "occupation"] as const,
