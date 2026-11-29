@@ -8,6 +8,7 @@ import type { DocumentUpload, StudentDocument } from "@/types";
 import { Button } from "../Button";
 import { Pill, type Tone } from "../Chip";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
+import { ProfileDocuments } from "./ProfileDocuments";
 
 const STATUS_TONE: Record<string, Tone> = {
   verified: "success",
@@ -144,6 +145,15 @@ export function DocumentsView() {
         <p className="mt-2 text-body text-muted">
           Everything you&apos;ve uploaded, across all your applications. Upload a document once and
           it counts towards every school that asks for it.
+        </p>
+      </header>
+
+      <ProfileDocuments />
+
+      <header className="mb-4">
+        <h2 className="font-display text-h3 text-ink">Application documents</h2>
+        <p className="mt-1 text-body-s text-muted">
+          Files you upload against each school&apos;s checklist.
         </p>
       </header>
 
