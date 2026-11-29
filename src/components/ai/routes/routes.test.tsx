@@ -313,6 +313,8 @@ describe("RouteView", () => {
       path.includes("/guide/answers/") ? ok(answered) : base(path, options),
     );
     fireEvent.click(await screen.findByRole("tab", { name: "Guide" }));
+    // The Q&A now lives in a sheet opened by a persistent trigger.
+    fireEvent.click(screen.getByRole("button", { name: "Ask about this route" }));
     fireEvent.change(screen.getByLabelText("Your question"), {
       target: { value: "Can my spouse work on this visa?" },
     });
