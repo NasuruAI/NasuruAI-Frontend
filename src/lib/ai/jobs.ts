@@ -23,6 +23,32 @@ export type SearchFilters = Schemas["JobFiltersRequest"];
 export type JobOfferGuide = Schemas["JobOfferGuide"];
 export type RouteSummary = Schemas["RouteSummary"];
 
+/** Where a job is listed. `attribution_required`: the source's terms ask us
+ * to credit it with a link to its listing ("via Jobicy"). */
+export type JobSource = {
+  provider: string;
+  name: string;
+  url: string;
+  attribution_required: boolean;
+};
+
+/** Employers' own careers boards: an apply link there is the employer's site. */
+const EMPLOYER_BOARDS = new Set(["greenhouse", "lever", "ashby"]);
+
+/** The sources a job must credit, with links to their listings. */
+export function creditedSources(job: Pick<Job, "sources">): JobSource[] {
+  return (job.sources ?? []).filter((source) => source.attribution_required);
+}
+
+/** What the apply button can honestly say: the employer's site, unless the
+ * link is an aggregator's listing ("Apply on Jobicy"). */
+export function applyLabel(job: Pick<Job, "apply_url" | "sources">): string {
+  const via = (job.sources ?? []).find(
+    (source) => !EMPLOYER_BOARDS.has(source.provider) && source.url === job.apply_url,
+  );
+  return via ? `Apply on ${via.name}` : "Apply on the employer's site";
+}
+
 export type Job = {
   id: string;
   title: string;
@@ -41,6 +67,8 @@ export type Job = {
   trust_score: number | null;
   trust_band: string;
   checked_at: string | null;
+  /** Where the job is listed, the employer's own board first. */
+  sources?: JobSource[];
   fit: {
     score: number;
     reasons: string[];
@@ -56,7 +84,7 @@ export type Job = {
 export type JobDetail = Job & {
   description_html: string;
   checks: JobCheck[];
-  /** When you last opened "Apply on the employer's site". */
+  /** When you last opened the apply link. */
   last_apply_click?: string | null;
 };
 

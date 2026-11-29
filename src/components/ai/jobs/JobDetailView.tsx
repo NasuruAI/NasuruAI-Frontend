@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import {
+  applyLabel,
   checkRows,
   daysSince,
   useApplyClick,
@@ -19,7 +20,7 @@ import { JobCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { CheckList, TrustMeter } from "../evidence/Trust";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { FitBreakdown, PrepareButton, ReportDialog, SalaryText } from "./parts";
+import { FitBreakdown, PrepareButton, ReportDialog, SalaryText, SourceCredit } from "./parts";
 
 const EXCLUDED: Record<string, string> = {
   german: "This job needs German at B2 or above, which your profile doesn't show yet.",
@@ -155,6 +156,7 @@ export function JobDetailView({ id }: { id: string }) {
             </>
           )}
         </p>
+        <SourceCredit job={data} className="text-body-s" />
         <p className="text-body-l">
           <SalaryText job={data} short={false} showRate />
         </p>
@@ -183,7 +185,7 @@ export function JobDetailView({ id }: { id: string }) {
               onClick={() => apply.mutate(data.id)}
               className="inline-flex h-11 items-center gap-2 rounded-r-md border border-field-line px-4 text-body font-semibold text-ink hover:bg-sunken"
             >
-              Apply on the employer&apos;s site
+              {applyLabel(data)}
               <ExternalLink aria-hidden className="size-4" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>

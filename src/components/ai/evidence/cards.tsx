@@ -232,11 +232,14 @@ export function JobCard({
   sponsorLicensed,
   saved = false,
   href,
+  credit,
   onSave,
   onPrepare,
 }: {
   title: string;
   employer: string;
+  /** A source credit shown under the employer ("via Jobicy"). */
+  credit?: React.ReactNode;
   logo?: string;
   location: string;
   salary?: { naira: number; foreign?: Foreign };
@@ -261,6 +264,7 @@ export function JobCard({
           <p className="text-body-s text-muted">
             {employer} · <MapPin aria-hidden className="inline size-3.5 align-[-2px]" /> {location}
           </p>
+          {credit}
         </div>
         <SaveButton saved={saved} onSave={onSave} what={title} />
       </div>

@@ -49,7 +49,7 @@ import { COUNTRY_NAMES } from "../Flag";
 import { Select } from "../Select";
 import { ContextPanel, useIsXl } from "../shell/ContextPanel";
 import { useToast } from "../Toast";
-import { FitBreakdown, PrepareButton, SalaryText } from "./parts";
+import { FitBreakdown, PrepareButton, SalaryText, SourceCredit } from "./parts";
 
 const SORTS = [
   { value: "fit", label: "Best fit" },
@@ -94,6 +94,7 @@ function JobPreview({ id }: { id: string }) {
         <p className="text-body-s text-muted">
           {data.employer} · {data.location_text}
         </p>
+        <SourceCredit job={data} />
         <p className="mt-2 text-body-s">
           <SalaryText job={data} />
         </p>
@@ -605,6 +606,7 @@ export function JobsView({
                   postedAt={job.posted_at ?? undefined}
                   saved={job.saved}
                   href={`/ai/jobs/${job.id}`}
+                  credit={<SourceCredit job={job} />}
                   onSave={() => toggleSave(job)}
                   onPrepare={() => prepare(job)}
                 />
