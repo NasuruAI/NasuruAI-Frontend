@@ -19,9 +19,16 @@ import { ProgrammeSearchView } from "./ProgrammeSearchView";
 import { ScholarshipDetailView } from "./ScholarshipDetailView";
 import { ScholarshipsView } from "./ScholarshipsView";
 
+const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn() }));
+
 vi.mock("@/lib/ai/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/ai/client")>();
   return { ...original, ai: { GET: vi.fn(), POST: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() } };
+});
+
+vi.mock("@/lib/api", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/api")>();
+  return { ...original, apiFetch };
 });
 
 const api = ai as unknown as Record<"GET" | "POST" | "PATCH" | "DELETE", ReturnType<typeof vi.fn>>;
@@ -204,6 +211,65 @@ describe("study helpers", () => {
 });
 
 describe("ProgrammeSearchView", () => {
+  it("shows the full shared programme catalogue alongside personalized results", async () => {
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/ai/v1/me/") return ok({ destination: "GB" });
+      if (path === "/api/ai/v1/me/grade/") return ok({ degree: {}, converted: null });
+      return ok({
+        country: "GB",
+        count: 0,
+        page: 1,
+        page_size: 25,
+        results: [],
+        not_shown: { not_admissible: 0 },
+        your_grade: null,
+      });
+    });
+    apiFetch.mockImplementation((path: string) =>
+      Promise.resolve(
+        path.includes("programme-filters")
+          ? { countries: [], levels: [], school_types: [], currencies: [] }
+          : {
+              count: 1,
+              next: null,
+              previous: null,
+              results: [
+                {
+                  id: "catalogue-programme",
+                  name: "Catalogue-only programme",
+                  level: "postgraduate",
+                  duration_months: 12,
+                  tuition_amount: "10000",
+                  tuition_currency: "GBP",
+                  language_of_instruction: "English",
+                  intakes: [],
+                  application_opens: null,
+                  application_deadline: null,
+                  school: {
+                    id: "catalogue-school",
+                    name: "Catalogue University",
+                    kind: "university",
+                    country_name: "United Kingdom",
+                    country_code: "GB",
+                    city: "London",
+                    province: "",
+                    website: "",
+                    description: "",
+                    logo_url: "",
+                  },
+                  applyboard: {},
+                },
+              ],
+            },
+      ),
+    );
+
+    render(wrap(<ProgrammeSearchView />));
+
+    expect(await screen.findByRole("heading", { name: "Catalogue-only programme" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "All programmes" })).toBeVisible();
+  });
+
   it("shows your grade, the results, and includes not-admissible ones when asked", async () => {
     api.GET.mockImplementation((path: string) => {
       if (path === "/api/ai/v1/me/") return ok({ destination: "GB" });
