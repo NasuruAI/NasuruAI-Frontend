@@ -71,7 +71,7 @@ function successLabel(programme: PublicProgramme) {
   return score?.label ?? null;
 }
 
-function ProgrammeCard({ programme }: { programme: PublicProgramme }) {
+export function ProgrammeCard({ programme }: { programme: PublicProgramme }) {
   const { school, applyboard } = programme;
   const location = [school.city, school.province, school.country_name].filter(Boolean).join(", ");
   const intakes = [

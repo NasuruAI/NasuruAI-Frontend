@@ -23,6 +23,8 @@ import { ProgrammeCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextField } from "../fields";
 import { Select } from "../Select";
+import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
+import { ProgrammeCard as PublicProgrammeCard } from "@/components/marketing/PublicProgrammesView";
 
 const SORTS: { value: StudySort; label: string }[] = [
   { value: "cost_after_scholarships", label: "Lowest cost after scholarships" },
@@ -295,6 +297,19 @@ export function ProgrammeSearchView() {
           )}
         </>
       )}
+
+      <section aria-label="All study programmes" className="mt-10 border-t border-line pt-8">
+        <h2 className="font-display text-2xl font-bold text-ink">All programmes</h2>
+        <p className="mt-2 mb-5 max-w-3xl text-body text-muted">
+          Browse the full school and programme catalogue, including options not yet assessed for
+          your profile.
+        </p>
+        <ProgrammeCatalogue
+          basePath="/ai/study"
+          resultsTitle="Browse all programmes"
+          renderCard={(programme) => <PublicProgrammeCard programme={programme} />}
+        />
+      </section>
     </>
   );
 }
