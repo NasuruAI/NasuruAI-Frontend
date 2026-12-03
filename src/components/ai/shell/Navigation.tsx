@@ -5,14 +5,15 @@
  * bottom tab bar below 768 px, which mirrors the mobile app (web.md §1.1-1.2).
  */
 
-import { ChevronDown, Smartphone } from "lucide-react";
+import { ChevronDown, Menu, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { quotaLabel, useEntitlements } from "@/lib/ai/shell";
-import { Popover } from "../Popover";
 import { cx } from "../cx";
-import { activeModule, isActive, type NavItem, NAV_MODULES } from "./nav";
+import { Sheet } from "../Dialog";
+import { Popover } from "../Popover";
+import { activeModule, isActive, type NavItem, NAV_MODULES, PRIMARY_MOBILE_ITEMS } from "./nav";
 
 function RailLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const active = isActive(pathname, item.href);
@@ -119,9 +120,7 @@ export function NavRail({ offset = 0 }: { offset?: number }) {
               className={cx(
                 "relative flex h-10 w-full min-w-0 items-center gap-2 rounded-r-md px-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-m-fast ease-m",
                 "md:justify-center lg:justify-start",
-                active
-                  ? "bg-brand-blue-soft text-brand-blue-deep"
-                  : "text-muted hover:bg-sunken hover:text-ink",
+                active ? "bg-brand-blue-soft text-brand-blue-deep" : "text-ink hover:bg-sunken",
               )}
             >
               {active && (
@@ -160,60 +159,16 @@ export function NavRail({ offset = 0 }: { offset?: number }) {
   );
 }
 
-export function BottomTabs() {
-  const pathname = usePathname();
-  const [menuState, setMenuState] = useState<{ pathname: string; id: string | null }>({
-    pathname,
-    id: null,
-  });
-  const openModule = menuState.pathname === pathname ? menuState.id : null;
-  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const menuRef = useRef<HTMLDivElement>(null);
-  const active = activeModule(pathname);
-
-  useEffect(() => {
-    if (!openModule) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMenuState({ pathname, id: null });
-      triggerRefs.current[openModule]?.focus();
-    };
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (
-        !menuRef.current?.contains(target) &&
-        !triggerRefs.current[openModule]?.contains(target)
-      ) {
-        setMenuState({ pathname, id: null });
-      }
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-    };
-  }, [openModule, pathname]);
-
-  const selectedModule = NAV_MODULES.find((module) => module.id === openModule);
-
+/** The grouped list of every destination, shown inside the mobile "More" sheet
+ * and reused nowhere else — the desktop rail has its own accordion. */
+function AllSections({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
-    >
-      <div
-        ref={menuRef}
-        id="mobile-module-menu"
-        role="region"
-        aria-label={selectedModule?.label ?? "Navigation module"}
-        hidden={!selectedModule}
-        className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-50 max-h-[60dvh] overflow-y-auto rounded-r-md border border-line bg-surface p-3 shadow-e2"
-      >
-        {selectedModule && (
-          <ul className="space-y-1">
-            {selectedModule.items.map((item) => {
+    <nav aria-label="All sections" className="space-y-6">
+      {NAV_MODULES.map((module) => (
+        <div key={module.id}>
+          <p className="mb-2 px-1 text-overline text-muted uppercase">{module.label}</p>
+          <ul className="space-y-0.5">
+            {module.items.map((item) => {
               const itemActive = isActive(pathname, item.href);
               const Icon = item.icon;
               return (
@@ -221,59 +176,101 @@ export function BottomTabs() {
                   <Link
                     href={item.href}
                     aria-current={itemActive ? "page" : undefined}
-                    onClick={() => setMenuState({ pathname, id: null })}
+                    onClick={onNavigate}
                     className={cx(
-                      "flex min-h-10 items-center gap-2 rounded-r-sm px-2.5 text-sm font-semibold whitespace-nowrap",
+                      "flex min-h-11 items-center gap-3 rounded-r-md px-3 text-sm font-semibold",
                       itemActive
                         ? "bg-brand-blue-soft text-brand-blue-deep"
-                        : "text-muted hover:bg-sunken hover:text-ink",
+                        : "text-ink hover:bg-sunken",
                     )}
                   >
-                    <Icon aria-hidden className="size-5 shrink-0" />
-                    <span className="min-w-0 truncate">{item.label}</span>
+                    <Icon
+                      aria-hidden
+                      className={cx("size-5 shrink-0", itemActive ? "text-accent" : "text-muted")}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    {item.detail && (
+                      <span className="truncate text-body-s font-normal text-muted">
+                        {item.detail}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
             })}
           </ul>
-        )}
-      </div>
-      <ul className="grid grid-cols-6">
-        {NAV_MODULES.map(({ id, label, mobileLabel, icon: Icon }) => {
-          const moduleActive = active?.id === id;
-          const expanded = openModule === id;
-          const listId = "mobile-module-menu";
-          return (
-            <li key={id}>
-              <button
-                type="button"
-                ref={(element) => {
-                  triggerRefs.current[id] = element;
-                }}
-                aria-label={label}
-                aria-expanded={expanded}
-                aria-controls={listId}
-                onClick={() => setMenuState({ pathname, id: expanded ? null : id })}
-                className={cx(
-                  "relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.625rem] font-semibold transition-colors duration-m-fast ease-m",
-                  moduleActive || expanded
-                    ? "bg-brand-blue-soft text-brand-blue-deep"
-                    : "text-muted hover:bg-sunken",
-                )}
-              >
-                <Icon aria-hidden className="size-5" />
-                <span className="max-w-full truncate px-0.5">{mobileLabel}</span>
-                {moduleActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 right-1/4 left-1/4 h-0.5 rounded-full bg-brand-gold"
-                  />
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+        </div>
+      ))}
     </nav>
+  );
+}
+
+/**
+ * The bottom bar below md: four primary destinations plus "More", which opens a
+ * bottom sheet with every section. Four big tabs read far better on a phone than
+ * six cramped ones, and "More" keeps everything one tap away.
+ */
+export function BottomTabs() {
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const onPrimary = PRIMARY_MOBILE_ITEMS.some((item) => isActive(pathname, item.href));
+
+  const tab =
+    "relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-colors duration-m-fast ease-m";
+  const marker = (
+    <span
+      aria-hidden
+      className="absolute top-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-brand-gold"
+    />
+  );
+
+  return (
+    <>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="grid grid-cols-5">
+          {PRIMARY_MOBILE_ITEMS.map(({ href, label, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(tab, active ? "text-accent" : "text-muted hover:text-ink")}
+                >
+                  {active && marker}
+                  <Icon aria-hidden className="size-5" />
+                  <span className="max-w-full truncate px-0.5">{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen(true)}
+              className={cx(tab, !onPrimary ? "text-accent" : "text-muted hover:text-ink")}
+            >
+              {!onPrimary && marker}
+              <Menu aria-hidden className="size-5" />
+              <span>More</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <Sheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title="Menu"
+        description="Everything in Nasuru AI, in one tap."
+      >
+        <AllSections pathname={pathname} onNavigate={() => setMoreOpen(false)} />
+      </Sheet>
+    </>
   );
 }
