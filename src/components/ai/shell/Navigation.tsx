@@ -24,20 +24,20 @@ function RailLink({ item, pathname }: { item: NavItem; pathname: string }) {
       aria-current={active ? "page" : undefined}
       title={item.label}
       className={cx(
-        "relative flex h-10 min-w-0 items-center gap-2 rounded-r-md px-2.5 text-sm font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-m-fast ease-m hover:translate-x-0.5",
+        "relative flex h-10 min-w-0 items-center gap-2.5 rounded-r-md px-2.5 text-sm whitespace-nowrap transition-[background-color,color,box-shadow] duration-m-fast ease-m",
         "md:justify-center lg:justify-start",
         active
-          ? "bg-brand-blue-soft text-brand-blue-deep"
-          : "text-muted hover:bg-sunken hover:text-ink",
+          ? "bg-accent font-semibold text-on-accent shadow-e1"
+          : "font-medium text-muted hover:bg-sunken hover:text-ink",
       )}
     >
-      {active && (
-        <span
-          aria-hidden
-          className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand-gold"
-        />
-      )}
-      <Icon aria-hidden className={cx("size-5 shrink-0", active && "text-accent")} />
+      <Icon
+        aria-hidden
+        className={cx(
+          "size-5 shrink-0 transition-colors",
+          active ? "text-on-accent" : "text-subtle",
+        )}
+      />
       <span className="min-w-0 truncate md:sr-only lg:not-sr-only">{item.label}</span>
     </Link>
   );
@@ -51,12 +51,12 @@ export function PlanChip() {
   return (
     <Link
       href="/ai/billing"
-      className="flex h-10 min-w-0 items-center gap-2 rounded-r-md border border-line px-2.5 text-body-s whitespace-nowrap hover:bg-sunken md:justify-center lg:justify-start"
+      className="flex h-10 min-w-0 items-center gap-2 rounded-r-md border border-brand-gold-line bg-brand-gold-soft px-2.5 text-body-s whitespace-nowrap transition-colors hover:border-brand-gold-deep md:justify-center lg:justify-start"
       title={`${data.plan.name} plan${quota ? `, ${quota} answer packs this month` : ""}`}
     >
-      <span className="min-w-0 truncate font-semibold text-ink">{data.plan.name}</span>
+      <span className="min-w-0 truncate font-semibold text-brand-gold-deep">{data.plan.name}</span>
       {quota && (
-        <span className="text-metric-s tabular-nums text-muted md:hidden lg:inline">
+        <span className="text-metric-s tabular-nums text-brand-gold-deep md:hidden lg:inline">
           · {quota}
           <span className="sr-only"> answer packs this month</span>
         </span>
@@ -129,7 +129,7 @@ export function NavRail({ offset = 0 }: { offset?: number }) {
                   className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand-gold"
                 />
               )}
-              <Icon aria-hidden className={cx("size-5 shrink-0", active && "text-accent")} />
+              <Icon aria-hidden className="size-5 shrink-0 text-accent" />
               <span className="min-w-0 flex-1 truncate md:sr-only lg:not-sr-only">
                 {module.label}
               </span>
