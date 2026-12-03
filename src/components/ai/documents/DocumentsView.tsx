@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useDocuments } from "@/lib/ai/documents";
 import type { DocumentUpload, StudentDocument } from "@/types";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { ProfileDocuments } from "./ProfileDocuments";
@@ -139,14 +140,11 @@ export function DocumentsView() {
 
   return (
     <>
-      <header className="mb-6">
-        <p className="text-overline text-muted uppercase">Documents</p>
-        <h1 className="mt-1 font-display text-h1 text-ink">Your document vault</h1>
-        <p className="mt-2 text-body text-muted">
-          Everything you&apos;ve uploaded, across all your applications. Upload a document once and
-          it counts towards every school that asks for it.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Documents"
+        title="Your document vault"
+        lead="Everything you've uploaded, across all your applications. Upload a document once and it counts towards every school that asks for it."
+      />
 
       <ProfileDocuments />
 

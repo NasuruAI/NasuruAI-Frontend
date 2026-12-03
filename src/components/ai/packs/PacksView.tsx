@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { isBuilding, type PackSummary, usePackFromUrl, usePacks } from "@/lib/ai/packs";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -23,19 +24,20 @@ export function PacksView() {
   const packs = usePacks();
   return (
     <>
-      <header className="mb-2 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-overline text-muted uppercase">Jobs</p>
-          <h1 className="mt-1 font-display text-h1 text-ink">Answer packs</h1>
-        </div>
-        <ButtonLink href="/ai/packs/new" size="sm" icon={<Link2 aria-hidden className="size-4" />}>
-          New from a job link
-        </ButtonLink>
-      </header>
-      <p className="mb-6 max-w-[65ch] text-body-l text-muted">
-        Every field of an application form, answered from your confirmed facts, with where each
-        answer came from.
-      </p>
+      <PageHeader
+        eyebrow="Jobs"
+        title="Answer packs"
+        lead="Every field of an application form, answered from your confirmed facts, with where each answer came from."
+        actions={
+          <ButtonLink
+            href="/ai/packs/new"
+            size="sm"
+            icon={<Link2 aria-hidden className="size-4" />}
+          >
+            New from a job link
+          </ButtonLink>
+        }
+      />
       {packs.isPending ? (
         <div className="space-y-3" aria-busy="true" aria-label="Loading your packs">
           <Skeleton className="h-20 w-full" />

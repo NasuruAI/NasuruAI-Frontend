@@ -1,30 +1,30 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { Button, Checkbox, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { checkReferralCode, signup } from "@/lib/auth/client";
 import { useSession } from "@/lib/auth/SessionProvider";
-import { ACCREDITATION, REFUND, SERVICES, isPending } from "@/lib/company";
+import { ACCREDITATION, isPending, REFUND, SERVICES } from "@/lib/company";
 import { isPriceKnown } from "@/lib/pricing";
 import { usePricing } from "@/lib/usePricing";
-import { Alert, Button, Field, inputClass, PasswordInput } from "@/components/ui";
-import { SiteHeader } from "@/components/marketing/SiteChrome";
 import type { FieldErrors } from "@/types";
 
 /** The case for signing up, reusing the same facts as the landing page — no
- * claim lives twice with a chance to disagree with itself. */
+ * claim lives twice with a chance to disagree with itself. Shown as the
+ * right-hand panel of the auth frame on lg+. */
 function Pitch({ fee, priceKnown }: { fee: string; priceKnown: boolean }) {
   const accreditationPending = isPending(ACCREDITATION.body);
   return (
-    <div className="hidden flex-col justify-between rounded-2xl border-2 border-ink bg-surface p-10 lg:flex">
+    <div className="hidden max-w-xl flex-col justify-between rounded-r-lg border border-line bg-surface/70 p-8 shadow-e1 backdrop-blur-sm lg:flex">
       <div>
-        <p className="text-xs font-bold tracking-[0.14em] text-muted uppercase">
+        <p className="text-overline text-muted uppercase">
           What {priceKnown ? fee : "the fee"} actually covers
         </p>
-        <p className="font-display mt-3 text-5xl font-extrabold tracking-tight text-ink">
+        <p className="mt-3 font-display text-display-l font-bold tracking-tight text-ink">
           {priceKnown ? fee : "Ask us"}
         </p>
         <p className="mt-1 text-muted">Once. Not a deposit, not a subscription, no commission.</p>
@@ -34,7 +34,7 @@ function Pitch({ fee, priceKnown }: { fee: string; priceKnown: boolean }) {
             <li key={service.title}>
               <details className="group py-3" open={index === 0}>
                 <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
-                  <span className="font-mono text-sm font-bold text-muted">
+                  <span className="font-mono text-body-s font-bold text-muted">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="flex-1 font-display font-bold text-ink">{service.title}</span>
@@ -43,7 +43,7 @@ function Pitch({ fee, priceKnown }: { fee: string; priceKnown: boolean }) {
                     className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <p className="mt-2 pl-8 text-sm leading-relaxed text-muted">{service.detail}</p>
+                <p className="mt-2 pl-8 text-body-s leading-relaxed text-muted">{service.detail}</p>
               </details>
             </li>
           ))}
@@ -63,7 +63,7 @@ function Pitch({ fee, priceKnown }: { fee: string; priceKnown: boolean }) {
           You watch every document and every decision in your own tracker, not a monthly call where
           you are told it is progressing.
         </p>
-        <p className="text-sm text-subtle">
+        <p className="text-body-s text-subtle">
           {accreditationPending
             ? `${ACCREDITATION.credential}. Our certificate and its reference number will be published here. Ask us for it in the meantime.`
             : `${ACCREDITATION.credential}, certified by ${ACCREDITATION.body} since ${ACCREDITATION.since}.`}{" "}
@@ -142,178 +142,129 @@ function SignupForm() {
   const priceKnown = priceReady && isPriceKnown(pricing);
 
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[1fr_1fr] lg:py-20">
-        <div className="mx-auto w-full max-w-md">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
-            Create your account
-          </h1>
-          <p className="mt-2 text-muted">
-            Takes a minute.{" "}
-            {priceKnown
-              ? `The ${pricing.access_fee.formatted} access fee comes after this step, and you'll see exactly what it covers before you pay.`
-              : "The access fee comes after this step, and you'll see exactly what it covers before you pay."}
-          </p>
+    <AuthFrame
+      title="Create your account"
+      lead={
+        priceKnown
+          ? `Takes a minute. The ${pricing.access_fee.formatted} access fee comes after this step, and you'll see exactly what it covers before you pay.`
+          : "Takes a minute. The access fee comes after this step, and you'll see exactly what it covers before you pay."
+      }
+      brandName="Nasuru"
+      brandHref="/"
+      aside={<Pitch fee={priceKnown ? pricing.access_fee.formatted : ""} priceKnown={priceKnown} />}
+      footer={
+        <p>
+          Already have an account? <TextLink href="/login">Sign in</TextLink>
+        </p>
+      }
+    >
+      <form noValidate onSubmit={submit} className="space-y-5">
+        {message && <InlineAlert tone="danger" title={message} />}
 
-          <form onSubmit={submit} className="mt-8 space-y-5">
-            {message && <Alert>{message}</Alert>}
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="First name" htmlFor="first_name" error={firstError("first_name")}>
-                <input
-                  id="first_name"
-                  required
-                  autoComplete="given-name"
-                  value={form.first_name}
-                  onChange={(e) => update("first_name", e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Last name" htmlFor="last_name" error={firstError("last_name")}>
-                <input
-                  id="last_name"
-                  required
-                  autoComplete="family-name"
-                  value={form.last_name}
-                  onChange={(e) => update("last_name", e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-            </div>
-
-            <Field label="Email address" htmlFor="email" error={firstError("email")}>
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={form.email}
-                onChange={(e) => update("email", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-
-            <Field
-              label="Phone number"
-              htmlFor="phone"
-              error={firstError("phone")}
-              hint="So your counsellor can reach you."
-            >
-              <input
-                id="phone"
-                type="tel"
-                autoComplete="tel"
-                placeholder="+234…"
-                value={form.phone}
-                onChange={(e) => update("phone", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-
-            <Field
-              label="Password"
-              htmlFor="password"
-              error={firstError("password")}
-              hint="At least 10 characters."
-            >
-              <PasswordInput
-                id="password"
-                required
-                minLength={10}
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(e) => update("password", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-
-            <Field
-              label="Referral code (optional)"
-              htmlFor="referral_code"
-              hint={
-                referrer === null
-                  ? "If someone shared a code with you, enter it here."
-                  : referrer
-                    ? `Referred by ${referrer}.`
-                    : "Code recognised."
-              }
-            >
-              <input
-                id="referral_code"
-                value={form.referral_code}
-                onChange={(e) => update("referral_code", e.target.value.toUpperCase())}
-                className={inputClass}
-              />
-            </Field>
-
-            <div className="space-y-3 border-t border-line pt-5">
-              <label className="flex items-start gap-2.5 text-sm text-muted">
-                <input
-                  type="checkbox"
-                  required
-                  checked={form.accept_terms}
-                  onChange={(e) => update("accept_terms", e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-field-line"
-                />
-                <span>
-                  I agree to the{" "}
-                  <Link href="/terms" className="underline underline-offset-2">
-                    terms of service
-                  </Link>{" "}
-                  and{" "}
-                  <Link href="/privacy" className="underline underline-offset-2">
-                    privacy policy
-                  </Link>
-                  , including how my documents are stored and processed.
-                </span>
-              </label>
-              {firstError("accept_terms") && (
-                <p role="alert" className="text-xs text-danger">
-                  {firstError("accept_terms")}
-                </p>
-              )}
-
-              <label className="flex items-start gap-2.5 text-sm text-muted">
-                <input
-                  type="checkbox"
-                  checked={form.marketing_opt_in}
-                  onChange={(e) => update("marketing_opt_in", e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-field-line"
-                />
-                <span>Send me occasional updates about scholarships and intakes. Optional.</span>
-              </label>
-            </div>
-
-            <Button type="submit" disabled={busy} className="w-full">
-              {busy ? "Creating your account…" : "Create account"}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-sm text-muted">
-            Already have an account?{" "}
-            <Link href="/login" className="underline underline-offset-2">
-              Sign in
-            </Link>
-          </p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField
+            label="First name"
+            required
+            autoComplete="given-name"
+            value={form.first_name}
+            onChange={(e) => update("first_name", e.target.value)}
+            error={firstError("first_name")}
+          />
+          <TextField
+            label="Last name"
+            required
+            autoComplete="family-name"
+            value={form.last_name}
+            onChange={(e) => update("last_name", e.target.value)}
+            error={firstError("last_name")}
+          />
         </div>
 
-        <Pitch fee={priceKnown ? pricing.access_fee.formatted : ""} priceKnown={priceKnown} />
-      </main>
-    </>
+        <TextField
+          label="Email address"
+          type="email"
+          required
+          autoComplete="email"
+          value={form.email}
+          onChange={(e) => update("email", e.target.value)}
+          error={firstError("email")}
+        />
+
+        <TextField
+          label="Phone number"
+          type="tel"
+          autoComplete="tel"
+          placeholder="+234…"
+          helper="So your counsellor can reach you."
+          value={form.phone}
+          onChange={(e) => update("phone", e.target.value)}
+          error={firstError("phone")}
+        />
+
+        <TextField
+          label="Password"
+          type="password"
+          required
+          minLength={10}
+          autoComplete="new-password"
+          helper="At least 10 characters."
+          value={form.password}
+          onChange={(e) => update("password", e.target.value)}
+          error={firstError("password")}
+        />
+
+        <TextField
+          label="Referral code"
+          optional
+          value={form.referral_code}
+          onChange={(e) => update("referral_code", e.target.value.toUpperCase())}
+          helper={
+            referrer === null
+              ? "If someone shared a code with you, enter it here."
+              : referrer
+                ? `Referred by ${referrer}.`
+                : "Code recognised."
+          }
+        />
+
+        <div className="space-y-3 border-t border-line pt-5">
+          <div>
+            <Checkbox
+              checked={form.accept_terms}
+              onChange={(checked) => update("accept_terms", checked)}
+              label={
+                <>
+                  I agree to the <TextLink href="/terms">terms of service</TextLink> and{" "}
+                  <TextLink href="/privacy">privacy policy</TextLink>, including how my documents
+                  are stored and processed.
+                </>
+              }
+            />
+            {firstError("accept_terms") && (
+              <p role="alert" className="mt-1 text-body-s text-danger">
+                {firstError("accept_terms")}
+              </p>
+            )}
+          </div>
+
+          <Checkbox
+            checked={form.marketing_opt_in}
+            onChange={(checked) => update("marketing_opt_in", checked)}
+            label="Send me occasional updates about scholarships and intakes. Optional."
+          />
+        </div>
+
+        <Button type="submit" size="lg" className="w-full" loading={busy}>
+          Create account
+        </Button>
+      </form>
+    </AuthFrame>
   );
 }
 
 export default function SignupPage() {
   return (
-    <Suspense
-      fallback={
-        <>
-          <SiteHeader />
-          <main className="mx-auto max-w-md px-6 py-12">Loading…</main>
-        </>
-      }
-    >
+    <Suspense fallback={<main className="mx-auto max-w-md px-6 py-12">Loading…</main>}>
       <SignupForm />
     </Suspense>
   );

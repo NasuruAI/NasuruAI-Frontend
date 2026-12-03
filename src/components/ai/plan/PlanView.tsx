@@ -6,6 +6,7 @@ import { resumeStep, stepHref, useOccupation } from "@/lib/ai/onboarding";
 import { arrivalMonth, usePlan } from "@/lib/ai/plan";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -110,30 +111,30 @@ export function PlanView() {
   return (
     <>
       <ContinueOnboarding />
-      <header className="mb-6">
-        <p className="text-overline text-muted uppercase">Your plan</p>
-        <h1 className="mt-1 font-display text-h1 text-balance text-ink">
-          {pathway?.title ?? chosen.codes.join(" → ")}
-        </h1>
-        {pathway && <p className="mt-2 text-body-l text-muted">{summary.join(" · ")}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <ButtonLink
-            href="/ai/plan/pathways"
-            size="sm"
-            icon={<Shuffle aria-hidden className="size-4" />}
-          >
-            Switch plan
-          </ButtonLink>
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<Share2 aria-hidden className="size-4" />}
-            onClick={() => setSharing(true)}
-          >
-            Share with family
-          </Button>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow="Your plan"
+        title={pathway?.title ?? chosen.codes.join(" → ")}
+        lead={pathway ? summary.join(" · ") : undefined}
+        actions={
+          <>
+            <ButtonLink
+              href="/ai/plan/pathways"
+              size="sm"
+              icon={<Shuffle aria-hidden className="size-4" />}
+            >
+              Switch plan
+            </ButtonLink>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<Share2 aria-hidden className="size-4" />}
+              onClick={() => setSharing(true)}
+            >
+              Share with family
+            </Button>
+          </>
+        }
+      />
 
       {chosen.needs_replanning && (
         <InlineAlert

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { useReferrals, useRequestPayout } from "@/lib/ai/referrals";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
 import { Dialog } from "../Dialog";
@@ -138,14 +139,11 @@ export function ReferralsView() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <header className="mb-6">
-        <p className="text-overline text-muted uppercase">Referrals</p>
-        <h1 className="mt-1 font-display text-h1 text-ink">Refer a friend</h1>
-        <p className="mt-2 text-body text-muted">
-          Share your link. You earn when someone you referred activates their account, not just when
-          they sign up.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Referrals"
+        title="Refer a friend"
+        lead="Share your link. You earn when someone you referred activates their account, not just when they sign up."
+      />
 
       <section className="rounded-r-md border border-line bg-surface p-5">
         <p className="text-overline text-muted uppercase">Your link</p>

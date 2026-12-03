@@ -37,6 +37,7 @@ import {
 } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { Chip } from "../Chip";
 import { Switch } from "../choice";
 import { cx } from "../cx";
@@ -350,33 +351,35 @@ export function JobsView({
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-overline text-muted uppercase">Jobs</p>
-          <h1 className="mt-1 font-display text-h1 text-ink">
-            {country ? `Verified jobs in ${country}` : "Verified jobs"}
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink
-            href="/ai/jobs/saved"
-            size="sm"
-            icon={<Bookmark aria-hidden className="size-4" />}
-          >
-            Saved
-          </ButtonLink>
-          <ButtonLink
-            href="/ai/jobs/alerts"
-            size="sm"
-            icon={<Bell aria-hidden className="size-4" />}
-          >
-            Alerts
-          </ButtonLink>
-          <ButtonLink href="/ai/packs" size="sm" icon={<FileText aria-hidden className="size-4" />}>
-            Answer packs
-          </ButtonLink>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow="Jobs"
+        title={country ? `Verified jobs in ${country}` : "Verified jobs"}
+        actions={
+          <>
+            <ButtonLink
+              href="/ai/jobs/saved"
+              size="sm"
+              icon={<Bookmark aria-hidden className="size-4" />}
+            >
+              Saved
+            </ButtonLink>
+            <ButtonLink
+              href="/ai/jobs/alerts"
+              size="sm"
+              icon={<Bell aria-hidden className="size-4" />}
+            >
+              Alerts
+            </ButtonLink>
+            <ButtonLink
+              href="/ai/packs"
+              size="sm"
+              icon={<FileText aria-hidden className="size-4" />}
+            >
+              Answer packs
+            </ButtonLink>
+          </>
+        }
+      />
 
       <form
         role="search"
@@ -384,7 +387,7 @@ export function JobsView({
           event.preventDefault();
           update({ q: draft, cities: places(placesDraft) });
         }}
-        className="space-y-3 rounded-r-md border border-line bg-surface p-4"
+        className="space-y-3 rounded-r-md border border-line bg-surface p-4 shadow-e1"
       >
         <TextField
           ref={search}

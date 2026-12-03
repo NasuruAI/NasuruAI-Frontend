@@ -12,6 +12,7 @@ export {
   type ButtonSize,
 } from "./Button";
 export { TextLink } from "./TextLink";
+export { PageHeader } from "./PageHeader";
 export {
   FieldShell,
   TextField,
