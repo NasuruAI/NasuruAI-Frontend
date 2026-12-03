@@ -17,6 +17,7 @@ import {
 } from "@/lib/ai/routes";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { RouteCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -187,32 +188,35 @@ export function RoutesView() {
 
   return (
     <>
-      <header className="mb-6">
-        <p className="text-overline text-muted uppercase">Routes</p>
-        <h1 className="mt-1 font-display text-h1 text-ink">
-          {name ? `Your routes to ${name}` : "Your routes"}
-        </h1>
-        {checked && (
-          <p className="mt-2 text-body text-muted">
-            Checked against the rules as of {formatDate(checked)}, using only the details you
-            confirmed.
-          </p>
-        )}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <ButtonLink href="/ai/compare" size="sm" icon={<Scale aria-hidden className="size-4" />}>
-            Compare countries
-          </ButtonLink>
-          {calculator && (
+      <PageHeader
+        eyebrow="Routes"
+        title={name ? `Your routes to ${name}` : "Your routes"}
+        lead={
+          checked
+            ? `Checked against the rules as of ${formatDate(checked)}, using only the details you confirmed.`
+            : undefined
+        }
+        actions={
+          <>
             <ButtonLink
-              href={`/ai/calculators/${calculator}`}
+              href="/ai/compare"
               size="sm"
-              icon={<Calculator aria-hidden className="size-4" />}
+              icon={<Scale aria-hidden className="size-4" />}
             >
-              {CALCULATORS[calculator].title}
+              Compare countries
             </ButtonLink>
-          )}
-        </div>
-      </header>
+            {calculator && (
+              <ButtonLink
+                href={`/ai/calculators/${calculator}`}
+                size="sm"
+                icon={<Calculator aria-hidden className="size-4" />}
+              >
+                {CALCULATORS[calculator].title}
+              </ButtonLink>
+            )}
+          </>
+        }
+      />
 
       {eligibility.isPending ? (
         <div

@@ -8,6 +8,7 @@ import { useDocumentFormats } from "@/lib/ai/cv";
 import { type GeneratedDoc, useDocuments, useMakeDocument } from "@/lib/ai/packs";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
@@ -80,14 +81,11 @@ export function CvStudioView() {
 
   return (
     <>
-      <header className="mb-2">
-        <p className="text-overline text-muted uppercase">Study</p>
-        <h1 className="mt-1 font-display text-h1 text-ink">Your CV and cover letters</h1>
-      </header>
-      <p className="mb-6 max-w-[65ch] text-body-l text-muted">
-        A master CV built from your confirmed facts, in each destination&apos;s own format, and
-        every tailored version and cover letter you&apos;ve made for a job.
-      </p>
+      <PageHeader
+        eyebrow="Study"
+        title="Your CV and cover letters"
+        lead="A master CV built from your confirmed facts, in each destination's own format, and every tailored version and cover letter you've made for a job."
+      />
 
       {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
 

@@ -10,6 +10,7 @@ import {
   useScholarships,
 } from "@/lib/ai/study";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { COUNTRY_NAMES } from "../Flag";
 import { ScholarshipCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -25,13 +26,11 @@ export function ScholarshipsView() {
 
   return (
     <>
-      <header className="mb-4">
-        <p className="text-overline text-muted uppercase">Study</p>
-        <h1 className="mt-1 font-display text-h1 text-ink">Scholarships you could hold</h1>
-        <p className="mt-2 text-body text-muted">
-          Only ones open to your nationality and level, with their deadline.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Study"
+        title="Scholarships you could hold"
+        lead="Only ones open to your nationality and level, with their deadline."
+      />
 
       <div className="mb-4 flex flex-wrap gap-4 rounded-r-md border border-line bg-surface p-4">
         <Select

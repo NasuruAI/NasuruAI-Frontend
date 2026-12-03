@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { downloadDeadlinesIcs, useMyDeadlines } from "@/lib/ai/study";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { CountdownChip } from "../evidence/Status";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { Select } from "../Select";
@@ -38,21 +39,21 @@ export function DeadlinesView() {
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-overline text-muted uppercase">Deadlines</p>
-          <h1 className="mt-1 font-display text-h1 text-ink">Every deadline, soonest first</h1>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<Download aria-hidden className="size-4" />}
-          loading={downloading}
-          onClick={() => void addToCalendar()}
-        >
-          Add to calendar
-        </Button>
-      </header>
+      <PageHeader
+        eyebrow="Deadlines"
+        title="Every deadline, soonest first"
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Download aria-hidden className="size-4" />}
+            loading={downloading}
+            onClick={() => void addToCalendar()}
+          >
+            Add to calendar
+          </Button>
+        }
+      />
 
       <div className="mb-4">
         <Select
