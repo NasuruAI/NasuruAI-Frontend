@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ApiError } from "@/lib/api";
 import { useMyApplications } from "@/lib/ai/my-application";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 
 /** /ai/my-application (plan §8): every school you've applied to through the
@@ -18,23 +19,20 @@ export function MyApplicationsView() {
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-overline text-muted uppercase">My application</p>
-          <h1 className="mt-1 font-display text-h1 text-ink">Your schools and checklists</h1>
-          <p className="mt-2 text-body text-muted">
-            Every school you&apos;ve applied to through us, with the checklist your counsellor keeps
-            reviewed.
-          </p>
-        </div>
-        <ButtonLink
-          href="/ai/my-application/new"
-          size="sm"
-          icon={<Plus aria-hidden className="size-4" />}
-        >
-          Add a school
-        </ButtonLink>
-      </header>
+      <PageHeader
+        eyebrow="My application"
+        title="Your schools and checklists"
+        lead="Every school you've applied to through us, with the checklist your counsellor keeps reviewed."
+        actions={
+          <ButtonLink
+            href="/ai/my-application/new"
+            size="sm"
+            icon={<Plus aria-hidden className="size-4" />}
+          >
+            Add a school
+          </ButtonLink>
+        }
+      />
 
       {applications.isPending ? (
         <div className="space-y-3" aria-busy="true" aria-label="Loading your applications">

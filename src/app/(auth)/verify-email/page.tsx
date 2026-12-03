@@ -8,11 +8,11 @@
  * (docs/enterprise-readiness.md §A2).
  */
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { InlineAlert, Skeleton, TextLink } from "@/components/ai";
+import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { verifyEmail } from "@/lib/auth/client";
-import { Alert } from "@/components/ui";
 
 type State = "checking" | "confirmed" | "failed";
 
@@ -32,43 +32,51 @@ function VerifyEmail() {
   }, [token]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold text-ink">
-        {state === "checking" ? "Confirming your email…" : "Email confirmation"}
-      </h1>
-
-      <div className="mt-6" aria-live="polite">
-        {state === "checking" && <p className="text-sm text-muted">One moment.</p>}
+    <AuthFrame
+      title={state === "checking" ? "Confirming your email…" : "Email confirmation"}
+      brandName="Nasuru"
+      brandHref="/"
+    >
+      <div aria-live="polite" className="space-y-5">
+        {state === "checking" && (
+          <div aria-busy="true" className="space-y-2">
+            <p className="text-body text-muted">One moment.</p>
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        )}
 
         {state === "confirmed" && (
-          <Alert tone="success">
-            Your email address is confirmed. We can now send you document updates.
-          </Alert>
+          <>
+            <InlineAlert tone="success" title="Email confirmed">
+              Your email address is confirmed. We can now send you document updates.
+            </InlineAlert>
+            <TextLink href="/dashboard" standalone>
+              Go to my dashboard
+            </TextLink>
+          </>
         )}
 
         {state === "failed" && (
-          <Alert>
-            This link is invalid or has expired. Sign in and request a new one from your dashboard.
-          </Alert>
+          <>
+            <InlineAlert tone="danger" title="This link is invalid or has expired">
+              Sign in and request a new one from your dashboard.
+            </InlineAlert>
+            <TextLink href="/login" standalone>
+              Go to sign in
+            </TextLink>
+          </>
         )}
       </div>
-
-      <p className="mt-8 text-sm">
-        <Link
-          href={state === "confirmed" ? "/dashboard" : "/login"}
-          className="underline underline-offset-2"
-        >
-          {state === "confirmed" ? "Go to my dashboard" : "Go to sign in"}
-        </Link>
-      </p>
-    </main>
+    </AuthFrame>
   );
 }
 
 export default function VerifyEmailPage() {
   return (
     <Suspense
-      fallback={<main className="mx-auto max-w-md px-6 py-12 text-sm text-subtle">Loading…</main>}
+      fallback={
+        <main className="mx-auto max-w-md px-6 py-12 text-body-s text-subtle">Loading…</main>
+      }
     >
       <VerifyEmail />
     </Suspense>

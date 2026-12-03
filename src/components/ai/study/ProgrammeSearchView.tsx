@@ -16,6 +16,7 @@ import {
   useProgrammes,
 } from "@/lib/ai/study";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { Chip } from "../Chip";
 import { cx } from "../cx";
 import { Switch } from "../choice";
@@ -87,24 +88,22 @@ export function ProgrammeSearchView() {
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-overline text-muted uppercase">Study</p>
-          <h1 className="mt-1 font-display text-h1 text-ink">
-            {country ? `Programmes you can get into in ${country}` : "Programmes you can get into"}
-          </h1>
-          <p className="mt-2 text-body text-muted">
-            Ranked by total cost after scholarships, not by who pays us.
-          </p>
-        </div>
-        <ButtonLink
-          href="/ai/study/scholarships"
-          size="sm"
-          icon={<Award aria-hidden className="size-4" />}
-        >
-          Scholarships
-        </ButtonLink>
-      </header>
+      <PageHeader
+        eyebrow="Study"
+        title={
+          country ? `Programmes you can get into in ${country}` : "Programmes you can get into"
+        }
+        lead="Ranked by total cost after scholarships, not by who pays us."
+        actions={
+          <ButtonLink
+            href="/ai/study/scholarships"
+            size="sm"
+            icon={<Award aria-hidden className="size-4" />}
+          >
+            Scholarships
+          </ButtonLink>
+        }
+      />
 
       <div
         role="tablist"
@@ -142,7 +141,7 @@ export function ProgrammeSearchView() {
           <form
             role="search"
             onSubmit={submitSearch}
-            className="space-y-3 rounded-r-md border border-line bg-surface p-4"
+            className="space-y-3 rounded-r-md border border-line bg-surface p-4 shadow-e1"
           >
             <TextField
               label="Search programmes"

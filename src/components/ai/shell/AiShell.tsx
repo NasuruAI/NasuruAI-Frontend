@@ -162,7 +162,12 @@ export function AiShell({ children }: { children: React.ReactNode }) {
       </div>
       <ContextPanelSlot>
         {(setSlot) => (
-          <div className="flex min-h-[calc(100dvh-4rem)] bg-canvas">
+          <div className="relative flex min-h-[calc(100dvh-4rem)] bg-canvas">
+            {/* A faint token-driven wash behind every page's header, for depth. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-brand-blue-soft/50 via-brand-blue-soft/10 to-transparent"
+            />
             <NavRail offset={bannerHeight} />
             <main
               id="main"

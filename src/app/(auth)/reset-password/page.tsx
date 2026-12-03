@@ -9,12 +9,12 @@
  * verbatim because they are more specific than anything generic we would write.
  */
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Button, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { confirmPasswordReset } from "@/lib/auth/client";
-import { Alert, Button, Field, inputClass, PasswordInput } from "@/components/ui";
 
 const MIN_LENGTH = 10;
 
@@ -31,17 +31,16 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-        <h1 className="text-2xl font-semibold text-ink">This link is incomplete</h1>
-        <p className="mt-3 text-sm text-muted">
-          Open the link from your email exactly as it was sent, or request a new one.
-        </p>
-        <p className="mt-8 text-sm">
-          <Link href="/forgot-password" className="underline underline-offset-2">
-            Request a new reset link
-          </Link>
-        </p>
-      </main>
+      <AuthFrame
+        title="This link is incomplete"
+        lead="Open the link from your email exactly as it was sent, or request a new one."
+        brandName="Nasuru"
+        brandHref="/"
+      >
+        <TextLink href="/forgot-password" standalone>
+          Request a new reset link
+        </TextLink>
+      </AuthFrame>
     );
   }
 
@@ -74,74 +73,57 @@ function ResetPasswordForm() {
     }
   }
 
-  if (done) {
-    return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-        <Alert tone="success">Your password is updated. Taking you to sign in…</Alert>
-        <p className="mt-6 text-sm">
-          <Link href="/login" className="underline underline-offset-2">
-            Sign in now
-          </Link>
-        </p>
-      </main>
-    );
-  }
-
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold text-ink">Choose a new password</h1>
-
-      <form onSubmit={submit} className="mt-8 space-y-5">
-        {error && <Alert>{error}</Alert>}
-
-        <Field
-          label="New password"
-          htmlFor="password"
-          hint={`At least ${MIN_LENGTH} characters. Avoid your name or a common word.`}
-          error={fieldError}
-        >
-          <PasswordInput
-            id="password"
+    <AuthFrame title="Choose a new password" brandName="Nasuru" brandHref="/">
+      {done ? (
+        <div className="space-y-5">
+          <InlineAlert tone="success" title="Your password is updated">
+            Taking you to sign in…
+          </InlineAlert>
+          <TextLink href="/login" standalone>
+            Sign in now
+          </TextLink>
+        </div>
+      ) : (
+        <form noValidate onSubmit={submit} className="space-y-5">
+          {error && <InlineAlert tone="danger" title={error} />}
+          <TextField
+            label="New password"
+            type="password"
             required
             minLength={MIN_LENGTH}
             autoComplete="new-password"
-            aria-invalid={fieldError ? true : undefined}
+            helper={`At least ${MIN_LENGTH} characters. Avoid your name or a common word.`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={inputClass}
+            error={fieldError || undefined}
           />
-        </Field>
-
-        <Field label="Confirm new password" htmlFor="confirm">
-          <PasswordInput
-            id="confirm"
+          <TextField
+            label="Confirm new password"
+            type="password"
             required
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            className={inputClass}
           />
-        </Field>
-
-        <Button type="submit" disabled={busy} className="w-full">
-          {busy ? "Saving…" : "Save new password"}
-        </Button>
-      </form>
-
-      <p className="mt-6 text-sm text-muted">
-        Link expired?{" "}
-        <Link href="/forgot-password" className="underline underline-offset-2">
-          Request a new one
-        </Link>
-      </p>
-    </main>
+          <Button type="submit" size="lg" className="w-full" loading={busy}>
+            Save new password
+          </Button>
+          <p className="text-center text-body-s text-muted">
+            Link expired? <TextLink href="/forgot-password">Request a new one</TextLink>
+          </p>
+        </form>
+      )}
+    </AuthFrame>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
     <Suspense
-      fallback={<main className="mx-auto max-w-md px-6 py-12 text-sm text-subtle">Loading…</main>}
+      fallback={
+        <main className="mx-auto max-w-md px-6 py-12 text-body-s text-subtle">Loading…</main>
+      }
     >
       <ResetPasswordForm />
     </Suspense>
