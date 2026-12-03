@@ -12,23 +12,20 @@ vi.mock("@/lib/ai/shell", async (importOriginal) => {
   return { ...original, useEntitlements: () => ({ data: undefined }) };
 });
 
-describe("desktop module navigation", () => {
-  it("expands the active module and switches dropdowns", async () => {
-    const user = userEvent.setup();
+describe("desktop sidebar navigation", () => {
+  it("shows every section at once and marks the active page", () => {
     render(<NavRail />);
 
-    const workModule = screen.getByRole("button", { name: "Find work" });
-    const studyModule = screen.getByRole("button", { name: "Explore study" });
-    expect(workModule).toHaveAttribute("aria-expanded", "true");
+    // The current page (/ai/jobs/saved) is the one highlighted item.
     expect(screen.getByRole("link", { name: "Saved jobs" })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    await user.click(studyModule);
-    expect(workModule).toHaveAttribute("aria-expanded", "false");
-    expect(studyModule).toHaveAttribute("aria-expanded", "true");
+    // No accordion to open: items from other groups are already on screen.
     expect(screen.getByRole("link", { name: "Scholarships" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Visa guide" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Documents" })).toBeInTheDocument();
   });
 });
 

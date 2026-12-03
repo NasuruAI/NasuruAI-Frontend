@@ -5,7 +5,7 @@
  * bottom tab bar below 768 px, which mirrors the mobile app (web.md §1.1-1.2).
  */
 
-import { ChevronDown, Menu, Smartphone } from "lucide-react";
+import { Menu, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -13,8 +13,13 @@ import { quotaLabel, useEntitlements } from "@/lib/ai/shell";
 import { cx } from "../cx";
 import { Sheet } from "../Dialog";
 import { Popover } from "../Popover";
-import { activeModule, isActive, type NavItem, NAV_MODULES, PRIMARY_MOBILE_ITEMS } from "./nav";
+import { isActive, type NavItem, NAV_MODULES, PRIMARY_MOBILE_ITEMS } from "./nav";
 
+/**
+ * One destination in the rail. The active page lifts off the tinted rail as a
+ * white "card" (surface + elevation) with a gold edge marker, so where you are
+ * reads at a glance without a heavy filled block dominating the column.
+ */
 function RailLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const active = isActive(pathname, item.href);
   const Icon = item.icon;
@@ -24,18 +29,24 @@ function RailLink({ item, pathname }: { item: NavItem; pathname: string }) {
       aria-current={active ? "page" : undefined}
       title={item.label}
       className={cx(
-        "relative flex h-10 min-w-0 items-center gap-2.5 rounded-r-md px-2.5 text-sm whitespace-nowrap transition-[background-color,color,box-shadow] duration-m-fast ease-m",
-        "md:justify-center lg:justify-start",
+        "group relative flex h-10 min-w-0 items-center gap-2.5 rounded-r-md pr-2.5 pl-3 text-body-s whitespace-nowrap transition-[background-color,color,box-shadow] duration-m-fast ease-m",
+        "md:justify-center md:pl-2.5 lg:justify-start lg:pl-3",
         active
-          ? "bg-accent font-semibold text-on-accent shadow-e1"
-          : "font-medium text-muted hover:bg-sunken hover:text-ink",
+          ? "bg-surface font-semibold text-ink shadow-e1"
+          : "font-medium text-muted hover:bg-surface/70 hover:text-ink",
       )}
     >
+      {active && (
+        <span
+          aria-hidden
+          className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand-gold"
+        />
+      )}
       <Icon
         aria-hidden
         className={cx(
-          "size-5 shrink-0 transition-colors",
-          active ? "text-on-accent" : "text-subtle",
+          "size-[1.125rem] shrink-0 transition-colors",
+          active ? "text-accent" : "text-subtle group-hover:text-muted",
         )}
       />
       <span className="min-w-0 truncate md:sr-only lg:not-sr-only">{item.label}</span>
@@ -74,7 +85,7 @@ function GetTheApp() {
           type="button"
           {...props}
           title="Get the app"
-          className="flex h-10 w-full min-w-0 items-center gap-2 rounded-r-md px-2.5 text-body-s font-semibold whitespace-nowrap text-muted hover:bg-sunken hover:text-ink md:justify-center lg:justify-start"
+          className="flex h-10 w-full min-w-0 items-center gap-2 rounded-r-md px-2.5 text-body-s font-semibold whitespace-nowrap text-muted hover:bg-surface/70 hover:text-ink md:justify-center lg:justify-start"
         >
           <Smartphone aria-hidden className="size-5 shrink-0" />
           <span className="min-w-0 truncate md:sr-only lg:not-sr-only">Get the app</span>
@@ -89,69 +100,61 @@ function GetTheApp() {
   );
 }
 
+/**
+ * The left rail. Every section is open at once — a scannable, scrollable map of
+ * the product rather than an accordion that hides five groups behind one toggle.
+ *
+ * It reads as its own panel: a tinted `sunken` surface against the white content
+ * area, quiet uppercase group labels on lg, and thin dividers standing in for
+ * those labels on the 72 px md rail where only icons fit. The group that holds
+ * the current page takes the accent colour, and the active item lifts out as a
+ * white card (see RailLink), so the eye lands on "where am I" immediately.
+ */
 export function NavRail({ offset = 0 }: { offset?: number }) {
   const pathname = usePathname();
-  const [expansion, setExpansion] = useState(() => ({
-    pathname,
-    id: activeModule(pathname)?.id ?? null,
-  }));
-  const expandedModule =
-    expansion.pathname === pathname ? expansion.id : (activeModule(pathname)?.id ?? null);
 
   return (
     <nav
       aria-label="Main"
       style={{ height: `calc(100dvh - 4rem - ${offset}px)` }}
-      className="sticky top-16 hidden w-[72px] shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-line p-3 md:flex lg:w-64"
+      className="sticky top-16 hidden w-[72px] shrink-0 flex-col overflow-y-auto border-r border-line bg-sunken px-3 py-4 md:flex lg:w-64"
     >
-      {NAV_MODULES.map((module) => {
-        const Icon = module.icon;
-        const active = module.items.some((item) => isActive(pathname, item.href));
-        const expanded = expandedModule === module.id;
-        const listId = `nav-module-${module.id}`;
-        return (
-          <section key={module.id}>
-            <button
-              type="button"
-              aria-expanded={expanded}
-              aria-controls={listId}
-              title={module.label}
-              onClick={() => setExpansion({ pathname, id: expanded ? null : module.id })}
-              className={cx(
-                "relative flex h-10 w-full min-w-0 items-center gap-2 rounded-r-md px-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-m-fast ease-m",
-                "md:justify-center lg:justify-start",
-                active ? "bg-brand-blue-soft text-brand-blue-deep" : "text-ink hover:bg-sunken",
-              )}
-            >
-              {active && (
-                <span
+      <div className="flex-1 space-y-5">
+        {NAV_MODULES.map((module, index) => {
+          const Icon = module.icon;
+          const groupActive = module.items.some((item) => isActive(pathname, item.href));
+          return (
+            <section key={module.id} aria-labelledby={`nav-group-${module.id}`}>
+              {index > 0 && <hr aria-hidden className="mb-5 border-line md:block lg:hidden" />}
+              <p
+                id={`nav-group-${module.id}`}
+                className="mb-1.5 flex items-center gap-2 px-3 md:hidden lg:flex"
+              >
+                <Icon
                   aria-hidden
-                  className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand-gold"
+                  className={cx("size-4 shrink-0", groupActive ? "text-accent" : "text-subtle")}
                 />
-              )}
-              <Icon aria-hidden className="size-5 shrink-0 text-accent" />
-              <span className="min-w-0 flex-1 truncate md:sr-only lg:not-sr-only">
-                {module.label}
-              </span>
-              <ChevronDown
-                aria-hidden
-                className={cx(
-                  "ml-auto hidden size-4 shrink-0 transition-transform lg:block",
-                  expanded && "rotate-180",
-                )}
-              />
-            </button>
-            <ul id={listId} hidden={!expanded} className="mt-1 space-y-0.5 lg:pl-3">
-              {module.items.map((item) => (
-                <li key={item.href}>
-                  <RailLink item={item} pathname={pathname} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-      <div className="mt-auto space-y-1 pt-4">
+                <span
+                  className={cx(
+                    "text-overline uppercase",
+                    groupActive ? "text-accent" : "text-subtle",
+                  )}
+                >
+                  {module.label}
+                </span>
+              </p>
+              <ul className="space-y-0.5">
+                {module.items.map((item) => (
+                  <li key={item.href}>
+                    <RailLink item={item} pathname={pathname} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <div className="mt-4 space-y-1 border-t border-line pt-3">
         <PlanChip />
         <GetTheApp />
       </div>
