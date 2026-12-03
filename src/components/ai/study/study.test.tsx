@@ -31,6 +31,13 @@ vi.mock("@/lib/api", async (importOriginal) => {
   return { ...original, apiFetch };
 });
 
+// The shared ProgrammeCatalogue syncs its search to the URL via the app router.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/ai/study",
+}));
+
 const api = ai as unknown as Record<"GET" | "POST" | "PATCH" | "DELETE", ReturnType<typeof vi.fn>>;
 const ok = (data: unknown, status = 200) =>
   Promise.resolve({ data, response: new Response(null, { status }) });
@@ -211,7 +218,7 @@ describe("study helpers", () => {
 });
 
 describe("ProgrammeSearchView", () => {
-  it("shows the full shared programme catalogue alongside personalized results", async () => {
+  it("shows the full shared programme catalogue under the All programmes tab", async () => {
     api.GET.mockImplementation((path: string) => {
       if (path === "/api/ai/v1/me/") return ok({ destination: "GB" });
       if (path === "/api/ai/v1/me/grade/") return ok({ degree: {}, converted: null });
@@ -266,6 +273,8 @@ describe("ProgrammeSearchView", () => {
 
     render(wrap(<ProgrammeSearchView />));
 
+    // The catalogue lives under its own tab, not stacked below the ranked results.
+    fireEvent.click(screen.getByRole("tab", { name: "All programmes" }));
     expect(await screen.findByRole("heading", { name: "Catalogue-only programme" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "All programmes" })).toBeVisible();
   });

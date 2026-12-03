@@ -17,6 +17,7 @@ import {
 } from "@/lib/ai/study";
 import { Button, ButtonLink } from "../Button";
 import { Chip } from "../Chip";
+import { cx } from "../cx";
 import { Switch } from "../choice";
 import { COUNTRY_NAMES } from "../Flag";
 import { ProgrammeCard } from "../evidence/cards";
@@ -59,6 +60,7 @@ function GradeBanner() {
 export function ProgrammeSearchView() {
   const me = useMe();
   const panelId = useId();
+  const [view, setView] = useState<"foryou" | "all">("foryou");
   const [draft, setDraft] = useState("");
   const [filters, setFilters] = useState<StudyFilters>(DEFAULT_STUDY_FILTERS);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -104,212 +106,253 @@ export function ProgrammeSearchView() {
         </ButtonLink>
       </header>
 
-      <GradeBanner />
-
-      <form
-        role="search"
-        onSubmit={submitSearch}
-        className="space-y-3 rounded-r-md border border-line bg-surface p-4"
+      <div
+        role="tablist"
+        aria-label="Programme view"
+        className="mb-5 inline-flex gap-1 rounded-r-md border border-line bg-surface p-1"
       >
-        <TextField
-          label="Search programmes"
-          hideLabel
-          type="search"
-          placeholder="Search programme or subject"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Select
-            label="Level"
-            options={[
-              { value: "", label: "Any level" },
-              ...STUDY_LEVELS.map((level) => ({ value: level, label: STUDY_LEVEL_LABEL[level] })),
-            ]}
-            value={filters.level}
-            onChange={(event) => update({ level: event.target.value as StudyFilters["level"] })}
-            className="w-48"
-          />
-          <Select
-            label="Sort"
-            options={SORTS}
-            value={filters.sort}
-            onChange={(event) => update({ sort: event.target.value as StudySort })}
-            className="w-56"
-          />
-          <Switch
-            label="Include programmes you're not admissible for"
-            checked={filters.includeNotAdmissible}
-            onChange={(includeNotAdmissible) => update({ includeNotAdmissible })}
-          />
-        </div>
+        {(
+          [
+            { id: "foryou", label: "For you" },
+            { id: "all", label: "All programmes" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={view === tab.id}
+            onClick={() => setView(tab.id)}
+            className={cx(
+              "rounded-r-sm px-4 py-2 text-body-s font-semibold transition-colors duration-m-fast ease-m",
+              view === tab.id
+                ? "bg-brand-blue-soft text-brand-blue-deep"
+                : "text-muted hover:text-ink",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-        {moreOpen && (
-          <div
-            id={panelId}
-            className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2"
+      {view === "foryou" ? (
+        <>
+          <GradeBanner />
+
+          <form
+            role="search"
+            onSubmit={submitSearch}
+            className="space-y-3 rounded-r-md border border-line bg-surface p-4"
           >
             <TextField
-              label="Subject"
-              value={filters.subject}
-              onChange={(event) => update({ subject: event.target.value })}
+              label="Search programmes"
+              hideLabel
+              type="search"
+              placeholder="Search programme or subject"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
             />
-            <TextField
-              label="City"
-              value={filters.city}
-              onChange={(event) => update({ city: event.target.value })}
-            />
-            <TextField
-              label="Language of instruction"
-              helper="e.g. en, de"
-              value={filters.language}
-              onChange={(event) => update({ language: event.target.value })}
-            />
-            <TextField
-              label="Total cost under (₦)"
-              type="number"
-              min={0}
-              value={filters.tuitionMax ?? ""}
-              onChange={(event) =>
-                update({ tuitionMax: event.target.value ? Number(event.target.value) : null })
-              }
-            />
-            <Select
-              label="Next intake deadline"
-              options={INTAKE_OPTIONS}
-              value={filters.intakeWithin ? String(filters.intakeWithin) : ""}
-              onChange={(event) =>
-                update({ intakeWithin: event.target.value ? Number(event.target.value) : null })
-              }
-            />
-            <Switch
-              label="Leads to post-study work"
-              checked={filters.postStudyWork}
-              onChange={(postStudyWork) => update({ postStudyWork })}
-            />
-            <Switch
-              label="A scholarship you could hold"
-              checked={filters.hasScholarships}
-              onChange={(hasScholarships) => update({ hasScholarships })}
-            />
-          </div>
-        )}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Select
+                label="Level"
+                options={[
+                  { value: "", label: "Any level" },
+                  ...STUDY_LEVELS.map((level) => ({
+                    value: level,
+                    label: STUDY_LEVEL_LABEL[level],
+                  })),
+                ]}
+                value={filters.level}
+                onChange={(event) => update({ level: event.target.value as StudyFilters["level"] })}
+                className="w-48"
+              />
+              <Select
+                label="Sort"
+                options={SORTS}
+                value={filters.sort}
+                onChange={(event) => update({ sort: event.target.value as StudySort })}
+                className="w-56"
+              />
+              <Switch
+                label="Include programmes you're not admissible for"
+                checked={filters.includeNotAdmissible}
+                onChange={(includeNotAdmissible) => update({ includeNotAdmissible })}
+              />
+            </div>
 
-        <Button
-          type="button"
-          variant="tertiary"
-          size="sm"
-          aria-expanded={moreOpen}
-          aria-controls={moreOpen ? panelId : undefined}
-          icon={<SlidersHorizontal aria-hidden className="size-4" />}
-          onClick={() => setMoreOpen(!moreOpen)}
-        >
-          {moreOpen ? "Fewer filters" : "More filters"}
-          {chips.length > 0 && ` (${chips.length})`}
-        </Button>
-      </form>
-
-      {chips.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <h2 className="sr-only">Filters applied</h2>
-          {chips.map((chip) => (
-            <Chip key={chip.key} onRemove={() => update(chip.clear)}>
-              {chip.label}
-            </Chip>
-          ))}
-        </div>
-      )}
-
-      <p role="status" className="mt-4 mb-3 text-body-s text-muted">
-        {data && (
-          <>
-            <span className="font-semibold text-ink tabular-nums">
-              {data.count.toLocaleString("en-GB")}
-            </span>{" "}
-            programme{data.count === 1 ? "" : "s"}
-            {!filters.includeNotAdmissible && data.not_shown.not_admissible > 0 && (
-              <> · {data.not_shown.not_admissible} hidden (not admissible)</>
-            )}
-          </>
-        )}
-      </p>
-
-      {programmes.isPending ? (
-        <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading programmes">
-          <Skeleton className="h-44 w-full" />
-          <Skeleton className="h-44 w-full" />
-        </div>
-      ) : programmes.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load programmes."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void programmes.refetch()}>
-              Try again
-            </Button>
-          }
-        />
-      ) : !data?.results.length ? (
-        <EmptyState icon={<GraduationCap />} title="No programmes match">
-          Try a different level, or include programmes you&apos;re not admissible for yet.
-        </EmptyState>
-      ) : (
-        <>
-          <h2 className="sr-only">Results</h2>
-          <ol className="space-y-3" aria-label="Programmes">
-            {data.results.map((programme) => (
-              <li key={programme.id}>
-                <ProgrammeCard
-                  name={programme.name}
-                  institution={programme.institution.name}
-                  city={programme.institution.city}
-                  totalNaira={Number(programme.cost.after_scholarships_ngn)}
-                  admissible={ADMISSIBLE_PILL[programme.admissibility]}
-                  deadline={programme.next_intake?.deadline ?? undefined}
-                  postStudyWork={programme.flags.post_study_work ?? false}
-                  href={`/ai/study/${programme.id}`}
+            {moreOpen && (
+              <div
+                id={panelId}
+                className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2"
+              >
+                <TextField
+                  label="Subject"
+                  value={filters.subject}
+                  onChange={(event) => update({ subject: event.target.value })}
                 />
-              </li>
-            ))}
-          </ol>
-          {totalPages > 1 && (
-            <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </Button>
-              <span className="text-body-s text-muted tabular-nums">
-                Page {page} of {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </nav>
+                <TextField
+                  label="City"
+                  value={filters.city}
+                  onChange={(event) => update({ city: event.target.value })}
+                />
+                <TextField
+                  label="Language of instruction"
+                  helper="e.g. en, de"
+                  value={filters.language}
+                  onChange={(event) => update({ language: event.target.value })}
+                />
+                <TextField
+                  label="Total cost under (₦)"
+                  type="number"
+                  min={0}
+                  value={filters.tuitionMax ?? ""}
+                  onChange={(event) =>
+                    update({ tuitionMax: event.target.value ? Number(event.target.value) : null })
+                  }
+                />
+                <Select
+                  label="Next intake deadline"
+                  options={INTAKE_OPTIONS}
+                  value={filters.intakeWithin ? String(filters.intakeWithin) : ""}
+                  onChange={(event) =>
+                    update({ intakeWithin: event.target.value ? Number(event.target.value) : null })
+                  }
+                />
+                <Switch
+                  label="Leads to post-study work"
+                  checked={filters.postStudyWork}
+                  onChange={(postStudyWork) => update({ postStudyWork })}
+                />
+                <Switch
+                  label="A scholarship you could hold"
+                  checked={filters.hasScholarships}
+                  onChange={(hasScholarships) => update({ hasScholarships })}
+                />
+              </div>
+            )}
+
+            <Button
+              type="button"
+              variant="tertiary"
+              size="sm"
+              aria-expanded={moreOpen}
+              aria-controls={moreOpen ? panelId : undefined}
+              icon={<SlidersHorizontal aria-hidden className="size-4" />}
+              onClick={() => setMoreOpen(!moreOpen)}
+            >
+              {moreOpen ? "Fewer filters" : "More filters"}
+              {chips.length > 0 && ` (${chips.length})`}
+            </Button>
+          </form>
+
+          {chips.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <h2 className="sr-only">Filters applied</h2>
+              {chips.map((chip) => (
+                <Chip key={chip.key} onRemove={() => update(chip.clear)}>
+                  {chip.label}
+                </Chip>
+              ))}
+            </div>
+          )}
+
+          <p role="status" className="mt-4 mb-3 text-body-s text-muted">
+            {data && (
+              <>
+                <span className="font-semibold text-ink tabular-nums">
+                  {data.count.toLocaleString("en-GB")}
+                </span>{" "}
+                programme{data.count === 1 ? "" : "s"}
+                {!filters.includeNotAdmissible && data.not_shown.not_admissible > 0 && (
+                  <> · {data.not_shown.not_admissible} hidden (not admissible)</>
+                )}
+              </>
+            )}
+          </p>
+
+          {programmes.isPending ? (
+            <div
+              className="space-y-3"
+              role="status"
+              aria-busy="true"
+              aria-label="Loading programmes"
+            >
+              <Skeleton className="h-44 w-full" />
+              <Skeleton className="h-44 w-full" />
+            </div>
+          ) : programmes.isError ? (
+            <InlineAlert
+              tone="danger"
+              title="We couldn't load programmes."
+              action={
+                <Button size="sm" variant="secondary" onClick={() => void programmes.refetch()}>
+                  Try again
+                </Button>
+              }
+            />
+          ) : !data?.results.length ? (
+            <EmptyState icon={<GraduationCap />} title="No programmes match">
+              Try a different level, or include programmes you&apos;re not admissible for yet.
+            </EmptyState>
+          ) : (
+            <>
+              <h2 className="sr-only">Results</h2>
+              <ol className="space-y-3" aria-label="Programmes">
+                {data.results.map((programme) => (
+                  <li key={programme.id}>
+                    <ProgrammeCard
+                      name={programme.name}
+                      institution={programme.institution.name}
+                      city={programme.institution.city}
+                      totalNaira={Number(programme.cost.after_scholarships_ngn)}
+                      admissible={ADMISSIBLE_PILL[programme.admissibility]}
+                      deadline={programme.next_intake?.deadline ?? undefined}
+                      postStudyWork={programme.flags.post_study_work ?? false}
+                      href={`/ai/study/${programme.id}`}
+                    />
+                  </li>
+                ))}
+              </ol>
+              {totalPages > 1 && (
+                <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page <= 1}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-body-s text-muted tabular-nums">
+                    Page {page} of {totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Next
+                  </Button>
+                </nav>
+              )}
+            </>
           )}
         </>
+      ) : (
+        <section aria-label="All study programmes">
+          <h2 className="font-display text-2xl font-bold text-ink">All programmes</h2>
+          <p className="mt-2 mb-5 max-w-3xl text-body text-muted">
+            Browse the full school and programme catalogue, including options not yet assessed for
+            your profile.
+          </p>
+          <ProgrammeCatalogue
+            basePath="/ai/study"
+            resultsTitle="Browse all programmes"
+            renderCard={(programme) => <PublicProgrammeCard programme={programme} />}
+          />
+        </section>
       )}
-
-      <section aria-label="All study programmes" className="mt-10 border-t border-line pt-8">
-        <h2 className="font-display text-2xl font-bold text-ink">All programmes</h2>
-        <p className="mt-2 mb-5 max-w-3xl text-body text-muted">
-          Browse the full school and programme catalogue, including options not yet assessed for
-          your profile.
-        </p>
-        <ProgrammeCatalogue
-          basePath="/ai/study"
-          resultsTitle="Browse all programmes"
-          renderCard={(programme) => <PublicProgrammeCard programme={programme} />}
-        />
-      </section>
     </>
   );
 }
