@@ -5,9 +5,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
-import { type Job, type ReportInput, salaryRange, useFxRate, useRequestPack } from "@/lib/ai/jobs";
+import {
+  creditedSources,
+  type Job,
+  type ReportInput,
+  salaryRange,
+  useFxRate,
+  useRequestPack,
+} from "@/lib/ai/jobs";
 import { Button, type ButtonProps } from "../Button";
 import { Checkbox } from "../choice";
+import { cx } from "../cx";
 import { Dialog } from "../Dialog";
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { FitScore, WhyRankPanel } from "../evidence/Trust";
@@ -21,6 +29,37 @@ const PERIOD: Record<string, string> = {
   day: "a day",
   hour: "an hour",
 };
+
+/** "via Jobicy": the credit (and link to the listing) a source's terms ask for. */
+export function SourceCredit({
+  job,
+  className,
+}: {
+  job: Pick<Job, "sources">;
+  className?: string;
+}) {
+  const credited = creditedSources(job);
+  if (credited.length === 0) return null;
+  return (
+    <p className={cx("text-caption text-subtle", className)}>
+      via{" "}
+      {credited.map((source, index) => (
+        <span key={source.provider}>
+          {index > 0 && ", "}
+          <a
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-accent hover:underline"
+          >
+            {source.name}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </span>
+      ))}
+    </p>
+  );
+}
 
 /**
  * "₦92m–₦108m a year · €48,000–€56,000", naira first (design-system §4.3),

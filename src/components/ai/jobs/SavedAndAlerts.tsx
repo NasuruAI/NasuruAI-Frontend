@@ -25,7 +25,7 @@ import { JobCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { Select } from "../Select";
-import { SalaryText } from "./parts";
+import { SalaryText, SourceCredit } from "./parts";
 
 function Back() {
   return (
@@ -74,6 +74,7 @@ export function SavedJobsView() {
                   postedAt={job.posted_at ?? undefined}
                   saved
                   href={`/ai/jobs/${job.id}`}
+                  credit={<SourceCredit job={job} />}
                   onSave={() =>
                     save.mutate(
                       { id: job.id, saved: false },

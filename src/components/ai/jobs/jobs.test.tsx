@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
 import {
+  applyLabel,
   checkRows,
+  creditedSources,
   DEFAULT_FILTERS,
   daysSince,
   filterChips,
@@ -21,7 +23,7 @@ import { makeQueryClient } from "@/lib/ai/QueryProvider";
 import { ToastProvider } from "../Toast";
 import { CheckResult, guideCountry, offerChecks, SponsorshipGuide } from "./CheckOfferView";
 import { JobsView } from "./JobsView";
-import { FitBreakdown, ReportDialog, SalaryText } from "./parts";
+import { FitBreakdown, ReportDialog, SalaryText, SourceCredit } from "./parts";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -512,5 +514,50 @@ describe("The offer checker", () => {
       await screen.findByText(/haven't written the steps for Germany yet/),
     ).toBeInTheDocument();
     expect(screen.getByText("Never pay an employer or a recruiter for a job.")).toBeInTheDocument();
+  });
+});
+
+describe("source credit", () => {
+  const jobicy = {
+    provider: "jobicy",
+    name: "Jobicy",
+    url: "https://jobicy.com/jobs/123456-data-analyst",
+    attribution_required: true,
+  };
+  const board = {
+    provider: "greenhouse",
+    name: "Greenhouse",
+    url: "https://boards.greenhouse.io/acme/jobs/1",
+    attribution_required: false,
+  };
+
+  it("credits only the sources whose terms ask for it", () => {
+    expect(creditedSources(job("1", { sources: [board, jobicy] }))).toEqual([jobicy]);
+    expect(creditedSources(job("1"))).toEqual([]);
+  });
+
+  it("names the aggregator on the apply button when that's where the link goes", () => {
+    expect(applyLabel(job("1", { apply_url: jobicy.url, sources: [jobicy] }))).toBe(
+      "Apply on Jobicy",
+    );
+    expect(applyLabel(job("1", { apply_url: board.url, sources: [board, jobicy] }))).toBe(
+      "Apply on the employer's site",
+    );
+    expect(applyLabel(job("1"))).toBe("Apply on the employer's site");
+  });
+
+  it("links to the source's listing in a new tab", () => {
+    render(<SourceCredit job={job("1", { sources: [board, jobicy] })} />);
+    const link = screen.getByRole("link", { name: /Jobicy/ });
+    expect(link).toHaveAttribute("href", jobicy.url);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText(/via/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Greenhouse/ })).not.toBeInTheDocument();
+  });
+
+  it("shows nothing for a job that needs no credit", () => {
+    const { container } = render(<SourceCredit job={job("1", { sources: [board] })} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
