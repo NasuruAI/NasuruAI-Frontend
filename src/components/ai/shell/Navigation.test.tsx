@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { BottomTabs, NavRail } from "./Navigation";
@@ -32,24 +32,23 @@ describe("desktop module navigation", () => {
   });
 });
 
-describe("mobile module navigation", () => {
-  it("opens a module dropdown, marks the current page and closes with Escape", async () => {
+describe("mobile bottom bar", () => {
+  it("marks the active primary tab and reaches the rest through More", async () => {
     const user = userEvent.setup();
     render(<BottomTabs />);
 
-    const workModule = screen.getByRole("button", { name: "Find work" });
-    expect(workModule).toHaveAttribute("aria-expanded", "false");
-    await user.click(workModule);
+    // The current page (/ai/jobs/saved) lights up the Jobs tab.
+    expect(screen.getByRole("link", { name: "Jobs" })).toHaveAttribute("aria-current", "page");
 
-    expect(workModule).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("region", { name: "Find work" })).toBeInTheDocument();
+    // Everything else is one tap away under "More".
+    const more = screen.getByRole("button", { name: "More" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await user.click(more);
+
+    expect(more).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Saved jobs" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(workModule).toHaveAttribute("aria-expanded", "false");
-    expect(workModule).toHaveFocus();
   });
 });
