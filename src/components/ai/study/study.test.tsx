@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/ai/study";
 import { ToastProvider } from "../Toast";
 import { DeadlinesView } from "./DeadlinesView";
+import { FeaturedScholarshipPopup } from "./FeaturedScholarshipPopup";
 import { ProgrammeDetailView } from "./ProgrammeDetailView";
 import { ProgrammeSearchView } from "./ProgrammeSearchView";
 import { ScholarshipDetailView } from "./ScholarshipDetailView";
@@ -398,6 +399,26 @@ describe("ScholarshipsView and ScholarshipDetailView", () => {
     expect(screen.getByText("You must return home after")).toBeInTheDocument();
   });
 
+  it("pins featured scholarships in their own section above the rest", async () => {
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/ai/v1/me/") return ok({ destination: "GB" });
+      if (path === "/api/ai/v1/study/scholarships/") {
+        return ok([
+          { id: "f1", name: "Featured Award", provider: "Gov", featured: true },
+          { id: "n1", name: "Ordinary Award", provider: "Trust", featured: false },
+        ]);
+      }
+      return ok({});
+    });
+    render(wrap(<ScholarshipsView />));
+    expect(await screen.findByText("Featured Award")).toBeInTheDocument();
+    // The featured section exists and the featured award is inside it.
+    const featuredList = screen.getByRole("list", { name: "Featured scholarships" });
+    expect(featuredList).toHaveTextContent("Featured Award");
+    expect(featuredList).not.toHaveTextContent("Ordinary Award");
+    expect(screen.getByText("Ordinary Award")).toBeInTheDocument();
+  });
+
   it("explains why a scholarship is or isn't a fit", async () => {
     api.GET.mockImplementation((path: string) => {
       if (path === "/api/ai/v1/study/scholarships/{scholarship_id}/") {
@@ -419,6 +440,52 @@ describe("ScholarshipsView and ScholarshipDetailView", () => {
     expect(await screen.findByText("For Nigerians")).toBeInTheDocument();
     expect(screen.getByText("Not eligible yet")).toBeInTheDocument();
     expect(screen.getByText("The deadline has passed.")).toBeInTheDocument();
+  });
+});
+
+describe("FeaturedScholarshipPopup", () => {
+  beforeEach(() => sessionStorage.clear());
+
+  const featured = [{ id: "s1", name: "DAAD Scholarship", provider: "DAAD", featured: true }];
+
+  it("opens once with the featured scholarships and a link to see all", async () => {
+    api.GET.mockImplementation((path: string) =>
+      path === "/api/ai/v1/study/scholarships/featured/" ? ok(featured) : ok({}),
+    );
+    render(wrap(<FeaturedScholarshipPopup />));
+    expect(await screen.findByText("Scholarships open now")).toBeInTheDocument();
+    expect(screen.getByText("DAAD Scholarship")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /See all scholarships/ })).toHaveAttribute(
+      "href",
+      "/ai/study/scholarships",
+    );
+    // Shown-once flag is set so it won't reappear this session.
+    await waitFor(() =>
+      expect(sessionStorage.getItem("nasuru:featured-scholarships-seen")).toBe("1"),
+    );
+  });
+
+  it("renders nothing when there are no featured scholarships", async () => {
+    api.GET.mockImplementation((path: string) =>
+      path === "/api/ai/v1/study/scholarships/featured/" ? ok([]) : ok({}),
+    );
+    render(wrap(<FeaturedScholarshipPopup />));
+    await waitFor(() =>
+      expect(api.GET.mock.calls.some(([p]) => p.endsWith("/featured/"))).toBe(true),
+    );
+    expect(screen.queryByText("Scholarships open now")).toBeNull();
+  });
+
+  it("stays closed if already shown this session", async () => {
+    sessionStorage.setItem("nasuru:featured-scholarships-seen", "1");
+    api.GET.mockImplementation((path: string) =>
+      path === "/api/ai/v1/study/scholarships/featured/" ? ok(featured) : ok({}),
+    );
+    render(wrap(<FeaturedScholarshipPopup />));
+    await waitFor(() =>
+      expect(api.GET.mock.calls.some(([p]) => p.endsWith("/featured/"))).toBe(true),
+    );
+    expect(screen.queryByText("Scholarships open now")).toBeNull();
   });
 });
 

@@ -153,6 +153,7 @@ export const studyKeys = {
   programme: (id: string) => ["ai", "study-programme", id] as const,
   scholarships: (country: string, level: string) =>
     ["ai", "study-scholarships", country, level] as const,
+  featuredScholarships: ["ai", "study-scholarships-featured"] as const,
   scholarship: (id: string, country: string, level: string) =>
     ["ai", "study-scholarship", id, country, level] as const,
   grade: ["ai", "my-grade"] as const,
@@ -196,6 +197,15 @@ export function useScholarships(country: string, level: string) {
           },
         }),
       ),
+  });
+}
+
+/** Featured scholarships for the /ai home pop-up — public, not eligibility-filtered. */
+export function useFeaturedScholarships() {
+  return useQuery({
+    queryKey: studyKeys.featuredScholarships,
+    queryFn: () => unwrap(ai.GET("/api/ai/v1/study/scholarships/featured/")),
+    staleTime: 60 * 60 * 1000,
   });
 }
 

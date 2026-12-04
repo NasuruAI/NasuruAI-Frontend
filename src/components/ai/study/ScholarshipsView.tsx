@@ -1,6 +1,6 @@
 "use client";
 
-import { Award } from "lucide-react";
+import { Award, Star } from "lucide-react";
 import { useState } from "react";
 import { useMe } from "@/lib/ai/shell";
 import {
@@ -23,6 +23,24 @@ export function ScholarshipsView() {
   const [level, setLevel] = useState("");
   const activeCountry = country || me.data?.destination || "";
   const scholarships = useScholarships(activeCountry, level);
+
+  function card(scholarship: NonNullable<typeof scholarships.data>[number]) {
+    return (
+      <ScholarshipCard
+        name={scholarship.name}
+        sponsor={scholarship.provider}
+        value={scholarshipValueText(scholarship)}
+        awards={scholarship.awards_count ?? undefined}
+        deadline={scholarship.deadline ?? undefined}
+        returnHome={Boolean(scholarship.return_home_required)}
+        href={`/ai/study/scholarships/${scholarship.id}?country=${activeCountry}&level=${level}`}
+      />
+    );
+  }
+
+  const results = scholarships.data ?? [];
+  const featured = results.filter((scholarship) => scholarship.featured);
+  const rest = results.filter((scholarship) => !scholarship.featured);
 
   return (
     <>
@@ -70,29 +88,44 @@ export function ScholarshipsView() {
             </Button>
           }
         />
-      ) : !scholarships.data?.length ? (
+      ) : !results.length ? (
         <EmptyState icon={<Award />} title="No scholarships match">
           Try a different destination or level.
         </EmptyState>
       ) : (
-        <>
-          <h2 className="sr-only">Results</h2>
-          <ol className="space-y-3" aria-label="Scholarships">
-            {scholarships.data.map((scholarship) => (
-              <li key={scholarship.id}>
-                <ScholarshipCard
-                  name={scholarship.name}
-                  sponsor={scholarship.provider}
-                  value={scholarshipValueText(scholarship)}
-                  awards={scholarship.awards_count ?? undefined}
-                  deadline={scholarship.deadline ?? undefined}
-                  returnHome={Boolean(scholarship.return_home_required)}
-                  href={`/ai/study/scholarships/${scholarship.id}?country=${activeCountry}&level=${level}`}
-                />
-              </li>
-            ))}
-          </ol>
-        </>
+        <div className="space-y-8">
+          {featured.length > 0 && (
+            <section aria-labelledby="featured-scholarships-heading">
+              <h2
+                id="featured-scholarships-heading"
+                className="mb-3 flex items-center gap-2 font-display text-h4 text-ink"
+              >
+                <Star aria-hidden className="size-4.5 text-brand-gold-deep" /> Featured scholarships
+              </h2>
+              <ol
+                className="space-y-3 rounded-r-md border border-brand-gold-line bg-brand-gold-soft/40 p-3"
+                aria-label="Featured scholarships"
+              >
+                {featured.map((scholarship) => (
+                  <li key={scholarship.id}>{card(scholarship)}</li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {rest.length > 0 && (
+            <section aria-labelledby="all-scholarships-heading">
+              <h2 id="all-scholarships-heading" className="sr-only">
+                {featured.length ? "More scholarships" : "Results"}
+              </h2>
+              <ol className="space-y-3" aria-label="Scholarships">
+                {rest.map((scholarship) => (
+                  <li key={scholarship.id}>{card(scholarship)}</li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
       )}
     </>
   );
