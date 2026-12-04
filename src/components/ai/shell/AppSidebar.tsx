@@ -66,8 +66,8 @@ export function AppSidebar({ currentPath }: { currentPath?: string }) {
       </SidebarHeader>
 
       <SidebarContent>
-        {NAV_MODULES.map((module) => (
-          <Collapsible key={module.id} defaultOpen className="group/collapsible">
+        {NAV_MODULES.map((module, index) => (
+          <Collapsible key={module.id} defaultOpen={index === 0} className="group/collapsible">
             <SidebarGroup>
               <SidebarGroupLabel
                 asChild
