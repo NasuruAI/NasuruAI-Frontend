@@ -239,7 +239,9 @@ export function SessionView({ sessionId }: { sessionId: string }) {
         >
           <ArrowLeft aria-hidden className="size-4" /> Interview practice
         </Link>
-        <h1 className="font-display text-h2 text-ink">{data.job_title || KIND_LABEL[data.kind]}</h1>
+        <h1 className="font-display text-h1 text-balance text-ink">
+          {data.job_title || KIND_LABEL[data.kind]}
+        </h1>
         {data.status === "preparing" ? (
           <TaskProgress
             title="Writing your questions"
@@ -286,7 +288,9 @@ export function SessionView({ sessionId }: { sessionId: string }) {
       </Link>
 
       <div>
-        <h1 className="font-display text-h2 text-ink">{data.job_title || KIND_LABEL[data.kind]}</h1>
+        <h1 className="font-display text-h1 text-balance text-ink">
+          {data.job_title || KIND_LABEL[data.kind]}
+        </h1>
         <div className="mt-3 flex flex-wrap gap-2">
           {data.questions.map((_, i) => {
             const a = latestAttempt(data, i);
