@@ -100,7 +100,7 @@ export const NAV_MODULES: NavModule[] = [
     items: [
       { href: "/ai/documents", label: "Documents", icon: FolderLock },
       { href: "/ai/packs", label: "Answer packs", icon: FolderOpen },
-      { href: "/ai/cv", label: "CV & cover letters", icon: FileText },
+      { href: "/ai/cv", label: "CV Studio", icon: FileText },
       { href: "/ai/funds", label: "Funds checker", icon: Landmark },
       { href: "/ai/fees", label: "Fees", icon: CreditCard },
       { href: "/ai/arrival", label: "Arrival", icon: Plane },

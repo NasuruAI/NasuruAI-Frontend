@@ -1,7 +1,22 @@
 "use client";
 
+import { Maximize2 } from "lucide-react";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import type { CoverLetterContent, CvContent, SectionKey } from "@/lib/ai/cv";
 import { cx } from "../cx";
+
+/** The two renders of a page: snug in the side panel, roomier in the dialog. */
+type PreviewSize = "panel" | "full";
+const PAGE_TEXT: Record<PreviewSize, string> = {
+  panel: "text-[0.8rem]",
+  full: "text-[1.02rem]",
+};
 
 /** US and Canada use Letter; every other format (per apps.answerpacks.documents.FORMATS) is A4. */
 const LETTER_FORMATS = new Set(["us", "ca"]);
@@ -109,10 +124,21 @@ function CvSection({ section, content }: { section: SectionKey; content: CvConte
   }
 }
 
-function Page({ paper, children }: { paper: string; children: React.ReactNode }) {
+function Page({
+  paper,
+  size = "panel",
+  children,
+}: {
+  paper: string;
+  size?: PreviewSize;
+  children: React.ReactNode;
+}) {
   return (
     <div
-      className="mx-auto w-full max-w-[46rem] space-y-3 rounded-sm border border-line bg-surface p-[6%] text-[0.8rem] leading-snug text-ink shadow-e2"
+      className={cx(
+        "mx-auto w-full max-w-[46rem] space-y-3 rounded-sm border border-line bg-surface p-[6%] leading-snug text-ink shadow-e2",
+        PAGE_TEXT[size],
+      )}
       style={{ minHeight: `${(ASPECT[paper] ?? ASPECT.A4) * 100}%` }}
     >
       {children}
@@ -120,9 +146,9 @@ function Page({ paper, children }: { paper: string; children: React.ReactNode })
   );
 }
 
-export function CvPagePreview({ content }: { content: CvContent }) {
+export function CvPagePreview({ content, size }: { content: CvContent; size?: PreviewSize }) {
   return (
-    <Page paper={paperFor(content.format)}>
+    <Page paper={paperFor(content.format)} size={size}>
       <header>
         {content.format === "de" && (
           <p className="text-[0.75em] font-semibold tracking-wide text-muted uppercase">
@@ -160,9 +186,15 @@ export function CvPagePreview({ content }: { content: CvContent }) {
   );
 }
 
-export function LetterPagePreview({ content }: { content: CoverLetterContent }) {
+export function LetterPagePreview({
+  content,
+  size,
+}: {
+  content: CoverLetterContent;
+  size?: PreviewSize;
+}) {
   return (
-    <Page paper={paperFor(content.format)}>
+    <Page paper={paperFor(content.format)} size={size}>
       <p className="text-[1.2em] font-bold">{content.name}</p>
       <p className="text-[0.85em] text-muted">{content.contact.join("  ·  ")}</p>
       <p className="pt-3 text-[0.85em]">{content.date}</p>
@@ -188,33 +220,91 @@ export function LetterPagePreview({ content }: { content: CoverLetterContent }) 
  * pagination is exact, so `pages`/`overLength` (the same figures the PDF was
  * fitted against) carry that signal instead.
  */
+function PagePreview({
+  content,
+  size,
+}: {
+  content: CvContent | CoverLetterContent;
+  size?: PreviewSize;
+}) {
+  return content.kind === "cv" ? (
+    <CvPagePreview content={content} size={size} />
+  ) : (
+    <LetterPagePreview content={content} size={size} />
+  );
+}
+
 export function CvPreview({
   content,
   pages,
   overLength,
+  title,
+  actions,
 }: {
   content: CvContent | CoverLetterContent;
   pages: number | null;
   overLength: boolean;
+  /** Dialog heading when expanded (e.g. "Master CV"). */
+  title?: string;
+  /** Optional controls (e.g. download) shown in the expanded view. */
+  actions?: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const pageLabel = pages ? `${pages} page${pages === 1 ? "" : "s"}` : "Preview";
+
   return (
     <div className="sticky top-4">
-      <p
-        className={cx(
-          "mb-3 text-center text-body-s",
-          overLength ? "font-semibold text-warning" : "text-muted",
-        )}
-      >
-        {pages ? `${pages} page${pages === 1 ? "" : "s"}` : "Preview"}
-        {overLength && " — longer than usual for this format"}
-      </p>
-      <div className="rounded-r-lg bg-sunken p-4">
-        {content.kind === "cv" ? (
-          <CvPagePreview content={content} />
-        ) : (
-          <LetterPagePreview content={content} />
-        )}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className={cx("text-body-s", overLength ? "font-semibold text-warning" : "text-muted")}>
+          {pageLabel}
+          {overLength && " — longer than usual for this format"}
+        </p>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-r-md px-2 py-1 text-caption font-semibold text-accent transition hover:bg-brand-blue-soft focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden"
+        >
+          <Maximize2 aria-hidden className="size-3.5" />
+          Expand
+        </button>
       </div>
+
+      {/* The live, grows-downward preview that sits beside the editor. A
+          full-cover overlay button opens the dialog — kept a sibling of the
+          page (not its parent) so the page's own headings and lists stay valid
+          markup rather than being nested inside a button. */}
+      <div className="group relative rounded-r-lg bg-sunken p-4">
+        <PagePreview content={content} />
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Expand preview"
+          className="absolute inset-0 flex cursor-zoom-in items-start justify-center rounded-r-lg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden"
+        >
+          <span className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 text-caption font-semibold text-surface opacity-0 shadow-e2 transition group-hover:opacity-100 group-focus-within:opacity-100">
+            <Maximize2 aria-hidden className="size-3.5" />
+            Expand
+          </span>
+        </button>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="flex max-h-[94vh] w-[96vw] max-w-[60rem] flex-col gap-4 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3 pr-8">
+            <div>
+              <DialogTitle>{title ?? "Preview"}</DialogTitle>
+              <DialogDescription>
+                {pageLabel}
+                {overLength && " — longer than usual for this format"}
+              </DialogDescription>
+            </div>
+            {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-r-lg bg-sunken p-4 sm:p-6">
+            <PagePreview content={content} size="full" />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

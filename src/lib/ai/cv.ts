@@ -52,6 +52,70 @@ export function letterContent(
     : null;
 }
 
+// --- ATS readiness score ------------------------------------------------------------
+//
+// A transparent, deterministic read of how well an Applicant Tracking System can
+// parse and rank a CV. Each check is a plain true/false on data we already have —
+// no model call, no made-up number — so the score is honest and explainable.
+
+export type AtsCheck = { id: string; label: string; pass: boolean; hint: string };
+export type AtsReport = { score: number; checks: AtsCheck[] };
+
+const hasNumber = (text: string) => /\d/.test(text);
+
+/** The ATS-readiness report for a CV (cover letters aren't ATS-scored). */
+export function atsReport(content: CvContent, opts: { overLength?: boolean } = {}): AtsReport {
+  const included = content.experience.flatMap((role) => role.bullets.filter((b) => b.included));
+  const checks: AtsCheck[] = [
+    {
+      id: "contact",
+      label: "Contact details",
+      pass: content.contact.length > 0,
+      hint: "Add an email and phone number to your profile so an ATS can route your application.",
+    },
+    {
+      id: "summary",
+      label: "Professional summary",
+      pass: content.summary.trim().length > 0,
+      hint: "Add a 2–3 line summary with your target role — it's the first thing parsed and read.",
+    },
+    {
+      id: "experience",
+      label: "Work experience",
+      pass: content.experience.length > 0,
+      hint: "Add your work history in your facts so it can be parsed and ranked.",
+    },
+    {
+      id: "bullets",
+      label: "Every role described",
+      pass:
+        content.experience.length === 0 ||
+        content.experience.every((role) => role.bullets.some((b) => b.included)),
+      hint: "Keep at least one bullet under every role — empty roles score poorly.",
+    },
+    {
+      id: "quantified",
+      label: "A measurable result",
+      pass: included.some((b) => hasNumber(b.text)),
+      hint: "Add a number or % to at least one bullet (e.g. “cut processing time by 30%”).",
+    },
+    {
+      id: "skills",
+      label: "Skills and keywords",
+      pass: content.skills.length >= 3,
+      hint: "List a few more skills — an ATS matches applicants on keywords.",
+    },
+    {
+      id: "length",
+      label: "Within the usual length",
+      pass: !opts.overLength,
+      hint: "Trim to this format's usual page count — overflow is often truncated by an ATS.",
+    },
+  ];
+  const passed = checks.filter((check) => check.pass).length;
+  return { score: Math.round((passed / checks.length) * 100), checks };
+}
+
 function setDocument(client: ReturnType<typeof useQueryClient>, document: GeneratedDoc) {
   client.setQueryData(packKeys.document(document.id), document);
   client.setQueriesData<GeneratedDoc[]>({ queryKey: packKeys.documents }, (list) =>

@@ -212,11 +212,13 @@ export function useMakeDocument() {
       job,
       country = "",
       includePersonalDetails = false,
+      inLocalLanguage = false,
     }: {
       kind: "cv" | "cover_letter";
       job?: string;
       country?: string;
       includePersonalDetails?: boolean;
+      inLocalLanguage?: boolean;
     }) =>
       unwrap(
         ai.POST("/api/ai/v1/me/generated-documents/", {
@@ -225,6 +227,7 @@ export function useMakeDocument() {
             job: job ?? null,
             country,
             include_personal_details: includePersonalDetails,
+            in_local_language: inLocalLanguage,
           },
           headers: { "Idempotency-Key": crypto.randomUUID() },
         }),

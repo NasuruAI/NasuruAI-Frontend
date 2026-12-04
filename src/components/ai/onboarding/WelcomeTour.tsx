@@ -11,7 +11,6 @@
  * backend flag later is a change to `hasSeenTour` / `markTourSeen` only.
  */
 
-import "driver.js/dist/driver.css";
 import { useEffect } from "react";
 
 const TOUR_VERSION = "v1";
@@ -47,7 +46,13 @@ export function WelcomeTour({ userId, firstName }: { userId: string; firstName?:
     // Let the shell's header and sidebar mount before we anchor to them, and
     // load driver.js on demand so it stays out of the main shell bundle.
     const timer = window.setTimeout(async () => {
-      const { driver } = await import("driver.js");
+      // Load the library and its styles only when the tour actually runs, so
+      // users who have already seen it never pay for either (keeps driver.js
+      // out of the shell's route bundle — see scripts/check-bundle-budget.mjs).
+      const [{ driver }] = await Promise.all([
+        import("driver.js"),
+        import("driver.js/dist/driver.css"),
+      ]);
       if (cancelled) return;
       const tour = driver({
         showProgress: true,

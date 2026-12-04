@@ -53,8 +53,8 @@ export const PALETTE_INDEX: PaletteResult[] = [
   },
   {
     id: "go-cv",
-    title: "Your CV and cover letters",
-    detail: "Go to",
+    title: "CV Studio",
+    detail: "Your CV and cover letters",
     href: "/ai/cv",
     group: "Pages",
   },

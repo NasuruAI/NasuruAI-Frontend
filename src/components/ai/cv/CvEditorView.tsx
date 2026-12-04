@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import {
+  atsReport,
   cvContent,
   type CvContent,
   letterContent,
@@ -21,6 +22,8 @@ import { downloadDocument, useDocument } from "@/lib/ai/packs";
 import { Button } from "../Button";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextArea } from "../fields";
+import { AtsScoreCard } from "./AtsScoreCard";
+import { CvBuildingState } from "./CvBuildingState";
 import { CvRoleEditor } from "./CvBulletEditor";
 import { CvPreview } from "./CvPreview";
 
@@ -239,14 +242,36 @@ export function CvEditorView({ id }: { id: string }) {
       </div>
     );
   }
+  // Still being written: give the wait a face instead of a dead page. The
+  // query polls (and streams) while queued, so this flips to the editor itself.
+  if (!document.isError && document.data?.status === "queued") {
+    const building = document.data;
+    const buildingTitle = building.job
+      ? `${building.kind_label} for ${building.job_title}`
+      : `Master ${building.kind_label}`;
+    return (
+      <>
+        <Link
+          href="/ai/cv"
+          className="mb-4 inline-flex items-center gap-1 text-body-s font-semibold text-accent hover:underline"
+        >
+          <ArrowLeft aria-hidden className="size-4" /> CV Studio
+        </Link>
+        <h1 className="mb-6 font-display text-h1 text-balance text-ink">{buildingTitle}</h1>
+        <CvBuildingState
+          kind={building.kind}
+          formatTitle={building.format_title}
+          country={building.country}
+        />
+      </>
+    );
+  }
   if (document.isError || document.data.status !== "ready" || !document.data.content) {
     return (
       <EmptyState icon={<FileWarning />} title="This document isn't ready">
-        {document.data?.status === "queued"
-          ? "It's still being written. Check back in a moment."
-          : "It may have been removed."}{" "}
+        It may have been removed.{" "}
         <Link href="/ai/cv" className="text-accent underline underline-offset-3">
-          Your CV and cover letters
+          CV Studio
         </Link>
       </EmptyState>
     );
@@ -273,7 +298,7 @@ export function CvEditorView({ id }: { id: string }) {
         href="/ai/cv"
         className="mb-4 inline-flex items-center gap-1 text-body-s font-semibold text-accent hover:underline"
       >
-        <ArrowLeft aria-hidden className="size-4" /> Your CV and cover letters
+        <ArrowLeft aria-hidden className="size-4" /> CV Studio
       </Link>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -332,6 +357,7 @@ export function CvEditorView({ id }: { id: string }) {
         <div className="space-y-4">
           {cv ? (
             <>
+              <AtsScoreCard report={atsReport(cv, { overLength: Boolean(data.over_length) })} />
               <SectionOrderEditor
                 documentId={id}
                 order={cv.section_order.length ? cv.section_order : SECTION_KEYS}
@@ -354,6 +380,27 @@ export function CvEditorView({ id }: { id: string }) {
               content={(cv ?? letter) as never}
               pages={data.pages ?? null}
               overLength={Boolean(data.over_length)}
+              title={title}
+              actions={
+                <>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={<Download aria-hidden className="size-4" />}
+                    onClick={() => void download("pdf")}
+                  >
+                    PDF
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="tertiary"
+                    icon={<Download aria-hidden className="size-4" />}
+                    onClick={() => void download("docx")}
+                  >
+                    Word
+                  </Button>
+                </>
+              }
             />
           )}
         </div>

@@ -7838,6 +7838,8 @@ export interface components {
             title: string;
             pages: number;
             paper: string;
+            /** @description The destination's own language when the CV can be written in it; else blank. */
+            language: string;
             rules: string[];
         };
         /**
@@ -8425,6 +8427,8 @@ export interface components {
             readonly job_title: string;
             /** @description Date of birth and nationality, only where that country's CVs expect them. */
             include_personal_details?: boolean;
+            /** @description Body written in the destination's language (German, Dutch), not English. */
+            in_local_language?: boolean;
             profile_version: number;
             status?: components["schemas"]["GeneratedDocumentStatusEnum"];
             pages?: number | null;
@@ -8461,6 +8465,11 @@ export interface components {
              * @default false
              */
             include_personal_details: boolean;
+            /**
+             * @description Write the body in the destination's language (German, Dutch). Ignored for English-language formats.
+             * @default false
+             */
+            in_local_language: boolean;
         };
         /**
          * @description * `queued` - Being written
