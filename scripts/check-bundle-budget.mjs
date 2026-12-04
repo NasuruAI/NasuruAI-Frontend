@@ -44,8 +44,11 @@ const BUDGET_KB = 150;
 const BUDGET_BYTES = BUDGET_KB * 1024;
 // The absolute ceiling is a regression guard for the shared shell. It is the
 // current measurement rounded up; the 150 KB spec target is reported as a gap,
-// not pretended away.
-const TOTAL_CEILING_KB = 280;
+// not pretended away. Re-baselined to 281 when the shadcn sidebar and the
+// first-run tour shell landed (driver.js and its CSS are lazy-loaded, so the
+// route only carries the always-mounted shell). The incremental budget below
+// is the real control and still holds comfortably.
+const TOTAL_CEILING_KB = 281;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);
