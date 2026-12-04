@@ -3,8 +3,9 @@
 /**
  * TEMPORARY preview route for reviewing the shadcn/ui-based AppSidebar in
  * isolation before it replaces the production shell navigation. Visit
- * /sidebar-preview with `npm run dev`. Delete this route once the sidebar is
- * wired into AiShell.
+ * /ai/sidebar-preview with `npm run dev`. It is not in PublicAiChrome's
+ * allowlist, so it renders on a bare light canvas with no marketing header.
+ * Delete this route once the sidebar is wired into AiShell.
  */
 
 import { AppSidebar } from "@/components/ai/shell/AppSidebar";
