@@ -8,12 +8,13 @@
  * Delete this route once the sidebar is wired into AiShell.
  */
 
+import type { CSSProperties } from "react";
 import { AppSidebar } from "@/components/ai/shell/AppSidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
 
 export default function SidebarPreviewPage() {
   return (
-    <SidebarProvider>
+    <SidebarProvider style={{ "--sidebar-width": "15rem" } as CSSProperties}>
       <AppSidebar currentPath="/ai/jobs" />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 lg:px-6">
