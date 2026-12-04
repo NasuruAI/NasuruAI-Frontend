@@ -11,7 +11,7 @@
  * surfaces them, each with its reading status and a download.
  */
 
-import { FileText } from "lucide-react";
+import { FileText, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { publishToast } from "@/lib/api";
 import {
@@ -23,6 +23,7 @@ import {
 import { Button } from "../Button";
 import { Pill, type Tone } from "../Chip";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
+import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
 
 const STATUS: Record<string, { tone: Tone; label: string }> = {
   uploaded: { tone: "info", label: "Being read" },
@@ -48,6 +49,7 @@ function formatDate(value: string): string {
 
 function ProfileDocumentCard({ document }: { document: CandidateDocument }) {
   const [downloading, setDownloading] = useState(false);
+  const [preview, setPreview] = useState(false);
   const status = STATUS[document.status ?? "uploaded"] ?? {
     tone: "neutral" as Tone,
     label: document.status ?? "",
@@ -93,16 +95,33 @@ function ProfileDocumentCard({ document }: { document: CandidateDocument }) {
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-body-s">
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-body-s">
         <Button
           size="sm"
           variant="secondary"
+          icon={<Maximize2 aria-hidden className="size-4" />}
+          aria-label={`View ${title}`}
+          onClick={() => setPreview(true)}
+        >
+          View
+        </Button>
+        <Button
+          size="sm"
+          variant="tertiary"
           onClick={() => void onDownload()}
           disabled={downloading}
         >
           {downloading ? "Opening…" : "Download"}
         </Button>
       </div>
+
+      <DocumentPreviewDialog
+        documentId={document.id}
+        title={title}
+        filename={document.original_filename}
+        open={preview}
+        onOpenChange={setPreview}
+      />
     </li>
   );
 }

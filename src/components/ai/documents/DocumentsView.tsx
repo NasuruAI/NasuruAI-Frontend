@@ -3,12 +3,14 @@
 import { FolderLock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ApiError } from "@/lib/api";
 import { useDocuments } from "@/lib/ai/documents";
 import type { DocumentUpload, StudentDocument } from "@/types";
-import { Button } from "../Button";
+import { Button, ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
+import { DocumentChecklist } from "./DocumentChecklist";
 import { ProfileDocuments } from "./ProfileDocuments";
 
 const STATUS_TONE: Record<string, Tone> = {
@@ -146,6 +148,8 @@ export function DocumentsView() {
         lead="Everything you've uploaded, across all your applications. Upload a document once and it counts towards every school that asks for it."
       />
 
+      <DocumentChecklist />
+
       <ProfileDocuments />
 
       <header className="mb-4">
@@ -168,6 +172,19 @@ export function DocumentsView() {
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
         </div>
+      ) : documents.isError &&
+        documents.error instanceof ApiError &&
+        documents.error.needsAccessFee ? (
+        <InlineAlert tone="info" title="Activate your access to manage application documents">
+          Uploading documents against each school&apos;s checklist is part of your platform access.
+          Your readiness checklist above and the files you&apos;ve already uploaded stay visible
+          either way.
+          <div className="mt-3">
+            <ButtonLink href="/ai/checkout" size="sm" variant="secondary">
+              Activate access
+            </ButtonLink>
+          </div>
+        </InlineAlert>
       ) : documents.isError ? (
         <InlineAlert
           tone="danger"

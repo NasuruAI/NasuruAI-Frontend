@@ -6,7 +6,7 @@
  * seven-country comparison and the points calculators.
  */
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ai, unwrap } from "./client";
 import { useTaskProgress } from "./stream";
 import type { EligibilityResult } from "./onboarding";
@@ -66,15 +66,32 @@ export type PublicRule = Provenance & {
   effective_from: string;
 };
 
+/** The vault file that satisfies a document checklist item (guidance.services._document_ref). */
+export type ChecklistDocumentRef = {
+  id: string;
+  title: string;
+  filename: string;
+  kind: string;
+};
+
 export type ChecklistItem = {
   key: string;
   title: string;
   detail: string;
-  status: "done" | "todo";
+  status: "done" | "todo" | "unknown";
   why: string;
   source_url: string;
   stale: boolean;
+  /** The document this item wants (e.g. "tb_certificate"); "" for rule items. */
+  document_kind?: string;
+  /** The uploaded file that satisfies it when done, else null. */
+  document?: ChecklistDocumentRef | null;
 };
+
+/** A checklist item that is satisfied by a document (vs a rule/eligibility "action"). */
+export function isDocumentItem(item: ChecklistItem): boolean {
+  return Boolean(item.document_kind);
+}
 
 export type Checklist = {
   route: string;
@@ -135,6 +152,42 @@ export function useChecklist(code: string, enabled = true) {
       )) as unknown as Checklist,
     enabled,
   });
+}
+
+/**
+ * The document requirements across several routes (the chosen pathway), merged
+ * and de-duped so a document needed by two routes is listed once. Only document
+ * items — the rule/eligibility "actions" live on each route's own checklist.
+ */
+export function usePathwayDocumentItems(codes: string[]) {
+  const results = useQueries({
+    queries: codes.map((code) => ({
+      queryKey: routeKeys.checklist(code),
+      queryFn: async () =>
+        (await unwrap(
+          ai.GET("/api/ai/v1/me/checklists/{route_code}/", {
+            params: { path: { route_code: code } },
+          }),
+        )) as unknown as Checklist,
+    })),
+  });
+
+  const seen = new Set<string>();
+  const items: ChecklistItem[] = [];
+  for (const result of results) {
+    for (const item of result.data?.items ?? []) {
+      if (!isDocumentItem(item)) continue;
+      const id = item.document_kind || item.key;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      items.push(item);
+    }
+  }
+  return {
+    items,
+    isPending: codes.length > 0 && results.some((result) => result.isPending),
+    isError: results.some((result) => result.isError),
+  };
 }
 
 /**

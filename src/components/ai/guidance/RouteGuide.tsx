@@ -17,7 +17,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
-import { type Citation, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
+import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
 import { Button } from "../Button";
 import { cx } from "../cx";
 import { Sheet } from "../Dialog";
@@ -30,11 +30,29 @@ export function ChecklistPanel({ code }: { code: string }) {
   if (checklist.isPending) return <Skeleton className="h-40 w-full" />;
   if (checklist.isError)
     return <InlineAlert tone="danger" title="We couldn't load the checklist." />;
-  const { items, done, total } = checklist.data;
+  // Documents live on the documents page (their own context); here we show only
+  // the rule/eligibility actions, with progress recomputed over just those.
+  const allItems = checklist.data.items;
+  const items = allItems.filter((item) => !isDocumentItem(item));
+  const done = items.filter((item) => item.status === "done").length;
+  const total = items.length;
   if (!items.length) {
     return (
       <p className="text-body text-muted">
-        Our researchers haven&apos;t written this route&apos;s checklist yet.
+        {allItems.some(isDocumentItem) ? (
+          <>
+            The documents this route needs are on your{" "}
+            <Link
+              href="/ai/documents"
+              className="font-semibold text-accent underline underline-offset-3"
+            >
+              documents
+            </Link>{" "}
+            page.
+          </>
+        ) : (
+          "Our researchers haven't written this route's checklist yet."
+        )}
       </p>
     );
   }
