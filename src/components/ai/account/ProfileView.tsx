@@ -18,6 +18,7 @@ import {
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { FactCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 import { Combobox, type ComboboxOption } from "../Select";
@@ -109,14 +110,12 @@ export function ProfileView() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-h2 text-ink">Profile</h1>
-        {me.data && (
-          <p className="mt-1 text-body text-muted">
-            {me.data.first_name} · {me.data.email}
-          </p>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Account"
+        title="Profile"
+        lead={me.data ? `${me.data.first_name} · ${me.data.email}` : undefined}
+        className="mb-0"
+      />
 
       <OccupationCard />
 

@@ -10,6 +10,7 @@ import { CreditCard } from "lucide-react";
 import { useState } from "react";
 import { useFees } from "@/lib/ai/guidance";
 import { useDestination } from "@/lib/ai/shell";
+import { PageHeader } from "../PageHeader";
 import { COUNTRY_NAMES } from "../Flag";
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { SourceLine } from "../evidence/Source";
@@ -26,11 +27,11 @@ export function FeesView() {
 
   return (
     <div>
-      <h1 className="font-display text-h2 text-ink">Paying foreign fees from Nigeria</h1>
-      <p className="mt-1 text-body text-muted">
-        What each portal actually charges, which Nigerian cards usually work, and what to do when
-        they don&apos;t.
-      </p>
+      <PageHeader
+        eyebrow="Fees"
+        title="Paying foreign fees from Nigeria"
+        lead="What each portal actually charges, which Nigerian cards usually work, and what to do when they don't."
+      />
 
       <div className="mt-6 max-w-xs">
         <Select

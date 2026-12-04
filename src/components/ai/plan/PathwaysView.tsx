@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import type { Pathway } from "@/lib/ai/onboarding";
 import { costLines, useAllPathways, useChoosePlan, usePlan } from "@/lib/ai/plan";
+import { PageHeader } from "../PageHeader";
 import { PathwayCard } from "../evidence/cards";
 import { CostBreakdown } from "../evidence/Money";
 import type { TimelineStep } from "../evidence/Progress";
@@ -52,11 +53,11 @@ export function PathwaysView() {
       >
         <ArrowLeft aria-hidden className="size-4" /> Your plan
       </Link>
-      <h1 className="font-display text-h1 text-ink">Your pathways</h1>
-      <p className="mt-2 mb-6 text-body-l text-muted">
-        Every route or combination of routes open to you, best first. Costs are in naira at
-        today&apos;s rate, with where each figure comes from.
-      </p>
+      <PageHeader
+        eyebrow="Plan your move"
+        title="Your pathways"
+        lead="Every route or combination of routes open to you, best first. Costs are in naira at today's rate, with where each figure comes from."
+      />
       {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
       {pathways.isPending ? (
         <div className="space-y-4">

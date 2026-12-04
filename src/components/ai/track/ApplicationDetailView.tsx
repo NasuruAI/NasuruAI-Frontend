@@ -108,7 +108,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
 
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-h2 text-ink">{data.title}</h1>
+          <h1 className="font-display text-h1 text-balance text-ink">{data.title}</h1>
           <Pill tone={STAGE_TONE[data.state ?? "saved"]}>{data.state_label}</Pill>
         </div>
         <p className="mt-1 text-body text-muted">

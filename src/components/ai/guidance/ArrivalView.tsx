@@ -15,6 +15,7 @@ import {
   useSetArrivalDone,
 } from "@/lib/ai/guidance";
 import { useDestination } from "@/lib/ai/shell";
+import { PageHeader } from "../PageHeader";
 import { Checkbox } from "../choice";
 import { COUNTRY_NAMES } from "../Flag";
 import { daysBetween, formatDate, relativeDays } from "../evidence/format";
@@ -93,10 +94,11 @@ export function ArrivalView() {
 
   return (
     <div>
-      <h1 className="font-display text-h2 text-ink">Your first weeks</h1>
-      <p className="mt-1 text-body text-muted">
-        Registration, banking, health insurance and the scams to watch for, by city.
-      </p>
+      <PageHeader
+        eyebrow="Arrival"
+        title="Your first weeks"
+        lead="Registration, banking, health insurance and the scams to watch for, by city."
+      />
 
       <div className="mt-6 grid max-w-xl gap-4 sm:grid-cols-3">
         <Select

@@ -20,6 +20,7 @@ import {
   useUpdateCredentialRequest,
 } from "@/lib/ai/guidance";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { Select } from "../Select";
@@ -178,13 +179,12 @@ export function CredentialsView() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-h2 text-ink">Credentials</h1>
-        <p className="mt-1 text-body text-muted">
-          Getting transcripts from your Nigerian institution: the steps, a letter you can send, and
-          where each request stands.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Get application-ready"
+        title="Credentials"
+        lead="Getting transcripts from your Nigerian institution: the steps, a letter you can send, and where each request stands."
+        className="mb-0"
+      />
 
       <div>
         <TextField

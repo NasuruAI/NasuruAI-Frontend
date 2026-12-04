@@ -20,6 +20,7 @@ import {
   useUploadStatement,
 } from "@/lib/ai/funds";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { type Check, CheckList } from "../evidence/Trust";
 import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
@@ -228,14 +229,12 @@ export function FundsCheckerView() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-h2 text-ink">Funds checker</h1>
-        <p className="mt-1 text-body text-muted">
-          Upload your bank statements and we&apos;ll compare them with your route&apos;s
-          maintenance-funds rule, the same way an officer would: coverage, lowest balance, large
-          deposits, how recent they are, and whose name is on the account.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Get application-ready"
+        title="Funds checker"
+        lead="Upload your bank statements and we'll compare them with your route's maintenance-funds rule, the same way an officer would: coverage, lowest balance, large deposits, how recent they are, and whose name is on the account."
+        className="mb-0"
+      />
 
       {!viewing && (
         <div className="space-y-4 rounded-r-md border border-line bg-surface p-5">
