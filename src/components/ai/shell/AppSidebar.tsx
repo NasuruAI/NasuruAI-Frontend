@@ -42,7 +42,14 @@ const ACTIVE_NAV_CLASS =
   "data-[active=true]:before:w-0.5 data-[active=true]:before:rounded-full data-[active=true]:before:bg-accent " +
   "group-data-[collapsible=icon]:before:hidden";
 
-export function AppSidebar({ currentPath }: { currentPath?: string }) {
+export function AppSidebar({
+  currentPath,
+  showAccount = true,
+}: {
+  currentPath?: string;
+  /** The static account row. Hidden in-app, where the real account menu lives in the top bar. */
+  showAccount?: boolean;
+}) {
   const live = usePathname();
   const pathname = currentPath ?? live;
 
@@ -129,18 +136,20 @@ export function AppSidebar({ currentPath }: { currentPath?: string }) {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Account" className="h-12">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
-                EO
-              </span>
-              <span className="grid flex-1 leading-tight">
-                <span className="truncate font-semibold">Emeka O.</span>
-                <span className="truncate text-xs text-muted-foreground">emeka@email.com</span>
-              </span>
-              <ChevronsUpDown aria-hidden className="ml-auto size-4" />
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {showAccount && (
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Account" className="h-12">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
+                  EO
+                </span>
+                <span className="grid flex-1 leading-tight">
+                  <span className="truncate font-semibold">Emeka O.</span>
+                  <span className="truncate text-xs text-muted-foreground">emeka@email.com</span>
+                </span>
+                <ChevronsUpDown aria-hidden className="ml-auto size-4" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarFooter>
 

@@ -9,8 +9,9 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
 import { BrandLockup } from "@/components/ui/Brand";
 import {
   CommandPalette,
@@ -19,10 +20,10 @@ import {
 } from "@/components/staff/CommandPalette";
 import { Skeleton } from "../feedback";
 import { ToastProvider } from "../Toast";
+import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
 import { DestinationSwitcher } from "./DestinationSwitcher";
 import { GlobalBanners } from "./GlobalBanners";
-import { BottomTabs, NavRail } from "./Navigation";
 import { NAV_MODULES } from "./nav";
 import { AvatarMenu, NotificationsBell } from "./TopBarMenus";
 
@@ -89,17 +90,6 @@ export function AiShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const palette = useCommandPalette();
-  // The rail fills the height left under the top bar and the banners, so
-  // its last items stay reachable on a short page while a banner shows.
-  const banners = useRef<HTMLDivElement>(null);
-  const [bannerHeight, setBannerHeight] = useState(0);
-  useEffect(() => {
-    const element = banners.current;
-    if (!element) return;
-    const observer = new ResizeObserver(() => setBannerHeight(element.offsetHeight));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [session]);
 
   useEffect(() => {
     if (!loading && !session) router.replace(`/ai/login?next=${encodeURIComponent(pathname)}`);
@@ -121,70 +111,73 @@ export function AiShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/95 px-3 shadow-e1 backdrop-blur md:px-4">
-        <Link
-          href="/ai/plan"
-          className="flex items-center rounded-r-md px-1 py-1"
-          aria-label="Nasuru AI, your plan"
-        >
-          <BrandLockup name="Nasuru AI" size="sm" className="hidden sm:inline-flex" />
-          <BrandLockup name="Nasuru" size="sm" className="sm:hidden" />
-        </Link>
-        <div className="ml-1 md:ml-4">
-          <DestinationSwitcher />
-        </div>
-        <div className="flex flex-1 justify-center">
-          <button
-            type="button"
-            onClick={palette.open}
-            className="hidden h-10 w-full max-w-sm items-center gap-2 rounded-full border border-line bg-sunken px-4 text-body text-subtle transition hover:border-line-strong hover:bg-surface md:flex"
-          >
-            <Search aria-hidden className="size-4" />
-            <span className="flex-1 text-left">Search…</span>
-            <kbd className="rounded-r-sm border border-line px-1.5 font-mono text-caption text-muted">
-              ⌘K
-            </kbd>
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={palette.open}
-          aria-label="Search"
-          className="inline-flex size-11 items-center justify-center rounded-r-md text-ink hover:bg-sunken md:hidden"
-        >
-          <Search aria-hidden className="size-5" />
-        </button>
-        <NotificationsBell />
-        <AvatarMenu />
-      </header>
-      <div ref={banners}>
-        <GlobalBanners />
-      </div>
-      <ContextPanelSlot>
-        {(setSlot) => (
-          <div className="relative flex min-h-[calc(100dvh-4rem)] bg-canvas">
-            {/* A faint token-driven wash behind every page's header, for depth. */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-brand-blue-soft/50 via-brand-blue-soft/10 to-transparent"
-            />
-            <NavRail offset={bannerHeight} />
-            <main
-              id="main"
-              tabIndex={-1}
-              className="min-w-0 flex-1 px-4 py-6 pb-24 md:px-6 md:pb-8 lg:px-8"
+      <SidebarProvider
+        style={{ "--sidebar-width": "13.5rem", "--sidebar-width-icon": "3.25rem" } as CSSProperties}
+      >
+        {/* Account/sign-out live in the top-bar AvatarMenu, so the sidebar's own
+            account row is hidden here to avoid showing it twice. */}
+        <AppSidebar showAccount={false} />
+        <SidebarInset className="min-w-0 bg-canvas">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/95 px-3 shadow-e1 backdrop-blur md:px-4">
+            <SidebarTrigger className="size-9 text-ink" />
+            {/* On desktop the brand lives in the sidebar; on mobile the sidebar is a
+                closed sheet, so the header carries the brand there. */}
+            <Link
+              href="/ai/plan"
+              className="flex items-center rounded-r-md px-1 py-1 md:hidden"
+              aria-label="Nasuru AI, your plan"
             >
-              {children}
-            </main>
-            <aside
-              ref={setSlot}
-              aria-label="Details"
-              className="sticky top-16 hidden h-[calc(100vh-4rem)] w-80 shrink-0 overflow-y-auto border-l border-line xl:[&:not(:empty)]:block"
-            />
-          </div>
-        )}
-      </ContextPanelSlot>
-      <BottomTabs />
+              <BrandLockup name="Nasuru" size="sm" />
+            </Link>
+            <div className="ml-1">
+              <DestinationSwitcher />
+            </div>
+            <div className="flex flex-1 justify-center">
+              <button
+                type="button"
+                onClick={palette.open}
+                className="hidden h-10 w-full max-w-sm items-center gap-2 rounded-full border border-line bg-sunken px-4 text-body text-subtle transition hover:border-line-strong hover:bg-surface md:flex"
+              >
+                <Search aria-hidden className="size-4" />
+                <span className="flex-1 text-left">Search…</span>
+                <kbd className="rounded-r-sm border border-line px-1.5 font-mono text-caption text-muted">
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={palette.open}
+              aria-label="Search"
+              className="inline-flex size-11 items-center justify-center rounded-r-md text-ink hover:bg-sunken md:hidden"
+            >
+              <Search aria-hidden className="size-5" />
+            </button>
+            <NotificationsBell />
+            <AvatarMenu />
+          </header>
+          <GlobalBanners />
+          <ContextPanelSlot>
+            {(setSlot) => (
+              <div className="relative flex flex-1">
+                {/* A faint token-driven wash behind every page's header, for depth. */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-brand-blue-soft/50 via-brand-blue-soft/10 to-transparent"
+                />
+                <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 md:px-6 lg:px-8">
+                  {children}
+                </main>
+                <aside
+                  ref={setSlot}
+                  aria-label="Details"
+                  className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-80 shrink-0 overflow-y-auto border-l border-line xl:[&:not(:empty)]:block"
+                />
+              </div>
+            )}
+          </ContextPanelSlot>
+        </SidebarInset>
+      </SidebarProvider>
       <CommandPalette
         controller={palette}
         search={searchPalette}
