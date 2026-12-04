@@ -1,7 +1,10 @@
 "use client";
 
 import { Award, GraduationCap, SlidersHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { ApiError } from "@/lib/api";
+import { useCreateMyApplication } from "@/lib/ai/my-application";
 import { useMe } from "@/lib/ai/shell";
 import {
   ADMISSIBLE_PILL,
@@ -26,7 +29,8 @@ import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextField } from "../fields";
 import { Select } from "../Select";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
-import { ProgrammeCard as PublicProgrammeCard } from "@/components/marketing/PublicProgrammesView";
+import { ApplyBoardCatalogueCard } from "../my-application/ApplyBoardCatalogueCard";
+import { useToast } from "../Toast";
 
 const SORTS: { value: StudySort; label: string }[] = [
   { value: "cost_after_scholarships", label: "Lowest cost after scholarships" },
@@ -60,6 +64,9 @@ function GradeBanner() {
 /** /ai/study (web.md §10.1): programmes you can get into, by total cost. */
 export function ProgrammeSearchView() {
   const me = useMe();
+  const router = useRouter();
+  const toast = useToast();
+  const create = useCreateMyApplication();
   const panelId = useId();
   const [view, setView] = useState<"foryou" | "all">("foryou");
   const [draft, setDraft] = useState("");
@@ -81,6 +88,22 @@ export function ProgrammeSearchView() {
   function submitSearch(event: React.FormEvent) {
     event.preventDefault();
     update({ q: draft });
+  }
+
+  function createApplication(schoolId: string, programmeId: string, intake: string) {
+    create.mutate(
+      { school: schoolId, programme: programmeId || undefined, intake },
+      {
+        onSuccess: (application) => router.push(`/ai/my-application/${application.id}`),
+        onError: (err) =>
+          toast({
+            message:
+              err instanceof ApiError
+                ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
+                : "We couldn't start this application. Try again.",
+          }),
+      },
+    );
   }
 
   const data = programmes.data;
@@ -348,7 +371,13 @@ export function ProgrammeSearchView() {
           <ProgrammeCatalogue
             basePath="/ai/study"
             resultsTitle="Browse all programmes"
-            renderCard={(programme) => <PublicProgrammeCard programme={programme} />}
+            renderCard={(programme) => (
+              <ApplyBoardCatalogueCard
+                programme={programme}
+                creating={create.isPending}
+                onCreate={createApplication}
+              />
+            )}
           />
         </section>
       )}

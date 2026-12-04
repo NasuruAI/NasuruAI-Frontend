@@ -5,24 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { useCreateMyApplication } from "@/lib/ai/my-application";
-import { type PublicProgramme } from "@/lib/public-programmes";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
 import { PageHeader } from "../PageHeader";
-import { ApplyBoardProgrammeCard } from "../evidence";
 import { useToast } from "../Toast";
-
-function intakesFor(programme: PublicProgramme): string[] {
-  const fromApplyboard = (programme.applyboard.program_intakes ?? [])
-    .map((intake) => intake.startDate)
-    .filter((value): value is string => Boolean(value));
-  return [...new Set(fromApplyboard.length ? fromApplyboard : programme.intakes)];
-}
-
-function successChanceOf(programme: PublicProgramme): string | undefined {
-  const score = programme.applyboard.success_score;
-  if (typeof score === "string") return score;
-  return score?.label ?? undefined;
-}
+import { ApplyBoardCatalogueCard } from "./ApplyBoardCatalogueCard";
 
 /** /ai/my-application/new: browse the full programme catalogue (same search and
  * pagination as /ai/programs) and start an application from a programme card. */
@@ -64,35 +50,13 @@ export function NewApplicationView() {
       <ProgrammeCatalogue
         basePath="/ai/my-application/new"
         resultsTitle="Programmes"
-        renderCard={(programme) => {
-          const { school, applyboard } = programme;
-          return (
-            <ApplyBoardProgrammeCard
-              schoolName={school.name}
-              schoolLogo={school.logo_url || undefined}
-              country={school.country_code ?? school.country_name ?? ""}
-              province={school.province || undefined}
-              city={school.city || undefined}
-              name={programme.name}
-              level={applyboard.program_level_label ?? programme.level}
-              tuition={programme.tuition_amount === null ? null : Number(programme.tuition_amount)}
-              currency={programme.tuition_currency}
-              applicationFee={
-                applyboard.application_fee === null || applyboard.application_fee === undefined
-                  ? null
-                  : Number(applyboard.application_fee)
-              }
-              minLength={applyboard.min_length ?? programme.duration_months}
-              maxLength={applyboard.max_length ?? programme.duration_months}
-              successChance={successChanceOf(programme)}
-              tags={applyboard.tags}
-              intakes={intakesFor(programme)}
-              instantSubmission={applyboard.application_enabled ?? undefined}
-              creating={create.isPending}
-              onCreate={(intake) => createApplication(school.id, programme.id, intake)}
-            />
-          );
-        }}
+        renderCard={(programme) => (
+          <ApplyBoardCatalogueCard
+            programme={programme}
+            creating={create.isPending}
+            onCreate={createApplication}
+          />
+        )}
       />
     </div>
   );

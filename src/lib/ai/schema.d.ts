@@ -4803,6 +4803,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/v1/study/scholarships/featured/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Featured scholarships for the /ai home pop-up (web.md §10.3).
+         *
+         *     Public and not eligibility-filtered — a marketing hook shown to anyone who
+         *     lands on /ai, signed in or not. Only active, featured, general awards (not a
+         *     university's own, which belong on its programmes) with a deadline still open.
+         */
+        get: operations["ai_v1_study_scholarships_featured_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/v1/tasks/{task_id}/": {
         parameters: {
             query?: never;
@@ -7235,6 +7258,8 @@ export interface components {
             return_home_required?: boolean | null;
             return_home_note?: string;
             url?: string;
+            /** @description Pin to the top of the scholarships page and show in the /ai home pop-up. */
+            featured?: boolean;
             readonly source_name: string;
             readonly source_url: string;
             /** Format: date-time */
@@ -7296,6 +7321,8 @@ export interface components {
             return_home_note?: string;
             url?: string;
             is_active?: boolean;
+            /** @description Pin to the top of the scholarships page and show in the /ai home pop-up. */
+            featured?: boolean;
             /** Format: uuid */
             source: string;
             /** Format: date-time */
@@ -7336,6 +7363,8 @@ export interface components {
             return_home_note?: string;
             url?: string;
             is_active?: boolean;
+            /** @description Pin to the top of the scholarships page and show in the /ai home pop-up. */
+            featured?: boolean;
             /** Format: uuid */
             source: string;
         };
@@ -10309,6 +10338,8 @@ export interface components {
             return_home_note?: string;
             url?: string;
             is_active?: boolean;
+            /** @description Pin to the top of the scholarships page and show in the /ai home pop-up. */
+            featured?: boolean;
             /** Format: uuid */
             source?: string;
         };
@@ -12270,6 +12301,8 @@ export interface components {
             return_home_required?: boolean | null;
             return_home_note?: string;
             url?: string;
+            /** @description Pin to the top of the scholarships page and show in the /ai home pop-up. */
+            featured?: boolean;
             readonly source_name: string;
             readonly source_url: string;
             /** Format: date-time */
@@ -23405,6 +23438,7 @@ export interface operations {
         parameters: {
             query?: {
                 automatic?: boolean;
+                featured?: boolean;
                 institution?: string;
                 is_active?: boolean;
                 /** @description Which field to use when ordering the results. */
@@ -23982,6 +24016,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScholarshipDetail"];
+                };
+            };
+        };
+    };
+    ai_v1_study_scholarships_featured_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CataloguePublicScholarship"][];
                 };
             };
         };

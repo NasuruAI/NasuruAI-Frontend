@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ai/Button";
+import { FeaturedScholarshipPopup } from "@/components/ai/study/FeaturedScholarshipPopup";
 import { BrandLockup } from "@/components/ui/Brand";
 
 export const metadata = {
@@ -90,6 +91,7 @@ const PLANS = [
 export default function AiLandingPage() {
   return (
     <div className="bg-canvas text-ink">
+      <FeaturedScholarshipPopup />
       <main id="main">
         {/* Hero */}
         <section className="relative isolate overflow-hidden border-b border-line bg-canvas">
