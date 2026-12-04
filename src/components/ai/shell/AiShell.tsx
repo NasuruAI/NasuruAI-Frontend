@@ -20,6 +20,7 @@ import {
 } from "@/components/staff/CommandPalette";
 import { Skeleton } from "../feedback";
 import { ToastProvider } from "../Toast";
+import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
 import { DestinationSwitcher } from "./DestinationSwitcher";
@@ -119,7 +120,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
         <AppSidebar showAccount={false} />
         <SidebarInset className="min-w-0 bg-canvas">
           <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/95 px-3 shadow-e1 backdrop-blur md:px-4">
-            <SidebarTrigger className="size-9 text-ink" />
+            <SidebarTrigger className="size-9 text-ink" data-tour="nav" />
             {/* On desktop the brand lives in the sidebar; on mobile the sidebar is a
                 closed sheet, so the header carries the brand there. */}
             <Link
@@ -154,7 +155,9 @@ export function AiShell({ children }: { children: React.ReactNode }) {
               <Search aria-hidden className="size-5" />
             </button>
             <NotificationsBell />
-            <AvatarMenu />
+            <span data-tour="account" className="inline-flex">
+              <AvatarMenu />
+            </span>
           </header>
           <GlobalBanners />
           <ContextPanelSlot>
@@ -185,6 +188,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
         label="Search Nasuru AI"
         placeholder="Search pages and actions…"
       />
+      <WelcomeTour userId={session.user.id} firstName={session.user.first_name} />
     </ToastProvider>
   );
 }
