@@ -2,6 +2,7 @@
 
 import { FileText, Mail, Plus } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { useDocumentFormats } from "@/lib/ai/cv";
@@ -49,8 +50,56 @@ function DocumentRow({ document }: { document: GeneratedDoc }) {
   );
 }
 
+/** The in-flight key for a Make, so only the variant being built shows a spinner. */
+const makingKey = (country: string, local: boolean) => `${country}:${local ? "local" : "en"}`;
+
+/**
+ * One language version of a country's master CV: Open if it exists, else Make.
+ * The accessible name carries the language ("Make German CV") so the two rows
+ * on a Lebenslauf/Dutch card are distinguishable.
+ */
+function VariantRow({
+  label,
+  doc,
+  busy,
+  onMake,
+}: {
+  label: string;
+  doc: GeneratedDoc | undefined;
+  busy: boolean;
+  onMake: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-body-s font-medium text-ink">{label}</span>
+      {doc ? (
+        <ButtonLink
+          href={`/ai/cv/${doc.id}`}
+          size="sm"
+          variant="secondary"
+          aria-label={`Open ${label} CV`}
+        >
+          Open
+        </ButtonLink>
+      ) : (
+        <Button
+          size="sm"
+          variant="secondary"
+          loading={busy}
+          onClick={onMake}
+          icon={<Plus aria-hidden className="size-4" />}
+          aria-label={`Make ${label} CV`}
+        >
+          Make
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /** /ai/cv (web.md §9): the master CV per country, and every tailored version. */
 export function CvStudioView() {
+  const router = useRouter();
   const me = useMe();
   const documents = useDocuments();
   const formats = useDocumentFormats();
@@ -67,12 +116,15 @@ export function CvStudioView() {
     ? [...formats.data].sort((a, b) => (a.country === primary ? -1 : b.country === primary ? 1 : 0))
     : [];
 
-  function makeMaster(country: string) {
+  function makeMaster(country: string, inLocalLanguage = false) {
     setError(null);
-    setMaking(country);
+    setMaking(makingKey(country, inLocalLanguage));
     make.mutate(
-      { kind: "cv", country },
+      { kind: "cv", country, inLocalLanguage },
       {
+        // Land on the document so the build shows its animated progress, not a
+        // quiet "Writing…" pill the person has to notice and click.
+        onSuccess: (document) => router.push(`/ai/cv/${document.id}`),
         onSettled: () => setMaking(null),
         onError: (err) => setError(err instanceof ApiError ? err.message : "That didn't work."),
       },
@@ -83,8 +135,8 @@ export function CvStudioView() {
     <>
       <PageHeader
         eyebrow="Study"
-        title="Your CV and cover letters"
-        lead="A master CV built from your confirmed facts, in each destination's own format, and every tailored version and cover letter you've made for a job."
+        title="CV Studio"
+        lead="ATS-standard CVs built from your confirmed facts, in each destination's own format — plus every tailored version and cover letter you've made for a job. Each one is scored for Applicant Tracking System (ATS) readiness."
       />
 
       {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
@@ -98,33 +150,61 @@ export function CvStudioView() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {countries.map((format) => {
-              const existing = master.find((document) => document.country === format.country);
+              // A country can hold two masters: English, and (for DE/NL/CH) one
+              // in the destination's own language. Pre-toggle docs have no
+              // `in_local_language`, so they read as English — which is right.
+              const inCountry = master.filter((document) => document.country === format.country);
+              const english = inCountry.find((document) => !document.in_local_language);
+              const localDoc = inCountry.find((document) => document.in_local_language);
               return (
-                <li
-                  key={format.country}
-                  className="flex items-center justify-between gap-3 rounded-r-md border border-line bg-surface p-4"
-                >
-                  <span className="flex items-center gap-2">
-                    <Flag country={format.country} decorative={false} />
-                    <span>
-                      <span className="block font-semibold text-ink">{format.country_name}</span>
-                      <span className="block text-body-s text-muted">{format.title}</span>
+                <li key={format.country} className="rounded-r-md border border-line bg-surface p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2">
+                      <Flag country={format.country} decorative={false} />
+                      <span>
+                        <span className="block font-semibold text-ink">{format.country_name}</span>
+                        <span className="block text-body-s text-muted">{format.title}</span>
+                      </span>
                     </span>
-                  </span>
-                  {existing ? (
-                    <ButtonLink href={`/ai/cv/${existing.id}`} size="sm" variant="secondary">
-                      Open
-                    </ButtonLink>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      loading={making === format.country}
-                      onClick={() => makeMaster(format.country)}
-                      icon={<Plus aria-hidden className="size-4" />}
-                    >
-                      Make
-                    </Button>
+                    {/* English-only destinations keep a single, unlabelled action. */}
+                    {!format.language &&
+                      (english ? (
+                        <ButtonLink href={`/ai/cv/${english.id}`} size="sm" variant="secondary">
+                          Open
+                        </ButtonLink>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          loading={making === makingKey(format.country, false)}
+                          onClick={() => makeMaster(format.country)}
+                          icon={<Plus aria-hidden className="size-4" />}
+                        >
+                          Make
+                        </Button>
+                      ))}
+                  </div>
+                  {format.language && (
+                    <div className="mt-3 space-y-2 border-t border-line pt-3">
+                      <VariantRow
+                        label="English"
+                        doc={english}
+                        busy={making === makingKey(format.country, false)}
+                        onMake={() => makeMaster(format.country, false)}
+                      />
+                      <VariantRow
+                        label={format.language}
+                        doc={localDoc}
+                        busy={making === makingKey(format.country, true)}
+                        onMake={() => makeMaster(format.country, true)}
+                      />
+                      {!localDoc && (
+                        <p className="text-caption text-subtle">
+                          {format.language}: summary, duties and skills translated; names, employers
+                          and dates kept as they are.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </li>
               );

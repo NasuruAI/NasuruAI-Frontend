@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
-import { cvContent, letterContent } from "@/lib/ai/cv";
+import { atsReport, cvContent, letterContent } from "@/lib/ai/cv";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
 import { CvEditorView } from "./CvEditorView";
 import { CvStudioView } from "./CvStudioView";
@@ -140,6 +140,26 @@ describe("cv content helpers", () => {
   });
 });
 
+describe("atsReport", () => {
+  it("scores a CV from transparent true/false checks on its content", () => {
+    const report = atsReport(cvContent(cv)!, { overLength: false });
+    const pass = Object.fromEntries(report.checks.map((check) => [check.id, check.pass]));
+    expect(pass.contact).toBe(true); // has an email
+    expect(pass.summary).toBe(true); // "A data analyst."
+    expect(pass.experience).toBe(true);
+    expect(pass.skills).toBe(false); // only SQL, Python — fewer than 3
+    expect(pass.quantified).toBe(false); // no numbers in the bullets
+    expect(report.score).toBeGreaterThan(0);
+    expect(report.score).toBeLessThan(100);
+  });
+
+  it("penalises a CV that runs over its format's length", () => {
+    const ok = atsReport(cvContent(cv)!, { overLength: false }).score;
+    const long = atsReport(cvContent(cv)!, { overLength: true }).score;
+    expect(long).toBeLessThan(ok);
+  });
+});
+
 describe("CvStudioView", () => {
   function studioApi(documents: unknown[] = []) {
     api.GET.mockImplementation((path: string) => {
@@ -152,6 +172,7 @@ describe("CvStudioView", () => {
             title: "CV",
             pages: 2,
             paper: "A4",
+            language: "",
             rules: ["No photo"],
           },
           {
@@ -161,6 +182,7 @@ describe("CvStudioView", () => {
             title: "Lebenslauf",
             pages: 2,
             paper: "A4",
+            language: "German",
             rules: ["Photo optional"],
           },
         ]);
@@ -175,8 +197,10 @@ describe("CvStudioView", () => {
     studioApi([cv]);
     render(wrap(<CvStudioView />));
     await screen.findByText("United Kingdom");
+    // UK is English-only: one unlabelled Open to the existing master.
     expect(screen.getByRole("link", { name: "Open" })).toHaveAttribute("href", "/ai/cv/d1");
-    expect(screen.getByRole("button", { name: /Make/ })).toBeInTheDocument();
+    // Germany (no master yet) offers both language versions.
+    expect(screen.getByRole("button", { name: "Make German CV" })).toBeInTheDocument();
   });
 
   it("makes a master CV for the chosen country", async () => {
@@ -184,10 +208,39 @@ describe("CvStudioView", () => {
     api.POST.mockImplementation(() => ok({ id: "new" }, 202));
     render(wrap(<CvStudioView />));
     await screen.findByText("Germany");
-    const germanRow = screen.getByText("Germany").closest("li")!;
-    fireEvent.click(within(germanRow).getByRole("button", { name: "Make" }));
+    fireEvent.click(screen.getByRole("button", { name: "Make English CV" }));
     await waitFor(() => expect(api.POST).toHaveBeenCalled());
     expect(api.POST.mock.calls[0][1].body).toMatchObject({ kind: "cv", job: null, country: "DE" });
+    expect(api.POST.mock.calls[0][1].body.in_local_language).toBeFalsy();
+  });
+
+  it("can ask for a non-English master CV in the destination's own language", async () => {
+    studioApi([]);
+    api.POST.mockImplementation(() => ok({ id: "new" }, 202));
+    render(wrap(<CvStudioView />));
+    await screen.findByText("Germany");
+    // English destinations expose a single, unlabelled action — no variants.
+    const ukRow = screen.getByText("United Kingdom").closest("li")!;
+    expect(within(ukRow).getAllByRole("button")).toHaveLength(1);
+    expect(within(ukRow).getByRole("button", { name: "Make" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Make German CV" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalled());
+    expect(api.POST.mock.calls[0][1].body).toMatchObject({
+      country: "DE",
+      in_local_language: true,
+    });
+  });
+
+  it("still offers the German version after an English master already exists", async () => {
+    studioApi([{ ...cv, id: "de1", country: "DE", in_local_language: false }]);
+    render(wrap(<CvStudioView />));
+    await screen.findByText("Germany");
+    expect(screen.getByRole("link", { name: "Open English CV" })).toHaveAttribute(
+      "href",
+      "/ai/cv/de1",
+    );
+    expect(screen.getByRole("button", { name: "Make German CV" })).toBeInTheDocument();
   });
 
   it("shows CV generation errors as a toast instead of an inline alert", async () => {
@@ -201,8 +254,7 @@ describe("CvStudioView", () => {
     );
     render(wrap(<CvStudioView />));
     await screen.findByText("Germany");
-    const germanRow = screen.getByText("Germany").closest("li")!;
-    fireEvent.click(within(germanRow).getByRole("button", { name: "Make" }));
+    fireEvent.click(screen.getByRole("button", { name: "Make English CV" }));
 
     expect(await screen.findByText("You've used 0 of 0 this month.")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -242,6 +294,7 @@ describe("CvEditorView: a CV", () => {
     ]);
     render(wrap(<CvEditorView id="d1" />));
     expect(await screen.findByRole("heading", { name: "Master CV" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "ATS readiness" })).toBeInTheDocument();
     expect(screen.getByText("No photo")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Prepared monthly board packs" })).toBeChecked();
     expect(screen.getByRole("heading", { name: "Section order" })).toBeInTheDocument();
@@ -379,11 +432,20 @@ describe("CvEditorView: a CV", () => {
     expect(push).toHaveBeenCalledWith("/ai/cv");
   });
 
-  it("says when it isn't ready yet", async () => {
+  it("shows an animated build state while it's still being written", async () => {
     editorApi({ ...cv, status: "queued", content: null });
     render(wrap(<CvEditorView id="d1" />));
-    expect(await screen.findByText("This document isn't ready")).toBeInTheDocument();
-    expect(screen.getByText(/still being written/)).toBeInTheDocument();
+    expect(await screen.findByText(/Writing your CV/)).toBeInTheDocument();
+    expect(screen.getByText("Gathering your confirmed facts")).toBeInTheDocument();
+  });
+
+  it("expands the preview into a dialog with its own download controls", async () => {
+    editorApi(cv);
+    render(wrap(<CvEditorView id="d1" />));
+    await screen.findByRole("heading", { name: "Section order" });
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "PDF" })).toBeInTheDocument();
   });
 });
 
