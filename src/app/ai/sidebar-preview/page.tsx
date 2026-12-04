@@ -14,7 +14,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shad
 
 export default function SidebarPreviewPage() {
   return (
-    <SidebarProvider style={{ "--sidebar-width": "15rem" } as CSSProperties}>
+    <SidebarProvider style={{ "--sidebar-width": "13.5rem" } as CSSProperties}>
       <AppSidebar currentPath="/ai/jobs" />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-4 lg:px-6">

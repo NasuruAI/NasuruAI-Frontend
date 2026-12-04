@@ -77,7 +77,7 @@ export function AppSidebar({ currentPath }: { currentPath?: string }) {
                   {module.label}
                   <ChevronRight
                     aria-hidden
-                    className="ml-1.5 size-4 shrink-0 text-subtle transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                    className="ml-auto size-4 shrink-0 text-subtle transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
                   />
                 </CollapsibleTrigger>
               </SidebarGroupLabel>
