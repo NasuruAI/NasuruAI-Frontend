@@ -663,3 +663,55 @@
   background: var(--sunken);
   font-weight: 650;
 }
+
+/* First-run product tour (driver.js). Brand the popover with our tokens so it
+   reads as part of the product rather than a third-party widget. */
+.driver-popover.nasuru-tour {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-r-lg);
+  box-shadow: var(--shadow-e3);
+  max-width: 22rem;
+  padding: 1.25rem;
+}
+.driver-popover.nasuru-tour .driver-popover-title {
+  font-family: var(--font-display, inherit);
+  font-size: var(--text-h4, 1.125rem);
+  font-weight: 650;
+  color: var(--ink);
+}
+.driver-popover.nasuru-tour .driver-popover-description {
+  margin-top: 0.375rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.driver-popover.nasuru-tour .driver-popover-progress-text {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+.driver-popover.nasuru-tour .driver-popover-arrow {
+  color: var(--surface);
+}
+.driver-popover.nasuru-tour button {
+  text-shadow: none;
+  border-radius: var(--radius-r-sm);
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.driver-popover.nasuru-tour button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.driver-popover.nasuru-tour .driver-popover-next-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.driver-popover.nasuru-tour .driver-popover-prev-btn {
+  background: var(--surface);
+  color: var(--muted);
+}
