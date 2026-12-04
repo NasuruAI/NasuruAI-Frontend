@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api";
 import { useCancelSubscription, useCheckout, usePayments, usePlans } from "@/lib/ai/account";
 import { useEntitlements } from "@/lib/ai/shell";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { ConfirmDialog } from "../Dialog";
 import { formatNaira } from "../evidence/format";
 import { QuotaMeter } from "../evidence/Status";
@@ -70,7 +71,12 @@ export function BillingView() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-h2 text-ink">Billing</h1>
+      <PageHeader
+        eyebrow="Account"
+        title="Billing"
+        lead="Your plan, usage, invoices — and a one-click cancel, no hunting."
+        className="mb-0"
+      />
 
       <section className="rounded-r-md border border-line bg-surface p-5">
         <p className="text-overline text-muted uppercase">Current plan</p>

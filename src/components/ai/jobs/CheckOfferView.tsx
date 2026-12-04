@@ -17,6 +17,7 @@ import {
 } from "@/lib/ai/jobs";
 import { DESTINATIONS, useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
@@ -377,11 +378,11 @@ export function CheckOfferView() {
 
   return (
     <>
-      <h1 className="font-display text-h1 text-ink">Check a job offer</h1>
-      <p className="mt-2 mb-6 max-w-[65ch] text-body-l text-muted">
-        Paste an offer or a Certificate of Sponsorship. We check the company, its sponsor licence,
-        the sender and the usual scam signs. A real employer never asks you to pay for a job.
-      </p>
+      <PageHeader
+        eyebrow="Find work"
+        title="Check a job offer"
+        lead="Paste an offer or a Certificate of Sponsorship. We check the company, its sponsor licence, the sender and the usual scam signs. A real employer never asks you to pay for a job."
+      />
 
       {checkId && check.data ? (
         <CheckResult check={check.data} onAgain={again} />

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouteDetail } from "@/lib/ai/routes";
 import { useEligibility } from "@/lib/ai/onboarding";
 import { ChecklistPanel, GuideQA } from "./RouteGuide";
+import { PageHeader } from "../PageHeader";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { COUNTRY_NAMES } from "../Flag";
 
@@ -28,10 +29,11 @@ export function VisaGuidePicker() {
   }
   return (
     <div>
-      <h1 className="font-display text-h2 text-ink">Visa guide</h1>
-      <p className="mt-1 text-body text-muted">
-        Choose a route for its steps and grounded Q&amp;A.
-      </p>
+      <PageHeader
+        eyebrow="Plan your move"
+        title="Visa guide"
+        lead="Choose a route for its steps and grounded Q&A."
+      />
       <ul className="mt-6 divide-y divide-line rounded-r-md border border-line">
         {results.map((result) => (
           <li key={result.route.code}>
@@ -66,12 +68,13 @@ export function VisaGuideView({ code }: { code: string }) {
     <div className="space-y-8">
       <div>
         <Link href="/ai/visa" className="text-body-s text-muted hover:text-ink">
-          Visa guide
+          ← Visa guide
         </Link>
-        <h1 className="font-display text-h2 text-ink">{route.data.name}</h1>
-        <p className="mt-1 text-body text-muted">
-          {COUNTRY_NAMES[route.data.country] ?? route.data.country}
-        </p>
+        <PageHeader
+          title={route.data.name}
+          lead={COUNTRY_NAMES[route.data.country] ?? route.data.country}
+          className="mt-1 mb-0"
+        />
       </div>
 
       <section>

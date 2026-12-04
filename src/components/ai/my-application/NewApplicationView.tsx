@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api";
 import { useCreateMyApplication } from "@/lib/ai/my-application";
 import { type PublicProgramme } from "@/lib/public-programmes";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
+import { PageHeader } from "../PageHeader";
 import { ApplyBoardProgrammeCard } from "../evidence";
 import { useToast } from "../Toast";
 
@@ -54,11 +55,11 @@ export function NewApplicationView() {
       >
         <ArrowLeft aria-hidden className="size-4" /> My application
       </Link>
-      <h1 className="font-display text-h1 text-ink">Choose a programme</h1>
-      <p className="mt-2 mb-6 text-body text-muted">
-        Compare school programmes, fees, locations, and available intakes. We&apos;ll build your
-        checklist when you create an application.
-      </p>
+      <PageHeader
+        eyebrow="Manage applications"
+        title="Choose a programme"
+        lead="Compare school programmes, fees, locations, and available intakes. We'll build your checklist when you create an application."
+      />
 
       <ProgrammeCatalogue
         basePath="/ai/my-application/new"

@@ -7,6 +7,7 @@ import { type CompareRow, useCompare } from "@/lib/ai/onboarding";
 import { useEligibilityFor } from "@/lib/ai/routes";
 import { useChooseDestination, useDestination, useRuleChanges } from "@/lib/ai/shell";
 import { Button } from "../Button";
+import { PageHeader } from "../PageHeader";
 import { cx } from "../cx";
 import { ConfirmDialog, Sheet } from "../Dialog";
 import { RouteCard } from "../evidence/cards";
@@ -221,11 +222,11 @@ export function CompareView() {
 
   return (
     <>
-      <h1 className="font-display text-h1 text-ink">Compare countries</h1>
-      <p className="mt-2 mb-6 text-body-l text-muted">
-        Your best route in each of the seven countries. Comparing is free and never switches your
-        destination.
-      </p>
+      <PageHeader
+        eyebrow="Plan your move"
+        title="Compare countries"
+        lead="Your best route in each of the seven countries. Comparing is free and never switches your destination."
+      />
       {compare.isPending ? (
         <Skeleton className="h-72 w-full" />
       ) : compare.isError ? (
