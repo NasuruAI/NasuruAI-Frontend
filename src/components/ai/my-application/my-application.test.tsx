@@ -136,19 +136,19 @@ describe("MyApplicationsView", () => {
     expect(await screen.findByText("No schools yet")).toBeInTheDocument();
   });
 
-  it("prompts to activate access when the student has not paid the access fee", async () => {
+  it("shows a generic error (no access-fee paywall) when loading fails", async () => {
+    // The one-time access fee is retired: even a 403 is just an error now, never
+    // a prompt to "activate access" / go to checkout.
     api.GET.mockImplementation(() =>
       Promise.resolve({
-        error: { detail: "Your platform access is not active yet.", code: "access_fee_required" },
+        error: { detail: "You do not have permission.", code: "permission_denied" },
         response: new Response(null, { status: 403 }),
       }),
     );
     render(wrap(<MyApplicationsView />));
-    expect(await screen.findByText("Activate your access")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Activate access" })).toHaveAttribute(
-      "href",
-      "/ai/checkout",
-    );
+    expect(await screen.findByText("We couldn't load your applications.")).toBeInTheDocument();
+    expect(screen.queryByText("Activate your access")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Activate access" })).not.toBeInTheDocument();
   });
 });
 

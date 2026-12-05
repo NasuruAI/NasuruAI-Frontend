@@ -11,12 +11,15 @@ interface SessionContextValue {
   loading: boolean;
   refresh: () => Promise<void>;
   signOut: () => void;
-  /** True once a confirmed payment has unlocked the dashboard. */
+  /**
+   * Legacy flag from the retired one-time access fee. The /ai product no longer
+   * gates on it (the dashboard is free; premium features are gated by the
+   * subscription). Kept only for the legacy (app) pages that still read it.
+   */
   hasAccess: boolean;
   /**
-   * Send the user wherever a failed request says they belong: back to sign-in,
-   * or to checkout if the only thing missing is the access fee. Returns true if
-   * it handled the error, so callers can skip showing a message.
+   * Send the user back to sign-in when a request says their session is gone.
+   * Returns true if it handled the error, so callers can skip showing a message.
    */
   handleApiError: (error: unknown) => boolean;
 }
@@ -66,10 +69,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const handleApiError = useCallback(
     (error: unknown): boolean => {
       if (!(error instanceof ApiError)) return false;
-      if (error.needsAccessFee) {
-        router.replace("/ai/checkout");
-        return true;
-      }
       if (error.status === 401) {
         clearTokens();
         setSession(null);
