@@ -8,7 +8,7 @@
  * A met card shows its provenance and the date, with one click to the source.
  */
 
-import { ArrowRight, CircleCheck, FileText, UserPen } from "lucide-react";
+import { ArrowRight, CircleCheck, UserPen } from "lucide-react";
 import Link from "next/link";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { type CandidateDocument, downloadCandidateDocument } from "@/lib/ai/onboarding";
@@ -43,7 +43,7 @@ function Provenance({ todo }: { todo: Todo }) {
     <div className="mt-1 space-y-1 text-body-s text-muted">
       {evidence ? (
         <p className="flex flex-wrap items-center gap-1.5">
-          <FileText aria-hidden className="size-3.5 shrink-0 text-success" />
+          <CircleCheck aria-hidden className="size-3.5 shrink-0 text-success" />
           Backed by{" "}
           <button
             type="button"

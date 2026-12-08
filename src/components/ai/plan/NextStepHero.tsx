@@ -6,7 +6,7 @@
  * why, and the headline number (goal-gradient) shows what closing it is worth.
  */
 
-import { ArrowRight, CircleCheck, Target, UserPen } from "lucide-react";
+import { ArrowRight, CircleCheck, UserPen } from "lucide-react";
 import Link from "next/link";
 import { readiness, type Todo } from "@/lib/ai/plan";
 import { Button, ButtonLink } from "../Button";
@@ -30,8 +30,7 @@ export function NextStepHero({
       aria-label="Your next step"
       className="mb-8 rounded-r-md border border-accent/30 bg-accent-bg p-6"
     >
-      <p className="flex items-center gap-2 text-caption font-semibold tracking-wide text-accent uppercase">
-        <Target aria-hidden className="size-4" />
+      <p className="text-caption font-semibold tracking-wide text-accent uppercase">
         Your next step
       </p>
       <h2 className="mt-2 font-display text-h2 text-ink">{todo.title}</h2>

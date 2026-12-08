@@ -1,6 +1,7 @@
 "use client";
 
 import { Compass, Share2, Shuffle } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { resumeStep, stepHref, useOccupation } from "@/lib/ai/onboarding";
@@ -18,12 +19,25 @@ import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { useToast } from "../Toast";
-import { ConfirmRequirementDialog, type ConfirmPayload } from "./ConfirmRequirementDialog";
+import type { ConfirmPayload } from "./ConfirmRequirementDialog";
 import { NextStepHero } from "./NextStepHero";
-import { AlertsPanel, DeadlinesPanel } from "./Panels";
 import { ReadinessHeader } from "./ReadinessHeader";
 import { AllClear, RequirementCard } from "./RequirementCard";
-import { ShareDialog } from "./ShareDialog";
+
+// Kept out of the first-visit bundle (the Plan route guards a transfer budget,
+// web.md §15): the confirm and share modals open only on a click, and the
+// attention rail is data-driven and below the requirements — both already
+// render their own loading state.
+const ConfirmRequirementDialog = dynamic(() =>
+  import("./ConfirmRequirementDialog").then((m) => m.ConfirmRequirementDialog),
+);
+const ShareDialog = dynamic(() => import("./ShareDialog").then((m) => m.ShareDialog));
+const DeadlinesPanel = dynamic(() => import("./Panels").then((m) => m.DeadlinesPanel), {
+  loading: () => <Skeleton className="h-40 w-full" />,
+});
+const AlertsPanel = dynamic(() => import("./Panels").then((m) => m.AlertsPanel), {
+  loading: () => <Skeleton className="h-40 w-full" />,
+});
 
 /** "Continue where you left off" while onboarding isn't finished (web.md §4). */
 function ContinueOnboarding() {
