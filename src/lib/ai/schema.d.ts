@@ -7628,6 +7628,12 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /**
+         * @description * `document` - A document from the vault
+         *     * `self` - Confirmed by the candidate
+         * @enum {string}
+         */
+        ConfirmedViaEnum: "document" | "self";
         ConversionResult: {
             amount: string;
             currency: string;
@@ -8859,7 +8865,6 @@ export interface components {
         /** @description Note what is absent: an amount. The server decides what things cost. */
         InitiatePaymentRequest: {
             gateway?: components["schemas"]["InitiatePaymentGatewayEnum"];
-            /** @default access_fee */
             purpose: components["schemas"]["PaymentPurposeEnum"];
             /** Format: uuid */
             application?: string | null;
@@ -10887,6 +10892,12 @@ export interface components {
         PatchedTodoUpdateRequest: {
             version?: number;
             done?: boolean;
+            /** @default  */
+            confirmed_via: components["schemas"]["ConfirmedViaEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            evidence_document?: string | null;
+            /** @default  */
+            evidence_note: string;
         };
         PatchedUserRequest: {
             first_name?: string;
@@ -13014,6 +13025,16 @@ export interface components {
             /** Format: date-time */
             done_at?: string | null;
             version?: number;
+            is_unknown?: boolean;
+            confirmed_via?: components["schemas"]["ConfirmedViaEnum"] | components["schemas"]["BlankEnum"];
+            evidence_note?: string;
+            /**
+             * @description The backing vault document (id + filename + kind) so the UI can link
+             *     straight to the source; null for a self-confirmation or an open to-do.
+             */
+            readonly evidence: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * @description * `open` - To do
@@ -25911,7 +25932,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["InitiatePaymentRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["InitiatePaymentRequest"];

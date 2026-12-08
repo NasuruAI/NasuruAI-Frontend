@@ -2,17 +2,28 @@
 
 import { Compass, Share2, Shuffle } from "lucide-react";
 import { useState } from "react";
+import { useAnnouncer } from "@/components/ui/Announcer";
 import { resumeStep, stepHref, useOccupation } from "@/lib/ai/onboarding";
-import { arrivalMonth, usePlan } from "@/lib/ai/plan";
+import {
+  arrivalMonth,
+  nextOpenTodo,
+  type Todo,
+  useConfirmRequirement,
+  usePlan,
+} from "@/lib/ai/plan";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
+import { useToast } from "../Toast";
+import { ConfirmRequirementDialog, type ConfirmPayload } from "./ConfirmRequirementDialog";
+import { NextStepHero } from "./NextStepHero";
 import { AlertsPanel, DeadlinesPanel } from "./Panels";
+import { ReadinessHeader } from "./ReadinessHeader";
+import { AllClear, RequirementCard } from "./RequirementCard";
 import { ShareDialog } from "./ShareDialog";
-import { TodoList } from "./TodoList";
 
 /** "Continue where you left off" while onboarding isn't finished (web.md §4). */
 function ContinueOnboarding() {
@@ -40,7 +51,32 @@ function ContinueOnboarding() {
 export function PlanView() {
   const me = useMe();
   const plan = usePlan();
+  const confirm = useConfirmRequirement();
+  const toast = useToast();
+  const { toast: errorToast } = useAnnouncer();
   const [sharing, setSharing] = useState(false);
+  const [confirming, setConfirming] = useState<Todo | null>(null);
+
+  function submitConfirm(todo: Todo, payload: ConfirmPayload) {
+    confirm
+      .mutateAsync({
+        todo,
+        done: true,
+        confirmedVia: payload.confirmedVia,
+        evidenceDocumentId: payload.evidenceDocumentId,
+        evidenceNote: payload.evidenceNote,
+      })
+      .then(() => {
+        setConfirming(null);
+        toast({ message: `Confirmed: ${todo.title}` });
+      })
+      .catch((err: unknown) =>
+        errorToast(
+          err instanceof Error ? err.message : "That didn't save. Check your connection.",
+          "error",
+        ),
+      );
+  }
 
   if (plan.isPending) {
     return (
@@ -101,6 +137,16 @@ export function PlanView() {
     status: index === 0 ? "current" : "future",
     leadsToPr: step.leads_to_pr,
   }));
+  // route code → step name, so each requirement can say which step it unblocks.
+  const stepNames = new Map((pathway?.steps ?? []).map((step) => [step.code, step.name]));
+  const currentStepName = pathway?.steps?.[0]?.name;
+  const nameFor = (todo: Todo) => stepNames.get(todo.route_code) ?? currentStepName;
+
+  const open = todos.filter((todo) => todo.status === "open");
+  const done = todos.filter((todo) => todo.status === "done");
+  const resolved = todos.filter((todo) => todo.status === "resolved");
+  const next = nextOpenTodo(todos);
+
   const spend = Number(pathway?.cost.spend_ngn ?? 0);
   const summary = [
     spend > 0 ? `≈ ${formatNaira(spend, { short: true })}` : "cost not priced yet",
@@ -151,6 +197,8 @@ export function PlanView() {
         </InlineAlert>
       )}
 
+      {todos.length > 0 && <ReadinessHeader todos={todos} stepName={currentStepName} />}
+
       {steps.length > 0 && (
         <section
           aria-label="Pathway"
@@ -165,17 +213,80 @@ export function PlanView() {
         </section>
       )}
 
-      <section aria-labelledby="todos-heading" className="mb-8">
-        <h2 id="todos-heading" className="mb-2 font-display text-h2 text-ink">
-          Your next steps
-        </h2>
-        <TodoList todos={todos} />
-      </section>
+      {next && (
+        <NextStepHero
+          todo={next}
+          todos={todos}
+          stepName={nameFor(next)}
+          onConfirm={setConfirming}
+        />
+      )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <DeadlinesPanel />
-        <AlertsPanel />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-labelledby="todos-heading" className="min-w-0">
+          <h2 id="todos-heading" className="mb-3 font-display text-h3 text-ink">
+            Requirements
+          </h2>
+          {open.length > 0 ? (
+            <ul className="space-y-3">
+              {open.map((todo) => (
+                <li key={todo.id}>
+                  <RequirementCard todo={todo} stepName={nameFor(todo)} onConfirm={setConfirming} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <AllClear />
+          )}
+
+          {done.length > 0 && (
+            <details className="mt-4 rounded-r-md border border-line" open={open.length === 0}>
+              <summary className="cursor-pointer px-4 py-3 text-body-s font-semibold text-muted">
+                Confirmed ({done.length})
+              </summary>
+              <ul className="space-y-3 p-4 pt-0">
+                {done.map((todo) => (
+                  <li key={todo.id}>
+                    <RequirementCard
+                      todo={todo}
+                      stepName={nameFor(todo)}
+                      onConfirm={setConfirming}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          {resolved.length > 0 && (
+            <details className="mt-3 rounded-r-md border border-line">
+              <summary className="cursor-pointer px-4 py-3 text-body-s font-semibold text-muted">
+                No longer needed ({resolved.length})
+              </summary>
+              <ul className="space-y-2 px-4 pb-3 text-body-s text-muted">
+                {resolved.map((todo) => (
+                  <li key={todo.id}>{todo.title}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+
+        <aside aria-label="Needs attention" className="space-y-4">
+          <DeadlinesPanel />
+          <AlertsPanel />
+        </aside>
       </div>
+
+      {confirming && (
+        <ConfirmRequirementDialog
+          open
+          todo={confirming}
+          pending={confirm.isPending}
+          onClose={() => setConfirming(null)}
+          onConfirm={(payload) => submitConfirm(confirming, payload)}
+        />
+      )}
 
       {sharing && (
         <ShareDialog

@@ -29,7 +29,17 @@ export type OfflineAction =
       kind: "todo.set";
       label: string;
       createdAt: string;
-      payload: { todoId: string; version: number; done: boolean };
+      payload: {
+        todoId: string;
+        version: number;
+        done: boolean;
+        // How a "done" is backed, so the replayed request still carries its
+        // proof. A document confirm needs the server (the picker is online),
+        // so only self-confirmations and reopens are ever queued here.
+        confirmedVia?: string;
+        evidenceDocumentId?: string | null;
+        evidenceNote?: string;
+      };
     }
   | {
       id: string;
@@ -100,13 +110,21 @@ export function enqueue(action: OfflineAction): OfflineAction[] {
   return next;
 }
 
-export function enqueueTodoSet(todo: Todo, done: boolean): OfflineAction[] {
+export function enqueueTodoSet(
+  todo: Todo,
+  done: boolean,
+  evidence: {
+    confirmedVia?: string;
+    evidenceDocumentId?: string | null;
+    evidenceNote?: string;
+  } = {},
+): OfflineAction[] {
   return enqueue({
     id: crypto.randomUUID(),
     kind: "todo.set",
-    label: done ? `Tick “${todo.title}”` : `Reopen “${todo.title}”`,
+    label: done ? `Confirm “${todo.title}”` : `Reopen “${todo.title}”`,
     createdAt: new Date().toISOString(),
-    payload: { todoId: todo.id, version: todo.version ?? 1, done },
+    payload: { todoId: todo.id, version: todo.version ?? 1, done, ...evidence },
   });
 }
 
@@ -122,10 +140,18 @@ export function enqueueJobSave(jobId: string, title: string, saved: boolean): Of
 
 async function run(action: OfflineAction): Promise<void> {
   if (action.kind === "todo.set") {
+    const { todoId, version, done, confirmedVia, evidenceDocumentId, evidenceNote } =
+      action.payload;
     await unwrap(
       ai.PATCH("/api/ai/v1/me/plan/todos/{todo_id}/", {
-        params: { path: { todo_id: action.payload.todoId } },
-        body: { version: action.payload.version, done: action.payload.done },
+        params: { path: { todo_id: todoId } },
+        body: {
+          version,
+          done,
+          confirmed_via: (confirmedVia ?? "") as "" | "self" | "document",
+          evidence_document: evidenceDocumentId ?? null,
+          evidence_note: evidenceNote ?? "",
+        },
       }),
     );
     return;
