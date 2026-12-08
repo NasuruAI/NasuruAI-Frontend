@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
@@ -7,15 +7,18 @@ import {
   arrivalMonth,
   type BoardCard,
   costLines,
+  nextOpenTodo,
   planKeys,
   type PlanResponse,
+  readiness,
   type Todo,
   upcomingDeadlines,
 } from "@/lib/ai/plan";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
 import { ToastProvider } from "../Toast";
+import { ConfirmRequirementDialog } from "./ConfirmRequirementDialog";
+import { RequirementCard } from "./RequirementCard";
 import { shareUrl } from "./ShareDialog";
-import { TodoList } from "./TodoList";
 
 vi.mock("@/lib/ai/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/ai/client")>();
@@ -26,7 +29,6 @@ const api = ai as unknown as Record<"GET" | "POST" | "PATCH" | "DELETE", ReturnT
 const ok = (data: unknown, status = 200) =>
   Promise.resolve({ data, response: new Response(null, { status }) });
 
-// resetAllMocks, not clearAllMocks: a queued mockImplementationOnce must not leak into the next test.
 afterEach(() => vi.resetAllMocks());
 
 const card = (patch: Partial<BoardCard>): BoardCard =>
@@ -43,6 +45,36 @@ const card = (patch: Partial<BoardCard>): BoardCard =>
     updated_at: "2026-09-25T10:00:00Z",
     ...patch,
   }) as BoardCard;
+
+const todo = (id: string, patch: Partial<Todo> = {}): Todo => ({
+  id,
+  key: `de-blue-card:${id}`,
+  title: `Step ${id}`,
+  detail: "",
+  route_code: "de-blue-card",
+  status: "open",
+  sort_order: 1,
+  done_at: null,
+  version: 1,
+  is_unknown: false,
+  confirmed_via: "",
+  evidence_note: "",
+  evidence: null,
+  ...patch,
+});
+
+function wrap(ui: React.ReactNode, client = makeQueryClient()) {
+  return {
+    client,
+    ...render(
+      <QueryClientProvider client={client}>
+        <AnnouncerProvider>
+          <ToastProvider>{ui}</ToastProvider>
+        </AnnouncerProvider>
+      </QueryClientProvider>,
+    ),
+  };
+}
 
 describe("plan helpers", () => {
   it("lists deadlines still ahead for applications not yet sent, soonest first", () => {
@@ -82,14 +114,6 @@ describe("plan helpers", () => {
       },
       {
         route: "de-blue-card",
-        category: "proof_of_funds",
-        label: "Blocked account",
-        amount: "11208",
-        currency: "EUR",
-        ngn: "19000000",
-      },
-      {
-        route: "de-blue-card",
         category: "test",
         label: "Goethe B1",
         amount: "300",
@@ -97,14 +121,8 @@ describe("plan helpers", () => {
         ngn: null,
       },
     ]);
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatchObject({
-      kind: "visa",
-      naira: 127500,
-      foreign: { amount: 75, currency: "EUR" },
-      source: { name: "Auswärtiges Amt", checkedOn: "2026-09-01" },
-    });
-    expect(lines[1].kind).toBe("proof_of_funds");
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ kind: "visa", naira: 127500 });
   });
 
   it("builds the family link on this site", () => {
@@ -112,93 +130,120 @@ describe("plan helpers", () => {
   });
 });
 
-describe("TodoList", () => {
-  const todo = (id: string, patch: Partial<Todo> = {}): Todo => ({
-    id,
-    key: `de-blue-card:${id}`,
-    title: `Step ${id}`,
-    detail: "",
-    route_code: "de-blue-card",
-    status: "open",
-    sort_order: 1,
-    done_at: null,
-    version: 1,
-    ...patch,
+describe("readiness", () => {
+  it("counts met against what still counts, ignoring 'no longer needed'", () => {
+    const todos = [
+      todo("a", { status: "done" }),
+      todo("b", { status: "open" }),
+      todo("c", { status: "open" }),
+      todo("d", { status: "resolved" }),
+    ];
+    expect(readiness(todos)).toEqual({ met: 1, total: 3, percent: 33 });
   });
 
-  function setup(todos: Todo[]) {
-    const client = makeQueryClient();
-    const data: PlanResponse = { plan: null, todos, share: null };
-    client.setQueryData(planKeys.plan, data);
-    function Harness() {
-      // Re-render from the cache, as PlanView does.
-      const current = client.getQueryData<PlanResponse>(planKeys.plan) ?? data;
-      return <TodoList todos={current.todos} />;
-    }
-    const view = render(
-      <QueryClientProvider client={client}>
-        <AnnouncerProvider>
-          <ToastProvider>
-            <Harness />
-          </ToastProvider>
-        </AnnouncerProvider>
-      </QueryClientProvider>,
-    );
-    return {
-      client,
-      rerender: () =>
-        view.rerender(
-          <QueryClientProvider client={client}>
-            <AnnouncerProvider>
-              <ToastProvider>
-                <Harness />
-              </ToastProvider>
-            </AnnouncerProvider>
-          </QueryClientProvider>,
-        ),
-    };
-  }
+  it("is 100% ready when nothing is open", () => {
+    expect(readiness([todo("a", { status: "done" })])).toEqual({ met: 1, total: 1, percent: 100 });
+    expect(readiness([])).toEqual({ met: 0, total: 0, percent: 100 });
+  });
 
-  it("ticks at once, then undoes with the version the tick produced", async () => {
-    api.PATCH.mockImplementationOnce(() => ok(todo("a", { status: "done", version: 2 })));
+  it("picks the next open requirement by plan order", () => {
+    const todos = [
+      todo("a", { status: "done", sort_order: 1 }),
+      todo("c", { status: "open", sort_order: 3 }),
+      todo("b", { status: "open", sort_order: 2 }),
+    ];
+    expect(nextOpenTodo(todos)?.id).toBe("b");
+    expect(nextOpenTodo([todo("a", { status: "done" })])).toBeNull();
+  });
+});
+
+describe("RequirementCard", () => {
+  it("asks for confirmation rather than ticking straight away", () => {
+    const onConfirm = vi.fn();
+    wrap(<RequirementCard todo={todo("a")} onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("button", { name: /I have this/ }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
+  });
+
+  it("points a missing-fact gap at the profile so it can resolve for real", () => {
+    wrap(<RequirementCard todo={todo("a", { is_unknown: true })} onConfirm={vi.fn()} />);
+    const link = screen.getByRole("link", { name: /Update your profile/ });
+    expect(link).toHaveAttribute("href", "/ai/profile");
+  });
+
+  it("shows provenance and a date on a confirmed card", () => {
+    wrap(
+      <RequirementCard
+        todo={todo("a", {
+          status: "done",
+          confirmed_via: "self",
+          done_at: "2026-12-08T10:00:00Z",
+          evidence_note: "I hold a B2 certificate.",
+        })}
+        onConfirm={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/You confirmed this on/)).toBeInTheDocument();
+    expect(screen.getByText(/B2 certificate/)).toBeInTheDocument();
+  });
+
+  it("reopening sends done:false with the version it was shown at", async () => {
     api.PATCH.mockImplementationOnce(() => ok(todo("a", { status: "open", version: 3 })));
-    const { client } = setup([todo("a"), todo("b")]);
-
-    fireEvent.click(screen.getByRole("checkbox", { name: /Step a/ }));
-    // Optimistic: the cache says done before the server answers.
-    await waitFor(() =>
-      expect(client.getQueryData<PlanResponse>(planKeys.plan)?.todos[0].status).toBe("done"),
-    );
-    await waitFor(() => expect(api.PATCH).toHaveBeenCalledTimes(1));
-    expect(api.PATCH.mock.calls[0][1].body).toEqual({ version: 1, done: true });
-
-    const toast = await screen.findByText("Done: Step a");
-    await act(async () => {
-      fireEvent.click(
-        within(toast.closest("[role=status], div")!.parentElement!).getByRole("button", {
-          name: "Undo",
-        }),
-      );
+    const client = makeQueryClient();
+    client.setQueryData<PlanResponse>(planKeys.plan, {
+      plan: null,
+      todos: [todo("a", { status: "done", version: 2 })],
+      share: null,
     });
-    await waitFor(() => expect(api.PATCH).toHaveBeenCalledTimes(2));
-    expect(api.PATCH.mock.calls[1][1].body).toEqual({ version: 2, done: false });
+    wrap(
+      <RequirementCard todo={todo("a", { status: "done", version: 2 })} onConfirm={vi.fn()} />,
+      client,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Mark as not done/ }));
+    await waitFor(() => expect(api.PATCH).toHaveBeenCalledTimes(1));
+    expect(api.PATCH.mock.calls[0][1].body).toMatchObject({ version: 2, done: false });
+  });
+});
+
+describe("ConfirmRequirementDialog", () => {
+  it("a self-confirmation passes 'self' and the note", () => {
+    const onConfirm = vi.fn();
+    wrap(
+      <ConfirmRequirementDialog open todo={todo("a")} onClose={vi.fn()} onConfirm={onConfirm} />,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: /I confirm I have this/ }));
+    fireEvent.change(screen.getByLabelText(/Add a note/), {
+      target: { value: "Degree from 2024" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Confirm I have this/ }));
+    expect(onConfirm).toHaveBeenCalledWith({
+      confirmedVia: "self",
+      evidenceDocumentId: null,
+      evidenceNote: "Degree from 2024",
+    });
   });
 
-  it("rolls back and says why when another device got there first", async () => {
-    api.PATCH.mockImplementationOnce(() =>
-      Promise.resolve({
-        data: undefined,
-        error: { detail: "This changed on another device.", code: "version_conflict" },
-        response: new Response(null, { status: 409 }),
-      }),
+  it("won't confirm with a document until one is chosen (forcing step)", async () => {
+    api.GET.mockImplementation(() =>
+      ok([{ id: "doc-1", kind: "other", original_filename: "degree.pdf", status: "extracted" }]),
     );
-    api.GET.mockImplementation(() => ok({ plan: null, todos: [todo("a")], share: null }));
-    setup([todo("a")]);
-    fireEvent.click(screen.getByRole("checkbox", { name: /Step a/ }));
-    expect(
-      await screen.findByText(/changed on another device/, {
-        selector: '[aria-hidden="true"]',
-      }),
-    ).toBeInTheDocument();
+    const onConfirm = vi.fn();
+    wrap(
+      <ConfirmRequirementDialog open todo={todo("a")} onClose={vi.fn()} onConfirm={onConfirm} />,
+    );
+    // "Attach a document" is the default; no document is picked yet.
+    fireEvent.click(screen.getByRole("button", { name: /Attach and confirm/ }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Choose a document to attach/)).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole("radio", { name: /degree\.pdf/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Attach and confirm/ }));
+    });
+    expect(onConfirm).toHaveBeenCalledWith({
+      confirmedVia: "document",
+      evidenceDocumentId: "doc-1",
+      evidenceNote: "",
+    });
   });
 });

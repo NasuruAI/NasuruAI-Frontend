@@ -18,6 +18,48 @@ export type Todo = components["schemas"]["Todo"];
 export type BoardCard = components["schemas"]["Card"];
 export type RuleChange = components["schemas"]["EligibilityChange"];
 
+/** How a requirement was marked met. "self" is an explicit attestation; a
+ * "document" carries the backing vault file; "" is an open requirement. */
+export type ConfirmedVia = "" | "self" | "document";
+
+/** The vault document behind a met requirement (plan.ts narrows the schema's
+ * loose `evidence` dict), so a card can link straight to the source. */
+export type Evidence = { id: string; original_filename: string; kind: string };
+
+export function evidenceOf(todo: Todo): Evidence | null {
+  const raw = todo.evidence as Record<string, unknown> | null;
+  if (!raw || typeof raw.id !== "string") return null;
+  return {
+    id: raw.id,
+    original_filename: String(raw.original_filename ?? ""),
+    kind: String(raw.kind ?? ""),
+  };
+}
+
+/**
+ * How ready the candidate is for their current step: how many requirements are
+ * met against how many still count. "No longer needed" (resolved) to-dos are
+ * left out of both — they were never the candidate's to close. A gap the engine
+ * closed from the profile is resolved, so it counts as neither open nor met.
+ */
+export function readiness(todos: Todo[]): { met: number; total: number; percent: number } {
+  const counted = todos.filter((todo) => todo.status !== "resolved");
+  const met = counted.filter((todo) => todo.status === "done").length;
+  const total = counted.length;
+  const percent = total === 0 ? 100 : Math.round((met / total) * 100);
+  return { met, total, percent };
+}
+
+/** The single most valuable thing to do next: the first open requirement in the
+ * plan's own order. `null` when nothing is open. */
+export function nextOpenTodo(todos: Todo[]): Todo | null {
+  return (
+    [...todos]
+      .filter((todo) => todo.status === "open")
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0] ?? null
+  );
+}
+
 export type PlanResponse = {
   plan: {
     codes: string[];
@@ -53,21 +95,46 @@ export function usePlan() {
   });
 }
 
+/** Marking a requirement met carries proof (self-service, never a bare tick):
+ * a vault `document` the candidate owns, or an explicit `self` attestation. */
+export type ConfirmArgs = {
+  todo: Todo;
+  done: boolean;
+  confirmedVia?: ConfirmedVia;
+  evidenceDocumentId?: string | null;
+  evidenceNote?: string;
+};
+
 /**
- * Tick or untick a to-do. Optimistic: the box changes at once and rolls back
- * if the server refuses. A 409 means another device changed it: reload.
+ * Confirm a requirement (with proof) or re-open it. Optimistic: the card
+ * changes at once and rolls back if the server refuses. A 409 means another
+ * device changed it: reload. A dead connection queues the change (web.md §14) —
+ * but only a self-confirmation or a reopen, never a document confirm (the
+ * picker needs the server) or an evidence error, which stays a refusal.
  */
-export function useSetTodo() {
+export function useConfirmRequirement() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ todo, done }: { todo: Todo; done: boolean }) =>
+    mutationFn: ({
+      todo,
+      done,
+      confirmedVia = "",
+      evidenceDocumentId = null,
+      evidenceNote = "",
+    }: ConfirmArgs) =>
       unwrap(
         ai.PATCH("/api/ai/v1/me/plan/todos/{todo_id}/", {
           params: { path: { todo_id: todo.id } },
-          body: { version: todo.version ?? 1, done },
+          body: {
+            version: todo.version ?? 1,
+            done,
+            confirmed_via: confirmedVia,
+            evidence_document: evidenceDocumentId,
+            evidence_note: evidenceNote,
+          },
         }),
       ),
-    onMutate: async ({ todo, done }) => {
+    onMutate: async ({ todo, done, confirmedVia = "", evidenceNote = "" }) => {
       await client.cancelQueries({ queryKey: planKeys.plan });
       const before = client.getQueryData<PlanResponse>(planKeys.plan);
       client.setQueryData<PlanResponse>(
@@ -81,6 +148,8 @@ export function useSetTodo() {
                     ...item,
                     status: done ? "done" : "open",
                     done_at: done ? new Date().toISOString() : null,
+                    confirmed_via: done ? confirmedVia : "",
+                    evidence_note: done ? evidenceNote : "",
                   }
                 : item,
             ),
@@ -88,11 +157,13 @@ export function useSetTodo() {
       );
       return { before };
     },
-    onError: (error, { todo, done }, context) => {
-      // A dead connection is not a refusal: keep the tick and send it when the
-      // person is back online (web.md §14).
-      if (error instanceof ApiError && error.status === 0) {
-        enqueueTodoSet(todo, done);
+    onError: (error, { todo, done, confirmedVia, evidenceDocumentId, evidenceNote }, context) => {
+      // A dead connection is not a refusal: keep a self-confirm or a reopen and
+      // send it when the person is back online. A document confirm can't be
+      // queued (the file lives server-side), so it rolls back like any refusal.
+      const queueable = !done || confirmedVia !== "document";
+      if (error instanceof ApiError && error.status === 0 && queueable) {
+        enqueueTodoSet(todo, done, { confirmedVia, evidenceDocumentId, evidenceNote });
         return;
       }
       if (context?.before) client.setQueryData(planKeys.plan, context.before);
