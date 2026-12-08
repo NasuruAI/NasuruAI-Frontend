@@ -7,18 +7,27 @@ import {
   BadgeCheck,
   Bookmark,
   BookmarkCheck,
+  Briefcase,
   Building2,
   CalendarDays,
   CalendarClock,
   Check,
+  Compass,
   FileCheck2,
   FileText,
   Flag as FlagIcon,
+  GraduationCap,
   Heart,
   Home,
+  type LucideIcon,
   MapPin,
   Pencil,
+  Rocket,
+  Search,
+  Sparkles,
   Trash2,
+  Users,
+  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -112,6 +121,32 @@ export function RouteCard({
   );
 }
 
+/** Route-family looks for the pathway card's header: a brand gradient and a
+ * watermark icon, so each pathway reads as its own thing at a glance. */
+const FAMILY_THEME: Record<string, { gradient: string; label: string; Icon: LucideIcon }> = {
+  work: { gradient: "from-brand-blue to-brand-blue-deep", label: "Work route", Icon: Briefcase },
+  talent: {
+    gradient: "from-brand-gold-deep to-brand-blue-deep",
+    label: "Talent route",
+    Icon: Sparkles,
+  },
+  study: { gradient: "from-accent to-brand-blue-deep", label: "Study route", Icon: GraduationCap },
+  post_study: {
+    gradient: "from-brand-blue-deep to-accent",
+    label: "Post-study work",
+    Icon: Rocket,
+  },
+  vocational: { gradient: "from-brand-blue to-accent", label: "Vocational route", Icon: Wrench },
+  job_seeker: { gradient: "from-accent to-brand-blue", label: "Job-seeker route", Icon: Search },
+  family: { gradient: "from-brand-gold-deep to-brand-blue", label: "Family route", Icon: Users },
+  permanent: {
+    gradient: "from-brand-blue-deep to-brand-gold-deep",
+    label: "Permanent residence",
+    Icon: Home,
+  },
+};
+const DEFAULT_THEME = { gradient: "from-brand-blue to-accent", label: "Pathway", Icon: Compass };
+
 export function PathwayCard({
   rank,
   title,
@@ -122,6 +157,8 @@ export function PathwayCard({
   probability,
   onChoose,
   chosen = false,
+  family,
+  excerpt,
 }: {
   rank: number;
   title: string;
@@ -133,47 +170,76 @@ export function PathwayCard({
   probability: "high" | "medium" | "low";
   onChoose?: () => void;
   chosen?: boolean;
+  /** Route family (e.g. "work", "study"); turns on the themed image header. */
+  family?: string;
+  /** One-line plain-language summary shown under the title. */
+  excerpt?: string;
 }) {
+  const theme = family ? (FAMILY_THEME[family] ?? DEFAULT_THEME) : null;
   return (
-    <Card className={cx(chosen && "border-line-strong")}>
-      <p className="text-overline text-muted uppercase">Pathway {rank}</p>
-      <Title>{title}</Title>
-      <div className="mt-3">
-        <Timeline steps={steps} orientation="horizontal" />
-      </div>
-      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div>
-          <dt className="text-caption text-muted">Total</dt>
-          <dd className="text-metric-s tabular-nums text-ink">
-            {naira === null ? "Not priced yet" : formatNaira(naira, { short: true })}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-caption text-muted">Time</dt>
-          <dd className="text-metric-s tabular-nums text-ink">{months} months</dd>
-        </div>
-        <div>
-          <dt className="text-caption text-muted">Permanent residence</dt>
-          <dd className="text-metric-s text-ink">{leadsToPr ? "Yes" : "No"}</dd>
-        </div>
-        <div>
-          <dt className="text-caption text-muted">Likelihood</dt>
-          <dd className="text-metric-s text-ink capitalize">{probability}</dd>
-        </div>
-      </dl>
-      {onChoose && (
-        <div className="mt-4">
-          {chosen ? (
-            <p className="flex items-center gap-1.5 text-body-s font-semibold text-success">
-              <Check aria-hidden className="size-4" /> Your plan
-            </p>
-          ) : (
-            <Button size="sm" onClick={onChoose}>
-              Make this my plan
-            </Button>
+    <Card className={cx(theme && "overflow-hidden p-0", chosen && "border-line-strong")}>
+      {theme ? (
+        <div
+          className={cx(
+            "relative flex h-28 flex-col justify-between bg-gradient-to-br px-5 py-4",
+            theme.gradient,
           )}
+        >
+          <theme.Icon
+            aria-hidden
+            className="pointer-events-none absolute -right-3 -bottom-4 size-32 text-white/15"
+          />
+          <div className="relative flex items-center justify-between">
+            <span className="text-overline text-white/80 uppercase">Pathway {rank}</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-caption font-semibold text-white capitalize">
+              {probability} likelihood
+            </span>
+          </div>
+          <span className="relative text-caption font-semibold text-white/90">{theme.label}</span>
         </div>
+      ) : (
+        <p className="text-overline text-muted uppercase">Pathway {rank}</p>
       )}
+      <div className={cx(theme && "p-5")}>
+        <Title>{title}</Title>
+        {excerpt && <p className="mt-1 text-body-s text-balance text-muted">{excerpt}</p>}
+        <div className="mt-3">
+          <Timeline steps={steps} orientation="horizontal" />
+        </div>
+        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div>
+            <dt className="text-caption text-muted">Total</dt>
+            <dd className="text-metric-s tabular-nums text-ink">
+              {naira === null ? "Not priced yet" : formatNaira(naira, { short: true })}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-caption text-muted">Time</dt>
+            <dd className="text-metric-s tabular-nums text-ink">{months} months</dd>
+          </div>
+          <div>
+            <dt className="text-caption text-muted">Permanent residence</dt>
+            <dd className="text-metric-s text-ink">{leadsToPr ? "Yes" : "No"}</dd>
+          </div>
+          <div>
+            <dt className="text-caption text-muted">Likelihood</dt>
+            <dd className="text-metric-s text-ink capitalize">{probability}</dd>
+          </div>
+        </dl>
+        {onChoose && (
+          <div className="mt-4">
+            {chosen ? (
+              <p className="flex items-center gap-1.5 text-body-s font-semibold text-success">
+                <Check aria-hidden className="size-4" /> Your plan
+              </p>
+            ) : (
+              <Button size="sm" onClick={onChoose}>
+                Make this my plan
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
