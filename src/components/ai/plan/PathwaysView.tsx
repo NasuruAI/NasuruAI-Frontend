@@ -23,6 +23,35 @@ function steps(pathway: Pathway, chosen: boolean): TimelineStep[] {
   }));
 }
 
+const FAMILY_WORD: Record<string, string> = {
+  work: "work",
+  talent: "talent",
+  study: "study",
+  post_study: "post-study work",
+  vocational: "vocational training",
+  job_seeker: "job-seeking",
+  family: "family",
+  permanent: "settlement",
+};
+
+/** A one-line, honest summary of what the pathway is — the card's excerpt. */
+function excerptFor(pathway: Pathway): string {
+  const first = pathway.steps[0];
+  const last = pathway.steps[pathway.steps.length - 1];
+  const word = FAMILY_WORD[first?.family ?? ""] ?? "relocation";
+  const journey =
+    pathway.steps.length > 1
+      ? `Start on ${first.name}, then move to ${last.name}.`
+      : `${first?.name ?? pathway.title}, a ${word} route.`;
+  const pr = pathway.leads_to_pr
+    ? "It can lead to permanent residence"
+    : "It's a temporary stay, renewable";
+  const time = pathway.months_to_arrival
+    ? `, with about ${pathway.months_to_arrival} months to arrive.`
+    : ".";
+  return `${journey} ${pr}${time}`;
+}
+
 /** Every pathway open to you, with what each costs, and "Make this my plan" (web.md §5). */
 export function PathwaysView() {
   const router = useRouter();
@@ -87,6 +116,8 @@ export function PathwaysView() {
                   <PathwayCard
                     rank={index + 1}
                     title={pathway.title}
+                    excerpt={excerptFor(pathway)}
+                    family={pathway.steps[0]?.family}
                     steps={steps(pathway, chosen)}
                     naira={spend > 0 || pathway.cost.complete ? spend : null}
                     months={pathway.months_to_arrival ?? 0}
