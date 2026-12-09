@@ -106,7 +106,7 @@ export function PathwaysView() {
       ) : (
         <>
           <h2 className="sr-only">Pathways, best first</h2>
-          <ol className="space-y-6">
+          <ol className="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {pathways.data.map((pathway, index) => {
               const chosen = pathway.codes.join(">") === current;
               const lines = costLines(pathway.cost.items);
@@ -126,10 +126,7 @@ export function PathwaysView() {
                     chosen={chosen}
                     onChoose={() => pick(pathway)}
                   />
-                  <details
-                    className="mt-2 rounded-r-md border border-line bg-surface"
-                    open={index === 0}
-                  >
+                  <details className="mt-2 rounded-r-md border border-line bg-surface">
                     <summary className="cursor-pointer px-5 py-3 text-body-s font-semibold text-accent">
                       What it costs
                     </summary>
