@@ -206,7 +206,7 @@ export function PathwayCard({
         <div className="mt-3">
           <Timeline steps={steps} orientation="horizontal" />
         </div>
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className={cx("mt-3 grid grid-cols-2 gap-3", !theme && "sm:grid-cols-4")}>
           <div>
             <dt className="text-caption text-muted">Total</dt>
             <dd className="text-metric-s tabular-nums text-ink">
