@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Smartphone,
   Stamp,
+  Trophy,
   UserRound,
 } from "lucide-react";
 
@@ -49,6 +50,7 @@ export const NAV_MODULES: NavModule[] = [
     icon: Map,
     items: [
       { href: "/ai/plan", label: "Plan", icon: Map },
+      { href: "/ai/journey", label: "Journey", icon: Trophy },
       { href: "/ai/plan/pathways", label: "Pathways", icon: Route },
       { href: "/ai/routes", label: "Routes", icon: ArrowLeftRight },
       { href: "/ai/compare", label: "Compare destinations", icon: ArrowLeftRight },
