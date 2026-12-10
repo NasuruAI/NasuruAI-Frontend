@@ -64,6 +64,7 @@ export const NAV_MODULES: NavModule[] = [
     icon: Briefcase,
     items: [
       { href: "/ai/jobs", label: "Jobs", icon: Briefcase },
+      { href: "/ai/jobs/ausbildung", label: "Ausbildung", icon: GraduationCap },
       { href: "/ai/jobs/alerts", label: "Job alerts", icon: Bell },
       { href: "/ai/jobs/saved", label: "Saved jobs", icon: Bookmark },
       { href: "/ai/check-offer", label: "Check offer", icon: ShieldCheck },

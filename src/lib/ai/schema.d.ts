@@ -9066,6 +9066,8 @@ export interface components {
             checked_on: string | null;
             steps: components["schemas"]["GuideStep"][];
             red_flags: string[];
+            /** @description Official places to find real openings. */
+            portals: components["schemas"]["GuideSource"][];
             rules: string[];
         };
         /** @description A saved search. With alerts on, the daily digest follows it. */
@@ -11447,6 +11449,8 @@ export interface components {
             url: string;
             recommended: boolean;
             training_pay: string;
+            /** @description The required German level (CEFR), e.g. "B2". Blank if none. */
+            german_level: string;
             institution: components["schemas"]["InstitutionRef"];
             admissibility: components["schemas"]["AdmissibilityEnum"];
             cost: components["schemas"]["ProgrammeCost"];
@@ -11510,6 +11514,8 @@ export interface components {
             url: string;
             recommended: boolean;
             training_pay: string;
+            /** @description The required German level (CEFR), e.g. "B2". Blank if none. */
+            german_level: string;
             institution: components["schemas"]["InstitutionRef"];
             admissibility: components["schemas"]["AdmissibilityEnum"];
             cost: components["schemas"]["ProgrammeCost"];

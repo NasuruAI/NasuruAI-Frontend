@@ -332,6 +332,7 @@ export function ProgrammeSearchView() {
                       postStudyWork={programme.flags.post_study_work ?? false}
                       recommended={programme.recommended}
                       trainingPay={programme.training_pay || undefined}
+                      germanLevel={programme.german_level || undefined}
                       href={`/ai/study/${programme.id}`}
                     />
                   </li>

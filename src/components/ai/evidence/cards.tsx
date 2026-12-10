@@ -19,6 +19,7 @@ import {
   GraduationCap,
   Heart,
   Home,
+  Languages,
   type LucideIcon,
   MapPin,
   Pencil,
@@ -382,6 +383,7 @@ export function ProgrammeCard({
   postStudyWork,
   recommended,
   trainingPay,
+  germanLevel,
   saved = false,
   href,
   onSave,
@@ -397,6 +399,8 @@ export function ProgrammeCard({
   recommended?: boolean;
   /** For a paid route (Ausbildung): the monthly training salary, e.g. "€1,340–1,500/month". */
   trainingPay?: string;
+  /** The required German level (CEFR), e.g. "B2" — the Ausbildung gate. */
+  germanLevel?: string;
   saved?: boolean;
   href: string;
   onSave?: () => void;
@@ -419,6 +423,11 @@ export function ProgrammeCard({
         {recommended && (
           <Pill tone="accent" icon={<BadgeCheck aria-hidden className="size-3.5" />}>
             Recommended
+          </Pill>
+        )}
+        {germanLevel && (
+          <Pill tone="info" icon={<Languages aria-hidden className="size-3.5" />}>
+            German {germanLevel}
           </Pill>
         )}
         {postStudyWork && <Pill tone="accent">Leads to post-study work</Pill>}
