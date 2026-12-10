@@ -3030,6 +3030,38 @@ export interface paths {
         patch: operations["ai_v1_me_job_searches_partial_update"];
         trace?: never;
     };
+    "/api/ai/v1/me/journey/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_v1_me_journey_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/me/journey/seen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ai_v1_me_journey_seen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/v1/me/notifications/preferences/": {
         parameters: {
             query?: never;
@@ -6869,6 +6901,12 @@ export interface components {
             is_public?: boolean;
             show_in_directory?: boolean;
         };
+        Badge: {
+            code: string;
+            title: string;
+            /** Format: date-time */
+            earned_at: string;
+        };
         /**
          * @description * `week` - Weekly
          *     * `month` - Monthly
@@ -7116,10 +7154,11 @@ export interface components {
          * @description * `university` - University
          *     * `applied_sciences` - University of applied sciences
          *     * `college` - College
+         *     * `training` - Vocational training provider
          *     * `other` - Other
          * @enum {string}
          */
-        CatalogueInstitutionKindEnum: "university" | "applied_sciences" | "college" | "other";
+        CatalogueInstitutionKindEnum: "university" | "applied_sciences" | "college" | "training" | "other";
         CatalogueInstitutionRequest: {
             name: string;
             country: string;
@@ -7194,6 +7233,10 @@ export interface components {
             pgwp_eligible?: boolean | null;
             /** @description On the destination's shortage list. */
             shortage_subject?: boolean;
+            /** @description A curated 'go for this one' pick (e.g. the nursing Ausbildung). */
+            recommended?: boolean;
+            /** @description Monthly training salary for a paid route, e.g. "€1,340–1,500/month". Blank for study. */
+            training_pay?: string;
             is_active?: boolean;
             readonly requirements: components["schemas"]["CatalogueRequirement"][];
             readonly intakes: components["schemas"]["CatalogueIntake"][];
@@ -7228,6 +7271,10 @@ export interface components {
             pgwp_eligible?: boolean | null;
             /** @description On the destination's shortage list. */
             shortage_subject?: boolean;
+            /** @description A curated 'go for this one' pick (e.g. the nursing Ausbildung). */
+            recommended?: boolean;
+            /** @description Monthly training salary for a paid route, e.g. "€1,340–1,500/month". Blank for study. */
+            training_pay?: string;
             is_active?: boolean;
             /** Format: uuid */
             source: string;
@@ -9037,6 +9084,20 @@ export interface components {
             filters: components["schemas"]["JobFiltersRequest"];
             alerts?: boolean;
         };
+        /** @description The candidate's journey: XP, level, quests and the badges they've earned. */
+        Journey: {
+            xp: number;
+            level: number;
+            level_name: string;
+            next_level_xp: number | null;
+            quests: components["schemas"]["Quest"][];
+            badges: components["schemas"]["Badge"][];
+            /** @description Quest codes unlocked on this read (celebrate once). */
+            new_badges: string[];
+        };
+        JourneySeen: {
+            cleared: number;
+        };
         /**
          * @description * `any` - any
          *     * `english` - english
@@ -10297,6 +10358,10 @@ export interface components {
             pgwp_eligible?: boolean | null;
             /** @description On the destination's shortage list. */
             shortage_subject?: boolean;
+            /** @description A curated 'go for this one' pick (e.g. the nursing Ausbildung). */
+            recommended?: boolean;
+            /** @description Monthly training salary for a paid route, e.g. "€1,340–1,500/month". Blank for study. */
+            training_pay?: string;
             is_active?: boolean;
             /** Format: uuid */
             source?: string;
@@ -11380,6 +11445,8 @@ export interface components {
             language: string;
             duration_months: number;
             url: string;
+            recommended: boolean;
+            training_pay: string;
             institution: components["schemas"]["InstitutionRef"];
             admissibility: components["schemas"]["AdmissibilityEnum"];
             cost: components["schemas"]["ProgrammeCost"];
@@ -11441,6 +11508,8 @@ export interface components {
             language: string;
             duration_months: number;
             url: string;
+            recommended: boolean;
+            training_pay: string;
             institution: components["schemas"]["InstitutionRef"];
             admissibility: components["schemas"]["AdmissibilityEnum"];
             cost: components["schemas"]["ProgrammeCost"];
@@ -11661,6 +11730,22 @@ export interface components {
          * @enum {string}
          */
         PublishStatusEnum: "draft" | "published" | "archived";
+        Quest: {
+            code: string;
+            title: string;
+            why: string;
+            xp: number;
+            badge: string;
+            href: string;
+            status: components["schemas"]["QuestStatusEnum"];
+        };
+        /**
+         * @description * `done` - done
+         *     * `active` - active
+         *     * `locked` - locked
+         * @enum {string}
+         */
+        QuestStatusEnum: "done" | "active" | "locked";
         Questionnaire: {
             nationality?: string;
             second_nationality?: string;
@@ -12940,13 +13025,14 @@ export interface components {
         StudentStageEnum: "registered" | "paid" | "profile_complete" | "applying" | "offer_received" | "visa_stage" | "enrolled" | "dormant" | "withdrawn";
         /**
          * @description * `foundation` - Foundation
+         *     * `vocational` - Vocational training (Ausbildung)
          *     * `diploma` - Diploma or certificate
          *     * `bachelor` - Bachelor's
          *     * `master` - Master's
          *     * `doctorate` - Doctorate
          * @enum {string}
          */
-        StudyProgrammeLevelEnum: "foundation" | "diploma" | "bachelor" | "master" | "doctorate";
+        StudyProgrammeLevelEnum: "foundation" | "vocational" | "diploma" | "bachelor" | "master" | "doctorate";
         /**
          * @description * `draft` - Draft
          *     * `submitted` - Submitted
@@ -19127,6 +19213,44 @@ export interface operations {
             };
         };
     };
+    ai_v1_me_journey_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journey"];
+                };
+            };
+        };
+    };
+    ai_v1_me_journey_seen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneySeen"];
+                };
+            };
+        };
+    };
     ai_v1_me_notifications_preferences_retrieve: {
         parameters: {
             query?: never;
@@ -21274,9 +21398,10 @@ export interface operations {
                  * @description * `university` - University
                  *     * `applied_sciences` - University of applied sciences
                  *     * `college` - College
+                 *     * `training` - Vocational training provider
                  *     * `other` - Other
                  */
-                kind?: "applied_sciences" | "college" | "other" | "university";
+                kind?: "applied_sciences" | "college" | "other" | "training" | "university";
                 licensed_student_sponsor?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -22374,12 +22499,13 @@ export interface operations {
                 language?: string;
                 /**
                  * @description * `foundation` - Foundation
+                 *     * `vocational` - Vocational training (Ausbildung)
                  *     * `diploma` - Diploma or certificate
                  *     * `bachelor` - Bachelor's
                  *     * `master` - Master's
                  *     * `doctorate` - Doctorate
                  */
-                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master";
+                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master" | "vocational";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -23946,7 +24072,7 @@ export interface operations {
                 intake_within?: number;
                 /** @description Language of instruction, e.g. en, de. */
                 language?: string;
-                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master";
+                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master" | "vocational";
                 page?: number;
                 post_study_work?: boolean;
                 /** @description Words in the programme name or subject. */
@@ -23998,7 +24124,7 @@ export interface operations {
         parameters: {
             query?: {
                 country?: string;
-                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master";
+                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master" | "vocational";
             };
             header?: never;
             path?: never;
@@ -24021,7 +24147,7 @@ export interface operations {
             query?: {
                 /** @description Defaults to the active destination. */
                 country?: string;
-                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master";
+                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master" | "vocational";
             };
             header?: never;
             path: {

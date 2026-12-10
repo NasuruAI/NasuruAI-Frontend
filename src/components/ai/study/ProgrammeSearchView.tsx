@@ -330,6 +330,8 @@ export function ProgrammeSearchView() {
                       admissible={ADMISSIBLE_PILL[programme.admissibility]}
                       deadline={programme.next_intake?.deadline ?? undefined}
                       postStudyWork={programme.flags.post_study_work ?? false}
+                      recommended={programme.recommended}
+                      trainingPay={programme.training_pay || undefined}
                       href={`/ai/study/${programme.id}`}
                     />
                   </li>

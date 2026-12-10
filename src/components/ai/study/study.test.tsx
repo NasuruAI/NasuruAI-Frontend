@@ -64,6 +64,8 @@ function programme(id: string, patch: Partial<ProgrammeResult> = {}): ProgrammeR
     language: "en",
     duration_months: 12,
     url: "https://uni.example/apply",
+    recommended: false,
+    training_pay: "",
     institution: { id: "inst-1", name: "Example University", city: "London", country: "GB" },
     admissibility: "admissible",
     cost: {

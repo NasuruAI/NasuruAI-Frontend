@@ -29,6 +29,7 @@ export type HandoffDisclosure = Schemas["HandoffDisclosure"];
 
 export const STUDY_LEVELS: StudyLevel[] = [
   "foundation",
+  "vocational",
   "diploma",
   "bachelor",
   "master",
@@ -37,6 +38,7 @@ export const STUDY_LEVELS: StudyLevel[] = [
 
 export const STUDY_LEVEL_LABEL: Record<StudyLevel, string> = {
   foundation: "Foundation / pathway",
+  vocational: "Vocational training (Ausbildung)",
   diploma: "Diploma",
   bachelor: "Bachelor's",
   master: "Master's",

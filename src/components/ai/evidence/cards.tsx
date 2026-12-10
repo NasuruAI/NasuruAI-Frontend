@@ -380,6 +380,8 @@ export function ProgrammeCard({
   admissible,
   deadline,
   postStudyWork,
+  recommended,
+  trainingPay,
   saved = false,
   href,
   onSave,
@@ -391,13 +393,17 @@ export function ProgrammeCard({
   admissible: "yes" | "if" | "no";
   deadline?: string;
   postStudyWork?: boolean;
+  /** A curated "go for this one" pick. */
+  recommended?: boolean;
+  /** For a paid route (Ausbildung): the monthly training salary, e.g. "€1,340–1,500/month". */
+  trainingPay?: string;
   saved?: boolean;
   href: string;
   onSave?: () => void;
 }) {
   const pill = { yes: "eligible", if: "eligible_if", no: "not_eligible" } as const;
   return (
-    <Card>
+    <Card className={cx(recommended && "border-accent/40 ring-1 ring-accent/30")}>
       <div className="flex items-start gap-3">
         <Building2 aria-hidden className="mt-1 size-5 shrink-0 text-muted" />
         <div className="min-w-0 flex-1">
@@ -410,15 +416,27 @@ export function ProgrammeCard({
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <StatusPill status={pill[admissible]} />
+        {recommended && (
+          <Pill tone="accent" icon={<BadgeCheck aria-hidden className="size-3.5" />}>
+            Recommended
+          </Pill>
+        )}
         {postStudyWork && <Pill tone="accent">Leads to post-study work</Pill>}
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <p>
-          <span className="block text-caption text-muted">Total after scholarships</span>
-          <span className="text-metric tabular-nums text-ink">
-            {formatNaira(totalNaira, { short: true })}
-          </span>
-        </p>
+        {trainingPay ? (
+          <p>
+            <span className="block text-caption text-success">You get paid to train</span>
+            <span className="text-metric-s font-semibold text-ink">{trainingPay}</span>
+          </p>
+        ) : (
+          <p>
+            <span className="block text-caption text-muted">Total after scholarships</span>
+            <span className="text-metric tabular-nums text-ink">
+              {formatNaira(totalNaira, { short: true })}
+            </span>
+          </p>
+        )}
         {deadline && <CountdownChip date={deadline} label="Deadline" />}
       </div>
       <div className="mt-4">
