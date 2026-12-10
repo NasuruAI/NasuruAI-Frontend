@@ -7,6 +7,7 @@ import {
   BriefcaseBusiness,
   ExternalLink,
   FileText,
+  GraduationCap,
   Search,
   SlidersHorizontal,
 } from "lucide-react";
@@ -380,6 +381,27 @@ export function JobsView({
           </>
         }
       />
+
+      {me.data?.destination === "DE" && (
+        <Link
+          href="/ai/jobs/ausbildung"
+          className="group mb-4 flex items-center gap-3 rounded-r-md border border-brand-blue-soft bg-brand-blue-soft/40 p-4 transition-colors hover:border-brand-blue"
+        >
+          <GraduationCap aria-hidden className="size-6 shrink-0 text-brand-blue-deep" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-body-s font-semibold text-ink">
+              Also in Germany: get paid to train (Ausbildung)
+            </span>
+            <span className="block text-caption text-muted">
+              Nursing and shortage trades pay you while you learn. The gate is German at B2.
+            </span>
+          </span>
+          <ExternalLink
+            aria-hidden
+            className="size-4 shrink-0 text-muted group-hover:text-brand-blue-deep"
+          />
+        </Link>
+      )}
 
       <form
         role="search"
