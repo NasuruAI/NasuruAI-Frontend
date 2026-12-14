@@ -28,8 +28,9 @@ export function NextStepHero({
   return (
     <section
       aria-label="Your next step"
-      className="mb-8 rounded-r-md border border-accent/30 bg-accent-bg p-6"
+      className="relative mb-8 overflow-hidden rounded-r-md border border-accent/30 bg-accent-bg p-5 sm:p-6"
     >
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-accent" />
       <p className="text-caption font-semibold tracking-wide text-accent uppercase">
         Your next step
       </p>
@@ -42,12 +43,13 @@ export function NextStepHero({
         Confirm it to reach <span className="font-semibold tabular-nums">{after}% ready</span>.
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
         {todo.is_unknown && (
           <ButtonLink
             href="/ai/profile"
             variant="primary"
             icon={<UserPen aria-hidden className="size-4" />}
+            className="w-full justify-center sm:w-auto"
           >
             Update your profile
           </ButtonLink>
@@ -56,13 +58,14 @@ export function NextStepHero({
           variant={todo.is_unknown ? "secondary" : "primary"}
           icon={<CircleCheck aria-hidden className="size-4" />}
           onClick={() => onConfirm(todo)}
+          className="w-full justify-center sm:w-auto"
         >
           I have this
         </Button>
         {todo.route_code && (
           <Link
             href={`/ai/routes/${todo.route_code}`}
-            className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            className="inline-flex items-center justify-center gap-1 py-1 font-semibold text-accent hover:underline sm:justify-start sm:py-0"
           >
             How to do this <ArrowRight aria-hidden className="size-4" />
           </Link>

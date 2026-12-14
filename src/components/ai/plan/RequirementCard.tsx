@@ -94,10 +94,15 @@ export function RequirementCard({
   return (
     <article
       className={cx(
-        "rounded-r-md border p-4",
-        done ? "border-line bg-sunken/40" : "border-line bg-surface",
+        "relative overflow-hidden rounded-r-md border border-line p-4",
+        done ? "bg-sunken/40" : "bg-surface",
       )}
     >
+      {/* A colour-coded spine: done is settled, open still needs you. */}
+      <span
+        aria-hidden
+        className={cx("absolute inset-y-0 left-0 w-1", done ? "bg-success" : "bg-accent")}
+      />
       <div className="flex items-start justify-between gap-3">
         <h3 className="flex items-start gap-2 font-semibold text-ink">
           {done ? (
@@ -124,7 +129,7 @@ export function RequirementCard({
         <p className="mt-2 text-body-s text-ink">{whyItMatters(todo, stepName)}</p>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
         {done ? (
           <Button size="sm" variant="tertiary" loading={confirm.isPending} onClick={reopen}>
             Mark as not done
@@ -137,6 +142,7 @@ export function RequirementCard({
                 size="sm"
                 variant="primary"
                 icon={<UserPen aria-hidden className="size-4" />}
+                className="w-full justify-center sm:w-auto"
               >
                 Update your profile
               </ButtonLink>
@@ -146,13 +152,14 @@ export function RequirementCard({
               variant={todo.is_unknown ? "secondary" : "primary"}
               icon={<CircleCheck aria-hidden className="size-4" />}
               onClick={() => onConfirm(todo)}
+              className="w-full justify-center sm:w-auto"
             >
               I have this
             </Button>
             {todo.route_code && (
               <Link
                 href={`/ai/routes/${todo.route_code}`}
-                className="inline-flex items-center gap-1 text-body-s font-semibold text-accent hover:underline"
+                className="inline-flex items-center justify-center gap-1 py-1 text-body-s font-semibold text-accent hover:underline sm:justify-start sm:py-0"
               >
                 How to do this <ArrowRight aria-hidden className="size-3.5" />
               </Link>

@@ -14,14 +14,13 @@ import {
 } from "@/lib/ai/plan";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
-import { PageHeader } from "../PageHeader";
 import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { useToast } from "../Toast";
 import type { ConfirmPayload } from "./ConfirmRequirementDialog";
 import { NextStepHero } from "./NextStepHero";
-import { ReadinessHeader } from "./ReadinessHeader";
+import { PlanHero } from "./ReadinessHeader";
 import { AllClear, RequirementCard } from "./RequirementCard";
 
 // Kept out of the first-visit bundle (the Plan route guards a transfer budget,
@@ -162,19 +161,20 @@ export function PlanView() {
   const next = nextOpenTodo(todos);
 
   const spend = Number(pathway?.cost.spend_ngn ?? 0);
-  const summary = [
-    spend > 0 ? `≈ ${formatNaira(spend, { short: true })}` : "cost not priced yet",
-    pathway?.months_to_arrival ? `arrive around ${arrivalMonth(pathway.months_to_arrival)}` : null,
-    pathway?.leads_to_pr ? "leads to permanent residence" : null,
-  ].filter(Boolean);
+  const chips = [
+    spend > 0 ? `≈ ${formatNaira(spend, { short: true })}` : "Cost not priced yet",
+    pathway?.months_to_arrival ? `Arrive ${arrivalMonth(pathway.months_to_arrival)}` : null,
+    pathway ? (pathway.leads_to_pr ? "Leads to PR" : "Temporary stay") : null,
+  ].filter((chip): chip is string => Boolean(chip));
 
   return (
     <>
       <ContinueOnboarding />
-      <PageHeader
-        eyebrow="Your plan"
+      <PlanHero
         title={pathway?.title ?? chosen.codes.join(" → ")}
-        lead={pathway ? summary.join(" · ") : undefined}
+        chips={chips}
+        todos={todos}
+        stepName={currentStepName}
         actions={
           <>
             <ButtonLink
@@ -211,9 +211,8 @@ export function PlanView() {
         </InlineAlert>
       )}
 
-      {todos.length > 0 && <ReadinessHeader todos={todos} stepName={currentStepName} />}
-
-      {steps.length > 0 && (
+      {/* Only show the route map when there's more than one step to show. */}
+      {steps.length > 1 && (
         <section
           aria-label="Pathway"
           className="mb-8 rounded-r-md border border-line bg-surface p-5"
@@ -238,9 +237,16 @@ export function PlanView() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="todos-heading" className="min-w-0">
-          <h2 id="todos-heading" className="mb-3 font-display text-h3 text-ink">
-            Requirements
-          </h2>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 id="todos-heading" className="font-display text-h3 text-ink">
+              Requirements
+            </h2>
+            {open.length > 0 && (
+              <span className="text-body-s text-muted">
+                {open.length} to do{done.length > 0 ? ` · ${done.length} done` : ""}
+              </span>
+            )}
+          </div>
           {open.length > 0 ? (
             <ul className="space-y-3">
               {open.map((todo) => (
