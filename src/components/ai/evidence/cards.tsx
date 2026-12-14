@@ -12,6 +12,7 @@ import {
   CalendarDays,
   CalendarClock,
   Check,
+  Clock,
   Compass,
   FileCheck2,
   FileText,
@@ -28,6 +29,7 @@ import {
   Sparkles,
   Trash2,
   Users,
+  Wallet,
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
@@ -148,6 +150,50 @@ const FAMILY_THEME: Record<string, { gradient: string; label: string; Icon: Luci
 };
 const DEFAULT_THEME = { gradient: "from-brand-blue to-accent", label: "Pathway", Icon: Compass };
 
+const LIKELIHOOD_FILLED: Record<"high" | "medium" | "low", number> = { high: 3, medium: 2, low: 1 };
+
+/** A three-bar strength meter for likelihood, shown on the card's gradient header. */
+function LikelihoodMeter({ probability }: { probability: "high" | "medium" | "low" }) {
+  const filled = LIKELIHOOD_FILLED[probability];
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1">
+      <span aria-hidden className="flex items-end gap-0.5">
+        {[1, 2, 3].map((bar) => (
+          <span
+            key={bar}
+            className={cx("w-1 rounded-full", bar <= filled ? "bg-white" : "bg-white/35")}
+            style={{ height: `${2 + bar * 3}px` }}
+          />
+        ))}
+      </span>
+      <span className="text-caption font-semibold text-white capitalize">{probability}</span>
+    </span>
+  );
+}
+
+/** One labelled stat with a leading icon, for the card's at-a-glance strip. */
+function PathwayMeta({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-muted">
+        <Icon aria-hidden className="size-4" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-caption text-muted">{label}</span>
+        <span className="block text-body-s font-semibold text-ink">{value}</span>
+      </span>
+    </div>
+  );
+}
+
 export function PathwayCard({
   rank,
   title,
@@ -157,7 +203,9 @@ export function PathwayCard({
   leadsToPr,
   probability,
   onChoose,
+  onCostBreakdown,
   chosen = false,
+  recommended = false,
   family,
   excerpt,
 }: {
@@ -170,76 +218,105 @@ export function PathwayCard({
   leadsToPr: boolean;
   probability: "high" | "medium" | "low";
   onChoose?: () => void;
+  /** Opens the detailed cost breakdown (e.g. in a Sheet). Shown as a button when set. */
+  onCostBreakdown?: () => void;
   chosen?: boolean;
+  /** The curated best pick: badges the header "Best match". */
+  recommended?: boolean;
   /** Route family (e.g. "work", "study"); turns on the themed image header. */
   family?: string;
   /** One-line plain-language summary shown under the title. */
   excerpt?: string;
 }) {
   const theme = family ? (FAMILY_THEME[family] ?? DEFAULT_THEME) : null;
+  const multi = steps.length > 1;
   return (
-    <Card className={cx(theme && "overflow-hidden p-0", chosen && "border-line-strong")}>
+    <Card
+      className={cx(
+        "flex h-full flex-col",
+        theme && "overflow-hidden p-0",
+        chosen && "border-accent ring-1 ring-accent/30",
+      )}
+    >
       {theme ? (
         <div
           className={cx(
-            "relative flex h-28 flex-col justify-between bg-gradient-to-br px-5 py-4",
+            "relative flex h-24 flex-col justify-between overflow-hidden bg-gradient-to-br px-5 py-4",
             theme.gradient,
           )}
         >
           <theme.Icon
             aria-hidden
-            className="pointer-events-none absolute -right-3 -bottom-4 size-32 text-white/15"
+            className="pointer-events-none absolute -right-4 -bottom-5 size-36 text-white/10"
           />
-          <div className="relative flex items-center justify-between">
-            <span className="text-overline text-white/80 uppercase">Pathway {rank}</span>
-            <span className="rounded-full bg-white/15 px-2.5 py-1 text-caption font-semibold text-white capitalize">
-              {probability} likelihood
+          <div className="relative flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-overline text-white/85 uppercase">
+              {recommended ? (
+                <>
+                  <Sparkles aria-hidden className="size-3.5" /> Best match
+                </>
+              ) : (
+                `Pathway ${rank}`
+              )}
             </span>
+            <LikelihoodMeter probability={probability} />
           </div>
           <span className="relative text-caption font-semibold text-white/90">{theme.label}</span>
         </div>
       ) : (
         <p className="text-overline text-muted uppercase">Pathway {rank}</p>
       )}
-      <div className={cx(theme && "p-5")}>
+      <div className={cx("flex flex-1 flex-col", theme && "p-5")}>
         <Title>{title}</Title>
         {excerpt && <p className="mt-1 text-body-s text-balance text-muted">{excerpt}</p>}
-        <div className="mt-3">
-          <Timeline steps={steps} orientation="horizontal" />
-        </div>
-        <dl className={cx("mt-3 grid grid-cols-2 gap-3", !theme && "sm:grid-cols-4")}>
-          <div>
-            <dt className="text-caption text-muted">Total</dt>
-            <dd className="text-metric-s tabular-nums text-ink">
-              {naira === null ? "Not priced yet" : formatNaira(naira, { short: true })}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-caption text-muted">Time</dt>
-            <dd className="text-metric-s tabular-nums text-ink">{months} months</dd>
-          </div>
-          <div>
-            <dt className="text-caption text-muted">Permanent residence</dt>
-            <dd className="text-metric-s text-ink">{leadsToPr ? "Yes" : "No"}</dd>
-          </div>
-          <div>
-            <dt className="text-caption text-muted">Likelihood</dt>
-            <dd className="text-metric-s text-ink capitalize">{probability}</dd>
-          </div>
-        </dl>
-        {onChoose && (
-          <div className="mt-4">
-            {chosen ? (
-              <p className="flex items-center gap-1.5 text-body-s font-semibold text-success">
-                <Check aria-hidden className="size-4" /> Your plan
-              </p>
-            ) : (
-              <Button size="sm" onClick={onChoose}>
-                Make this my plan
-              </Button>
-            )}
+        {multi && (
+          <div className="mt-3">
+            <Timeline steps={steps} orientation="horizontal" />
           </div>
         )}
+
+        {/* Pin the money and actions to the bottom so cards in a row line up. */}
+        <div className="mt-4 flex flex-1 flex-col justify-end">
+          <div className="rounded-r-md bg-sunken p-4">
+            <p className="text-caption text-muted">Total cost</p>
+            <p className="font-display text-metric tabular-nums text-ink">
+              {naira === null ? "Not priced yet" : formatNaira(naira, { short: true })}
+            </p>
+            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
+              <PathwayMeta icon={Clock} label="Time to arrive" value={`${months} months`} />
+              <PathwayMeta
+                icon={leadsToPr ? Home : CalendarClock}
+                label="Residence"
+                value={leadsToPr ? "Leads to PR" : "Temporary"}
+              />
+            </dl>
+          </div>
+
+          {(onChoose || onCostBreakdown) && (
+            <div className="mt-4 flex flex-col gap-2">
+              {onChoose &&
+                (chosen ? (
+                  <p className="flex items-center justify-center gap-1.5 rounded-r-md bg-success-bg py-2 text-body-s font-semibold text-success">
+                    <Check aria-hidden className="size-4" /> Your plan
+                  </p>
+                ) : (
+                  <Button onClick={onChoose} className="w-full justify-center">
+                    Make this my plan
+                  </Button>
+                ))}
+              {onCostBreakdown && (
+                <Button
+                  variant="secondary"
+                  onClick={onCostBreakdown}
+                  icon={<Wallet aria-hidden className="size-4" />}
+                  className="w-full justify-center"
+                >
+                  See cost breakdown
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );

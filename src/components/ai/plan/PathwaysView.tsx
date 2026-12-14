@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Compass } from "lucide-react";
+import { ArrowLeft, Compass, Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api";
 import type { Pathway } from "@/lib/ai/onboarding";
 import { costLines, useAllPathways, useChoosePlan, usePlan } from "@/lib/ai/plan";
 import { PageHeader } from "../PageHeader";
+import { Sheet } from "../Dialog";
 import { PathwayCard } from "../evidence/cards";
 import { CostBreakdown } from "../evidence/Money";
 import type { TimelineStep } from "../evidence/Progress";
@@ -52,6 +53,38 @@ function excerptFor(pathway: Pathway): string {
   return `${journey} ${pr}${time}`;
 }
 
+/** The cost breakdown shown in the bottom sheet, with its three honest states. */
+function PathwayCostBody({ pathway }: { pathway: Pathway }) {
+  const lines = costLines(pathway.cost.items);
+  const hasItems = (pathway.cost.items?.length ?? 0) > 0;
+  if (lines.length > 0) {
+    return (
+      <>
+        <CostBreakdown lines={lines} />
+        {pathway.cost.complete === false && (
+          <p className="mt-4 flex items-start gap-1.5 text-body-s text-muted">
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+            Some steps aren&apos;t priced yet, so this total is a floor — the real cost can only be
+            higher.
+          </p>
+        )}
+      </>
+    );
+  }
+  if (hasItems) {
+    return (
+      <p className="flex items-start gap-1.5 text-body-s text-muted">
+        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+        We have this pathway&apos;s costs, but couldn&apos;t convert them to naira just now. Check
+        back shortly.
+      </p>
+    );
+  }
+  return (
+    <p className="text-body-s text-muted">Our researchers haven&apos;t priced this pathway yet.</p>
+  );
+}
+
 /** Every pathway open to you, with what each costs, and "Make this my plan" (web.md §5). */
 export function PathwaysView() {
   const router = useRouter();
@@ -60,6 +93,7 @@ export function PathwaysView() {
   const plan = usePlan();
   const choose = useChoosePlan();
   const [error, setError] = useState<string | null>(null);
+  const [costFor, setCostFor] = useState<Pathway | null>(null);
   const current = plan.data?.plan?.codes.join(">") ?? null;
 
   function pick(pathway: Pathway) {
@@ -106,13 +140,12 @@ export function PathwaysView() {
       ) : (
         <>
           <h2 className="sr-only">Pathways, best first</h2>
-          <ol className="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ol className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {pathways.data.map((pathway, index) => {
               const chosen = pathway.codes.join(">") === current;
-              const lines = costLines(pathway.cost.items);
               const spend = Number(pathway.cost.spend_ngn ?? 0);
               return (
-                <li key={pathway.codes.join(">")}>
+                <li key={pathway.codes.join(">")} className="h-full">
                   <PathwayCard
                     rank={index + 1}
                     title={pathway.title}
@@ -124,31 +157,22 @@ export function PathwaysView() {
                     leadsToPr={pathway.leads_to_pr}
                     probability={pathway.band}
                     chosen={chosen}
+                    recommended={index === 0}
                     onChoose={() => pick(pathway)}
+                    onCostBreakdown={() => setCostFor(pathway)}
                   />
-                  <details className="mt-2 rounded-r-md border border-line bg-surface">
-                    <summary className="cursor-pointer px-5 py-3 text-body-s font-semibold text-accent">
-                      What it costs
-                    </summary>
-                    <div className="px-5 pb-5">
-                      {lines.length ? (
-                        <CostBreakdown lines={lines} />
-                      ) : (
-                        <p className="text-body-s text-muted">
-                          Our researchers haven&apos;t priced this pathway yet.
-                        </p>
-                      )}
-                      {pathway.cost.complete === false && lines.length > 0 && (
-                        <p className="mt-2 text-body-s text-muted">
-                          Some costs aren&apos;t priced yet, so the total is a floor.
-                        </p>
-                      )}
-                    </div>
-                  </details>
                 </li>
               );
             })}
           </ol>
+          <Sheet
+            open={costFor !== null}
+            onClose={() => setCostFor(null)}
+            title="What it costs"
+            description={costFor?.title}
+          >
+            {costFor && <PathwayCostBody pathway={costFor} />}
+          </Sheet>
         </>
       )}
     </>
