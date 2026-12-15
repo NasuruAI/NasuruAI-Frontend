@@ -49,7 +49,7 @@ export function SiteHeader({ current }: { current?: string }) {
           <Link href="/login" className="font-medium text-ink hover:underline">
             Sign in
           </Link>
-          <Link href="/signup" className={buttonClasses("primary", "sm", "rounded-lg px-4")}>
+          <Link href="/signup" className={buttonClasses("primary", "sm", "px-4")}>
             Create an account
           </Link>
         </nav>

@@ -24,8 +24,11 @@ export function ScamsView() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <main id="main" className="mx-auto max-w-4xl px-4 py-12 lg:py-16">
-        <p className="text-overline uppercase text-muted">Scam watch</p>
-        <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05]">
+        <span className="inline-flex items-center gap-2 rounded-full border border-danger-line bg-danger-bg px-3 py-1.5 text-overline font-bold tracking-[0.12em] text-danger uppercase">
+          <ShieldAlert aria-hidden className="size-4" />
+          Scam watch
+        </span>
+        <h1 className="mt-4 font-display text-display-xl text-balance leading-[1.05]">
           Known job and visa scams.
         </h1>
         <p className="mt-4 max-w-xl text-body-l text-muted">

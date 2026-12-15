@@ -33,7 +33,9 @@ export function TrustView() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <main id="main" className="mx-auto max-w-4xl px-4 py-12 lg:py-16">
-        <p className="text-overline uppercase text-muted">Trust</p>
+        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+          Trust &amp; sources
+        </p>
         <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05]">
           Every figure comes from an official source.
         </h1>

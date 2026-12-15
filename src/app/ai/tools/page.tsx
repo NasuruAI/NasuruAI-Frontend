@@ -7,8 +7,13 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { POINTS_TOOLS } from "@/lib/ai/tools";
+
+/** A bright "planning the move" desk scene for the tools hero. */
+const TOOLS_PHOTO =
+  "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=70";
 
 export const metadata = {
   title: "Free tools · Nasuru AI",
@@ -68,17 +73,35 @@ export default function ToolsIndexPage() {
   return (
     <div className="min-h-screen bg-canvas">
       <main id="main" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="rounded-r-lg border border-line bg-gradient-to-br from-brand-blue-soft via-surface to-brand-gold-soft p-6 sm:p-10 lg:p-12">
-          <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-            Free tools · no sign-up
-          </p>
-          <h1 className="mt-3 max-w-3xl font-display text-display-xl text-balance leading-[1.05] text-ink">
-            Make your next move with better information.
-          </h1>
-          <p className="mt-4 max-w-2xl text-body-l leading-relaxed text-muted">
-            Check your options, explore eligibility and understand the numbers. Every figure shows
-            its source, and you can start without an account.
-          </p>
+        <div className="overflow-hidden rounded-r-lg border border-line bg-gradient-to-br from-brand-blue-soft via-surface to-brand-gold-soft">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="p-6 sm:p-10 lg:py-14 lg:pl-12">
+              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+                Free tools · no sign-up
+              </p>
+              <h1 className="mt-3 max-w-xl font-display text-display-xl text-balance leading-[1.05] text-ink">
+                Make your next move with better information.
+              </h1>
+              <p className="mt-4 max-w-xl text-body-l leading-relaxed text-muted">
+                Check your options, explore eligibility and understand the numbers. Every figure
+                shows its source, and you can start without an account.
+              </p>
+            </div>
+            <div className="relative hidden min-h-[20rem] self-stretch lg:block">
+              <Image
+                src={TOOLS_PHOTO}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 44vw, 0px"
+                className="object-cover"
+                priority
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-r from-brand-gold-soft/80 to-transparent"
+              />
+            </div>
+          </div>
         </div>
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

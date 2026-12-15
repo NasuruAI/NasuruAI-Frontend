@@ -39,7 +39,9 @@ export function SharedPlanView({ token }: { token: string }) {
     const gone = shared.error instanceof ApiError && shared.error.status === 404;
     return (
       <Shell>
-        <p className="text-overline uppercase text-muted">Nasuru AI</p>
+        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+          Nasuru AI
+        </p>
         <h1 className="mt-1 font-display text-h2 text-ink">
           {gone ? "This link isn't active" : "We couldn't load this plan"}
         </h1>
@@ -73,7 +75,9 @@ function Content({ data }: { data: SharedPlan }) {
 
   return (
     <Shell>
-      <p className="text-overline uppercase text-muted">Shared with you · Nasuru AI</p>
+      <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+        Shared with you · Nasuru AI
+      </p>
       <h1 className="mt-1 font-display text-h1 text-balance text-ink">
         {plan?.title ?? `${shared_by}'s plan`}
       </h1>

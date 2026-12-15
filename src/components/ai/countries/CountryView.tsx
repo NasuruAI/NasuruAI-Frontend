@@ -2,8 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { ai, unwrap } from "@/lib/ai/client";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import type { components } from "@/lib/ai/schema";
 import { ButtonLink } from "../Button";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -43,17 +45,55 @@ export function CountryView({ code }: { code: string }) {
   const routes = useCountryRoutes(country);
   const name = COUNTRY_NAME[country] ?? country;
   const rows = routes.data ?? [];
+  const photo = COUNTRY_PHOTO[country];
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <main id="main" className="mx-auto max-w-4xl px-4 py-12 lg:py-16">
-        <p className="text-overline uppercase text-muted">Country guide</p>
-        <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05]">
-          Moving to {name}
-        </h1>
-        <p className="mt-4 max-w-xl text-body-l text-muted">
-          The legal routes in, checked against the official rules. See what each takes, then find
-          out in two minutes which you qualify for.
+        {photo ? (
+          <div className="relative overflow-hidden rounded-r-lg shadow-e2">
+            <div className="relative aspect-[16/9] w-full sm:aspect-[21/8]">
+              <Image
+                src={photo}
+                alt=""
+                fill
+                sizes="(min-width: 896px) 896px, 100vw"
+                className="object-cover"
+                priority
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/20"
+              />
+              <span
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+              />
+              <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-9">
+                <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+                  Country guide
+                </p>
+                <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05] text-ink-inverse">
+                  Moving to {name}
+                </h1>
+                <p className="mt-3 max-w-xl text-body-l text-ink-inverse/85">
+                  The legal routes in, checked against the official rules.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+              Country guide
+            </p>
+            <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05]">
+              Moving to {name}
+            </h1>
+          </>
+        )}
+        <p className="mt-5 max-w-xl text-body-l text-muted">
+          See what each route takes, then find out in two minutes which you qualify for.
         </p>
 
         <div className="mt-7">

@@ -1,7 +1,31 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+  Compass,
+  Eye,
+  HandCoins,
+  PlaneTakeoff,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
 import { StudentJourney } from "@/components/StudentJourney";
 import { SiteFooter, SiteHeader } from "@/components/marketing/SiteChrome";
+import { FlightMap } from "@/components/marketing/FlightMap";
 import { HomepageGuides } from "@/components/marketing/HomepageGuides";
+import {
+  AssistantFab,
+  FeatureStrip,
+  QuickActions,
+  SectionHeader,
+  ShowcaseCard,
+  type Feature,
+  type QuickAction,
+  type Showcase,
+} from "@/components/marketing/travel";
+import { buttonClasses } from "@/components/ui/buttonStyles";
 import { getPricing, isPriceKnown } from "@/lib/pricing";
 import { ACCREDITATION, CONTACT, REFUND, SERVICES, isPending } from "@/lib/company";
 
@@ -61,6 +85,62 @@ const NOT_INCLUDED = [
   },
 ];
 
+// The quick-launch tiles under the hero — mapped to Nasuru's real entry points.
+const QUICK_ACTIONS: QuickAction[] = [
+  { icon: Search, label: "Find schools", href: "/signup" },
+  { icon: Compass, label: "Plan my route", href: "/ai/plan" },
+  { icon: Wrench, label: "Free tools", href: "/ai/tools" },
+  { icon: Sparkles, label: "Ask Nasuru", href: "/ai" },
+];
+
+// Popular study destinations. Photos are Unsplash placeholders (to be swapped
+// for a licensed set); the labels and tags are factual, with no invented fees.
+const UNSPLASH = (id: string) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=70`;
+const DESTINATIONS: Showcase[] = [
+  {
+    href: "/ai/programs",
+    image: UNSPLASH("photo-1467269204594-9661b134dd2b"),
+    imageAlt: "Berlin skyline at dusk",
+    place: "Germany",
+    title: "Germany",
+    tag: "Public universities, no tuition",
+    badge: "Popular",
+  },
+  {
+    href: "/ai/programs",
+    image: UNSPLASH("photo-1513635269975-59663e0ac1ad"),
+    imageAlt: "London with Big Ben and a red bus",
+    place: "United Kingdom",
+    title: "United Kingdom",
+    tag: "Graduate Route after study",
+  },
+  {
+    href: "/ai/programs",
+    image: UNSPLASH("photo-1517935706615-2717063c2225"),
+    imageAlt: "Toronto skyline and the CN Tower",
+    place: "Canada",
+    title: "Canada",
+    tag: "Study, then a work permit",
+  },
+  {
+    href: "/ai/programs",
+    image: UNSPLASH("photo-1549918864-48ac978761a4"),
+    imageAlt: "Dublin street in Ireland",
+    place: "Ireland",
+    title: "Ireland",
+    tag: "English-taught EU degrees",
+  },
+];
+
+// The feature strip: Nasuru's trust points, in the reference's icon-row style.
+const FEATURES: Feature[] = [
+  { icon: ShieldCheck, title: "Certified agent", sub: "Verifiable reference" },
+  { icon: RefreshCw, title: `Refundable ${REFUND.coolingOffDays} days`, sub: "No reason needed" },
+  { icon: HandCoins, title: "No commission", sub: "Ever, from anyone" },
+  { icon: Eye, title: "Watch every step", sub: "Every document, in writing" },
+];
+
 export default async function Home() {
   const accreditationPending = isPending(ACCREDITATION.body);
 
@@ -77,62 +157,77 @@ export default async function Home() {
       <SiteHeader />
 
       <main>
-        {/* Hero */}
-        <section className="mx-auto max-w-6xl px-6 py-16 text-center sm:py-20">
-          <p className="text-xs font-bold tracking-[0.14em] text-accent uppercase">
-            {ACCREDITATION.credential} · Serving students across Nigeria
-          </p>
-          <h1 className="font-display mx-auto mt-4 max-w-4xl text-4xl leading-[1.08] font-extrabold tracking-tight text-balance text-ink sm:text-5xl">
-            There are good universities abroad that charge no tuition. We help you get into one.
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-            We find the tuition-free schools that will take your qualifications, tell you exactly
-            what each one requires, write your CV and motivation letter with you, and consult on the
-            visa once you have an offer.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/signup"
-              className="rounded-lg bg-accent px-7 py-3.5 text-base font-bold text-on-accent transition hover:bg-accent-hover"
-            >
-              See my matched schools{priceKnown ? ` for ${fee.formatted} once` : ""}
-            </Link>
-            <span className="text-sm text-subtle">
-              Refundable for {REFUND.coolingOffDays} days. No subscription, no commission.
-            </span>
+        {/* Hero — the travel reference's rounded gradient banner. The animated
+            flight map is its visual (robust, on-brand, no photo dependency), the
+            CTA is a red pill, and the carousel dots echo the mockup. */}
+        <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-brand-blue-soft via-surface to-accent-soft p-6 shadow-e2 sm:p-10 lg:p-12">
+            <div className="grid items-center gap-8 lg:grid-cols-[1.02fr_0.98fr]">
+              <div className="relative z-10 text-center lg:text-left">
+                <p className="inline-flex items-center gap-2 rounded-full bg-surface/85 px-3 py-1 text-caption font-bold tracking-wide text-accent shadow-e1 backdrop-blur">
+                  <PlaneTakeoff className="size-4" strokeWidth={2.4} />
+                  {ACCREDITATION.credential} · Serving Nigeria
+                </p>
+                <h1 className="mt-4 text-display-l font-extrabold tracking-tight text-balance text-ink">
+                  Your journey abroad <span className="text-accent">starts here</span>
+                </h1>
+                <p className="mx-auto mt-4 max-w-xl text-body-l leading-relaxed text-muted lg:mx-0">
+                  Tuition-free universities that take your qualifications, every requirement in
+                  writing, your CV and motivation letter written with you, and visa help once you
+                  have an offer.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                  <Link href="/signup" className={buttonClasses("primary", "lg")}>
+                    See my matched schools{priceKnown ? ` · ${fee.formatted}` : ""}
+                    <ArrowRight className="size-5" />
+                  </Link>
+                  <span className="text-body-s font-medium text-subtle">
+                    Refundable for {REFUND.coolingOffDays} days · No commission
+                  </span>
+                </div>
+                <div
+                  className="mt-7 flex justify-center gap-1.5 lg:justify-start"
+                  aria-hidden="true"
+                >
+                  <span className="h-1.5 w-6 rounded-full bg-accent" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent/30" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent/30" />
+                </div>
+              </div>
+              <div className="relative">
+                <FlightMap />
+              </div>
+            </div>
           </div>
+        </section>
 
-          {/* The most load-bearing claim on the page, so it either carries a
-              reference a student can check, or it says plainly it is pending. */}
-          <div className="mx-auto mt-10 max-w-2xl rounded-xl border border-line bg-sunken p-5 text-left sm:flex sm:items-center sm:gap-5">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="mb-3 h-9 w-9 shrink-0 text-accent sm:mb-0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 2 4 6v6c0 5 3.4 8.9 8 10 4.6-1.1 8-5 8-10V6z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+        {/* Quick actions — the reference's launcher tiles, Nasuru's real entries. */}
+        <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+          <QuickActions actions={QUICK_ACTIONS} />
+        </section>
+
+        {/* Accreditation — the page's most load-bearing claim, restyled as a card:
+            it either carries a reference a student can check, or says it is pending. */}
+        <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+          <div className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-5 shadow-e1 sm:items-center">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+              <ShieldCheck className="size-6" strokeWidth={2.2} />
+            </span>
             <div>
-              <p className="font-display font-bold text-ink">{ACCREDITATION.credential}</p>
+              <p className="font-bold text-ink">{ACCREDITATION.credential}</p>
               {accreditationPending ? (
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <p className="mt-1 text-body-s leading-relaxed text-muted">
                   Our certificate and its reference number will be published here, with a link so
                   you can verify it directly with the awarding body. Until then, ask us for it and
                   we will send it to you.
                 </p>
               ) : (
-                <p className="mt-1 text-sm leading-relaxed text-muted">
+                <p className="mt-1 text-body-s leading-relaxed text-muted">
                   Certified by {ACCREDITATION.body} since {ACCREDITATION.since}. Reference{" "}
                   <span className="font-mono text-ink">{ACCREDITATION.reference}</span>.{" "}
                   <a
                     href={ACCREDITATION.verifyUrl}
-                    className="text-ink underline underline-offset-2"
+                    className="text-accent underline underline-offset-2"
                   >
                     Verify it independently
                   </a>
@@ -141,6 +236,21 @@ export default async function Home() {
               )}
             </div>
           </div>
+        </section>
+
+        {/* Popular study destinations — showcase cards with the favourite heart. */}
+        <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+          <SectionHeader title="Popular study destinations" href="/ai/programs" />
+          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {DESTINATIONS.map((item) => (
+              <ShowcaseCard key={item.title} item={item} />
+            ))}
+          </div>
+        </section>
+
+        {/* Feature strip — the reference's light-red trust bar. */}
+        <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+          <FeatureStrip items={FEATURES} />
         </section>
 
         {/* What we do */}
@@ -557,6 +667,9 @@ export default async function Home() {
       </main>
 
       <SiteFooter />
+
+      {/* Floating assistant — the reference's chat button, pointing at Nasuru AI. */}
+      <AssistantFab href="/ai" />
     </div>
   );
 }

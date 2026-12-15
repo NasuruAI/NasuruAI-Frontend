@@ -1,8 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, ExternalLink, MapPin } from "lucide-react";
 import { buttonClasses } from "@/components/ui/buttonStyles";
+
+/** A bright campus / graduation moment for the programmes hero. */
+const PROGRAMS_PHOTO =
+  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=70";
 import { ProgrammeCatalogue } from "./ProgrammeCatalogue";
 import { type PublicProgramme } from "@/lib/public-programmes";
 
@@ -234,13 +239,35 @@ export function PublicProgrammesView() {
   return (
     <div className="bg-canvas">
       <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Schools and programmes abroad
-        </h1>
-        <p className="mt-2 max-w-3xl text-body leading-relaxed text-muted">
-          Compare tuition, intakes, deadlines and entry requirements across destinations, then
-          shortlist the ones that fit your plan.
-        </p>
+        <div className="overflow-hidden rounded-r-lg border border-line bg-gradient-to-br from-brand-blue-soft via-surface to-brand-gold-soft">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="p-6 sm:p-9 lg:py-12 lg:pl-10">
+              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+                Study abroad · 11 destinations
+              </p>
+              <h1 className="mt-3 max-w-xl font-display text-display-xl text-balance leading-[1.05] text-ink">
+                Schools and programmes abroad
+              </h1>
+              <p className="mt-4 max-w-xl text-body-l leading-relaxed text-muted">
+                Compare tuition, intakes, deadlines and entry requirements across destinations, then
+                shortlist the ones that fit your plan.
+              </p>
+            </div>
+            <div className="relative hidden min-h-[18rem] self-stretch lg:block">
+              <Image
+                src={PROGRAMS_PHOTO}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 44vw, 0px"
+                className="object-cover"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-r from-brand-blue-soft/70 to-transparent"
+              />
+            </div>
+          </div>
+        </div>
         <div className="mt-6">
           <ProgrammeCatalogue
             basePath="/ai/programs"

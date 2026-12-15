@@ -1,6 +1,11 @@
 import { ArrowRight, Check, ClipboardCheck, FileCheck, Search, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ai/Button";
+
+/** A warm arrivals-hall moment — the human end of the paperwork. */
+const HERO_PHOTO =
+  "https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=1400&q=70";
 
 export const metadata = {
   title: "How it works · Nasuru AI",
@@ -55,6 +60,30 @@ export default function HowItWorksPage() {
             From &ldquo;where do I even start?&rdquo; to a plan you can act on—with the honest
             answer at every turn.
           </p>
+        </div>
+
+        <div className="relative mt-10 h-56 overflow-hidden rounded-r-lg shadow-e1 sm:h-72 lg:h-80">
+          <Image
+            src={HERO_PHOTO}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 1152px, 100vw"
+            className="object-cover"
+            priority
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/40 to-transparent"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+          />
+          <div className="relative flex h-full items-end p-6 sm:p-8">
+            <p className="max-w-md font-display text-h3 text-balance text-ink-inverse">
+              From &ldquo;where do I start?&rdquo; to arrivals — one honest step at a time.
+            </p>
+          </div>
         </div>
 
         <ol className="mt-10 grid gap-4 sm:grid-cols-2">
