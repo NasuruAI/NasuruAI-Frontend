@@ -175,6 +175,7 @@ export function PlanView() {
         chips={chips}
         todos={todos}
         stepName={currentStepName}
+        country={me.data?.destination ?? undefined}
         actions={
           <>
             <ButtonLink
@@ -215,7 +216,7 @@ export function PlanView() {
       {steps.length > 1 && (
         <section
           aria-label="Pathway"
-          className="mb-8 rounded-r-md border border-line bg-surface p-5"
+          className="mb-8 rounded-r-lg border border-line bg-surface p-5 shadow-e1"
         >
           <div className="hidden lg:block">
             <Timeline steps={steps} orientation="horizontal" />

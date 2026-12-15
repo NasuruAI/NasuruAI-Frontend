@@ -11,6 +11,7 @@
  * keeps a checklist moving (goal-gradient), so it leads the page.
  */
 
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { readiness, type Todo } from "@/lib/ai/plan";
 
 export function PlanHero({
@@ -18,6 +19,7 @@ export function PlanHero({
   chips,
   todos,
   stepName,
+  country,
   actions,
 }: {
   title: string;
@@ -25,9 +27,12 @@ export function PlanHero({
   chips: string[];
   todos: Todo[];
   stepName?: string;
+  /** Destination country code (e.g. "DE"); shows a landmark photo in the band. */
+  country?: string;
   /** The plan's actions (switch, share), rendered on the plain surface. */
   actions?: React.ReactNode;
 }) {
+  const photo = country ? COUNTRY_PHOTO[country.toUpperCase()] : undefined;
   const { met, total, percent } = readiness(todos);
   const ready = total > 0 && met === total;
   const hasTodos = total > 0;
@@ -38,12 +43,29 @@ export function PlanHero({
 
   return (
     <header className="mb-6 overflow-hidden rounded-r-lg border border-line bg-surface shadow-e1">
-      {/* Identity band: the plan, at a glance. */}
-      <div className="bg-gradient-to-br from-brand-blue-deep to-brand-blue px-5 py-5 sm:px-6 sm:py-6">
-        <p className="text-overline text-white/70 uppercase">Your plan</p>
-        <h1 className="mt-1 font-display text-h1 text-balance text-white">{title}</h1>
+      {/* Identity band: the plan, at a glance — over the destination when known. */}
+      <div className="relative overflow-hidden px-5 py-5 sm:px-6 sm:py-6">
+        {/* The destination photo as a CSS background — no next/image runtime, so
+            the budget-guarded Plan route carries no extra JS (web.md §15). */}
+        {photo && (
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url("${photo}")` }}
+          />
+        )}
+        <div
+          aria-hidden
+          className={
+            photo
+              ? "absolute inset-0 bg-gradient-to-br from-brand-blue-deep/95 to-brand-blue/80"
+              : "absolute inset-0 bg-gradient-to-br from-brand-blue-deep to-brand-blue"
+          }
+        />
+        <p className="relative text-overline text-white/70 uppercase">Your plan</p>
+        <h1 className="relative mt-1 font-display text-h1 text-balance text-white">{title}</h1>
         {chips.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="relative mt-3 flex flex-wrap gap-2">
             {chips.map((chip) => (
               <li
                 key={chip}

@@ -49,10 +49,12 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // route only carries the always-mounted shell). Re-baselined to 282 when the
 // navy/red/gold design-system retheme landed: the imagery across the public
 // pages introduced shared Tailwind utilities (gradients, aspect ratios, rings)
-// that grow the single global stylesheet ~0.6 KB on every route. The
-// incremental budget below is the real control and still holds comfortably
-// (~106 KB of 150 KB for the Plan route).
-const TOTAL_CEILING_KB = 282;
+// that grow the single global stylesheet ~0.6 KB on every route. Re-baselined
+// to 283 when the sidebar was redesigned (the always-mounted shell gained the
+// "Go Premium" card and its icons, ~0.3 KB on every app route). The incremental
+// budget below is the real control and still holds comfortably (~106 KB of
+// 150 KB for the Plan route).
+const TOTAL_CEILING_KB = 283;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);

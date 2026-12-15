@@ -23,9 +23,12 @@ function Panel({
   more?: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="rounded-r-md border border-line bg-surface p-5">
+    <section
+      aria-labelledby={id}
+      className="rounded-r-lg border border-line bg-surface p-5 shadow-e1"
+    >
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id={id} className="text-h3 text-ink">
+        <h2 id={id} className="font-display text-h3 text-ink">
           {title}
         </h2>
         {more}
