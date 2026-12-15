@@ -34,7 +34,7 @@ import {
 } from "@/lib/pricing-admin";
 
 const inputStyle =
-  "w-full rounded-lg border border-field-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-subtle";
+  "w-full rounded-xl border border-field-line bg-surface px-3.5 py-2.5 text-sm text-ink transition-colors duration-m-fast ease-m placeholder:text-subtle hover:border-line-strong focus:border-accent";
 
 export default function PricingPage() {
   const [pricing, setPricing] = useState<AdminPricing | null>(null);

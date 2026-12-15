@@ -41,7 +41,7 @@ export function PostCard({
       className={
         isList
           ? "flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-line py-4"
-          : "flex h-full flex-col gap-3 border-t border-line pt-5"
+          : "group flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-e1 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-e2"
       }
     >
       {showImage && !isList ? (

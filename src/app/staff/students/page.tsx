@@ -50,23 +50,29 @@ export default function StudentsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
-      <h1 className="text-xl font-semibold text-ink">Students</h1>
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-surface p-6 shadow-e1">
+        <div>
+          <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+            Staff Directory
+          </p>
+          <h1 className="mt-1 font-display text-h1 text-ink">Students</h1>
+        </div>
+        <div className="w-full max-w-md">
+          <label htmlFor="student-search" className="sr-only">
+            Search students by name, email or phone
+          </label>
+          <input
+            id="student-search"
+            type="search"
+            value={term}
+            onChange={(event) => setTerm(event.target.value)}
+            placeholder="Search by name, email or phone…"
+            className="w-full rounded-xl border border-field-line bg-surface px-3.5 py-2.5 text-sm text-ink transition-colors duration-m-fast ease-m placeholder:text-subtle hover:border-line-strong focus:border-accent"
+          />
+        </div>
+      </header>
 
-      <div className="mt-4 max-w-md">
-        <label htmlFor="student-search" className="sr-only">
-          Search students by name, email or phone
-        </label>
-        <input
-          id="student-search"
-          type="search"
-          value={term}
-          onChange={(event) => setTerm(event.target.value)}
-          placeholder="Search by name, email or phone…"
-          className="w-full rounded-lg border border-field-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-subtle"
-        />
-      </div>
-
-      <p aria-live="polite" className="mt-3 text-sm text-muted">
+      <p aria-live="polite" className="mt-4 text-sm font-medium text-muted">
         {!ready ? "Loading…" : `${total} student${total === 1 ? "" : "s"}`}
         {term.trim() && ready && ` matching “${term.trim()}”`}
       </p>
@@ -88,7 +94,10 @@ export default function StudentsPage() {
       ) : students.length === 0 && !error ? (
         <p className="mt-10 text-sm text-muted">No students match that search.</p>
       ) : (
-        <ScrollableX label="Students" className="mt-6 rounded-xl border border-line">
+        <ScrollableX
+          label="Students"
+          className="mt-4 rounded-2xl border border-line bg-surface shadow-e1"
+        >
           <table className="w-full min-w-[44rem] text-left text-sm">
             <caption className="sr-only">
               Students, newest first. Select a name to open their record.

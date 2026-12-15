@@ -15,11 +15,15 @@ export function LegalDocument({
   children: React.ReactNode;
 }) {
   return (
-    <article>
-      <h1 className="text-3xl font-semibold text-ink">{title}</h1>
-      <p className="mt-2 font-mono text-xs text-subtle">Last updated {updated}</p>
-      <p className="mt-6 border-l-2 border-field-line pl-4 text-base text-muted">{summary}</p>
-      <div className="mt-10 space-y-8">{children}</div>
+    <article className="rounded-2xl border border-line bg-surface p-6 shadow-e1 sm:p-10">
+      <header className="border-b border-line pb-6">
+        <p className="font-mono text-xs text-subtle">Last updated {updated}</p>
+        <h1 className="mt-2 font-display text-h1 text-ink">{title}</h1>
+        <p className="mt-4 border-l-3 border-accent pl-4 text-base leading-relaxed text-muted">
+          {summary}
+        </p>
+      </header>
+      <div className="mt-8 space-y-8">{children}</div>
     </article>
   );
 }

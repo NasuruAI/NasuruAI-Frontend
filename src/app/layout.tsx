@@ -63,9 +63,18 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("nasuru-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;return;}document.documentElement.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}catch(e){}})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="light" className={`${poppins.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${poppins.variable} ${jetbrainsMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="bg-canvas font-sans text-ink antialiased">
         <SessionProvider>
           <AnnouncerProvider>{children}</AnnouncerProvider>

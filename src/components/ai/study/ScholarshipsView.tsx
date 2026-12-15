@@ -1,7 +1,9 @@
 "use client";
 
 import { Award, Star } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { useMe } from "@/lib/ai/shell";
 import {
   scholarshipValueText,
@@ -10,7 +12,6 @@ import {
   useScholarships,
 } from "@/lib/ai/study";
 import { Button } from "../Button";
-import { PageHeader } from "../PageHeader";
 import { COUNTRY_NAMES } from "../Flag";
 import { ScholarshipCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -41,14 +42,48 @@ export function ScholarshipsView() {
   const results = scholarships.data ?? [];
   const featured = results.filter((scholarship) => scholarship.featured);
   const rest = results.filter((scholarship) => !scholarship.featured);
+  const photo = activeCountry ? COUNTRY_PHOTO[activeCountry] : undefined;
+  const countryName = activeCountry ? (COUNTRY_NAMES[activeCountry] ?? activeCountry) : undefined;
 
   return (
     <>
-      <PageHeader
-        eyebrow="Study"
-        title="Scholarships you could hold"
-        lead="Only ones open to your nationality and level, with their deadline."
-      />
+      <section className="relative mb-5 overflow-hidden rounded-r-lg shadow-e2">
+        {photo && (
+          <Image
+            src={photo}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 60rem, 100vw"
+            className="object-cover"
+            priority
+          />
+        )}
+        <div
+          aria-hidden
+          className={
+            photo
+              ? "absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-brand-blue-deep/70"
+              : "absolute inset-0 bg-gradient-to-br from-ink to-brand-blue-deep"
+          }
+        />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+        />
+        <div className="relative p-6 text-ink-inverse sm:p-8">
+          <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+            Study
+          </p>
+          <h1 className="mt-2 font-display text-display-l text-balance">
+            {countryName
+              ? `Scholarships you could hold in ${countryName}`
+              : "Scholarships you could hold"}
+          </h1>
+          <p className="mt-2 max-w-xl text-body text-ink-inverse/80">
+            Only ones open to your nationality and level, with their deadline.
+          </p>
+        </div>
+      </section>
 
       <div className="mb-4 flex flex-wrap gap-4 rounded-r-md border border-line bg-surface p-4">
         <Select

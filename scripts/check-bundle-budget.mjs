@@ -51,10 +51,13 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // pages introduced shared Tailwind utilities (gradients, aspect ratios, rings)
 // that grow the single global stylesheet ~0.6 KB on every route. Re-baselined
 // to 283 when the sidebar was redesigned (the always-mounted shell gained the
-// "Go Premium" card and its icons, ~0.3 KB on every app route). The incremental
-// budget below is the real control and still holds comfortably (~106 KB of
-// 150 KB for the Plan route).
-const TOTAL_CEILING_KB = 283;
+// "Go Premium" card and its icons, ~0.3 KB on every app route). Re-baselined to
+// 285 when the dark-mode ThemeToggle landed in the shared shell header: it is
+// always mounted (it must render immediately for no-flash theming, so it cannot
+// be lazy-loaded) and adds ~1.2 KB on every app route. The incremental budget
+// below is the real control and still holds comfortably (~107 KB of 150 KB for
+// the Plan route).
+const TOTAL_CEILING_KB = 285;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);
