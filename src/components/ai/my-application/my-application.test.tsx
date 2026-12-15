@@ -261,6 +261,38 @@ describe("ApplicationDetailView", () => {
     expect(screen.getByText("Pages are missing.")).toBeInTheDocument();
     expect(screen.getByLabelText(/Replace Transcript/)).toBeInTheDocument();
   });
+
+  it("shows the preparing state (not an error) when no checklist exists yet", async () => {
+    const onToast = vi.fn();
+    window.addEventListener("nasuru:api-error", onToast);
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/applications/{id}/") {
+        return ok({
+          id: "a1",
+          school: "s1",
+          school_name: "Acknowledge Creativity - Melbourne",
+          programme: "p1",
+          programme_name: "English for Academic Purposes",
+          intake: "2027-01-01",
+          status: "draft",
+          status_display: "Draft",
+          target_submission_date: null,
+          checklist: null,
+        });
+      }
+      // The backend answers "no checklist yet" with a 404 — an expected state.
+      if (path === "/api/applications/{id}/checklist/") {
+        return ok({ detail: "No checklist has been generated for this application yet." }, 404);
+      }
+      return ok({});
+    });
+    render(wrap(<ApplicationDetailView id="a1" />));
+    expect(await screen.findByText("Preparing your checklist")).toBeInTheDocument();
+    expect(screen.getByText(/Acknowledge Creativity - Melbourne needs/)).toBeInTheDocument();
+    // The expected 404 must not raise a global error toast.
+    expect(onToast).not.toHaveBeenCalled();
+    window.removeEventListener("nasuru:api-error", onToast);
+  });
 });
 
 describe("DocumentsView", () => {

@@ -10,6 +10,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiErrorFrom } from "@/lib/api";
 import type { Application, Checklist } from "@/types";
 import { ai, unwrap } from "./client";
 
@@ -73,14 +74,29 @@ export function useMyApplication(id: string) {
   });
 }
 
+/**
+ * A fresh application has no checklist until its requirement set is snapshotted
+ * — for catalogue schools without a published set, a counsellor generates it
+ * (the generate endpoint is staff-only). The backend answers that expected
+ * state with a 404, which is *not* an error: we resolve it to `null` (so no
+ * scary global toast fires) and poll until the checklist lands, so it appears
+ * on its own the moment the counsellor prepares it.
+ */
 export function useMyChecklist(applicationId: string) {
   return useQuery({
     queryKey: checklistKey(applicationId),
-    queryFn: async () =>
-      (await unwrap(
-        ai.GET("/api/applications/{id}/checklist/", { params: { path: { id: applicationId } } }),
-      )) as unknown as Checklist,
+    queryFn: async (): Promise<Checklist | null> => {
+      const { data, error, response } = await ai.GET("/api/applications/{id}/checklist/", {
+        params: { path: { id: applicationId } },
+      });
+      if (response.status === 404) return null;
+      if (!response.ok) throw apiErrorFrom(response.status, error);
+      return data as unknown as Checklist;
+    },
     enabled: Boolean(applicationId),
+    // While it is still being prepared, re-check every 20s so a student who
+    // leaves the page open sees it the moment staff generate it.
+    refetchInterval: (query) => (query.state.data ? false : 20_000),
   });
 }
 

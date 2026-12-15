@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ClipboardList, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useAnnouncer } from "@/components/ui/Announcer";
@@ -161,6 +161,54 @@ function ChecklistRow({ item, applicationId }: { item: ChecklistItem; applicatio
   );
 }
 
+/**
+ * Shown while an application has no checklist yet: a counsellor is snapshotting
+ * the exact requirements. The view polls in the background, so this resolves to
+ * the real checklist on its own — the copy says so, and the animation signals
+ * live, in-progress work rather than a dead end.
+ */
+function ChecklistPreparing({ schoolName }: { schoolName: string }) {
+  return (
+    <section
+      aria-live="polite"
+      aria-busy="true"
+      className="overflow-hidden rounded-r-lg border border-line bg-surface shadow-e1"
+    >
+      <div className="relative flex flex-col items-center gap-4 px-6 py-10 text-center">
+        <span
+          aria-hidden
+          className="relative flex size-16 items-center justify-center rounded-full bg-brand-blue-soft"
+        >
+          <span className="absolute inset-0 rounded-full border-2 border-brand-blue/30 border-t-brand-blue motion-safe:animate-spin" />
+          <ClipboardList className="size-7 text-brand-blue-deep" />
+        </span>
+        <div className="max-w-md space-y-1.5">
+          <h2 className="flex items-center justify-center gap-2 font-display text-h4 text-ink">
+            <Loader2 aria-hidden className="size-4 text-brand-blue motion-safe:animate-spin" />
+            Preparing your checklist
+          </h2>
+          <p className="text-body-s text-muted">
+            A Nasuru counsellor is putting together the exact documents {schoolName} needs. This
+            page updates on its own the moment it&apos;s ready — no need to refresh.
+          </p>
+        </div>
+      </div>
+      {/* Placeholder rows that hint at the checklist taking shape. */}
+      <ul className="divide-y divide-line border-t border-line" aria-hidden>
+        {[0, 1, 2].map((row) => (
+          <li key={row} className="flex items-center gap-3 p-4">
+            <span className="size-5 shrink-0 rounded-full bg-sunken motion-safe:animate-pulse" />
+            <span
+              className="h-3 rounded-r-sm bg-sunken motion-safe:animate-pulse"
+              style={{ width: `${70 - row * 12}%` }}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** /ai/my-application/[id]: one school's status and its staff-reviewed checklist. */
 export function ApplicationDetailView({ id }: { id: string }) {
   const application = useMyApplication(id);
@@ -219,9 +267,7 @@ export function ApplicationDetailView({ id }: { id: string }) {
       </header>
 
       {!list ? (
-        <InlineAlert tone="info" title="Your checklist is being prepared">
-          Your counsellor will have it ready shortly.
-        </InlineAlert>
+        <ChecklistPreparing schoolName={data.school_name} />
       ) : (
         <div className="space-y-8">
           <section className="rounded-r-md border border-line bg-surface p-5">
