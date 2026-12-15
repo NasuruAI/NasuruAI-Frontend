@@ -68,7 +68,7 @@ describe("JourneyView", () => {
 
     expect(await screen.findByText("Getting ready")).toBeInTheDocument();
     expect(screen.getByText("Reach German B2")).toBeInTheDocument();
-    expect(screen.getByText("Hardest gate")).toBeInTheDocument(); // the hero marker
+    expect(screen.getByText("The big one")).toBeInTheDocument(); // the hero marker
     expect(screen.getByText("Explorer")).toBeInTheDocument(); // earned badge
   });
 
