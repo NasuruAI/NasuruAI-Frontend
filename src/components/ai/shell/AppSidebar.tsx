@@ -7,9 +7,10 @@
  * Driven by the same NAV_MODULES the rest of the shell uses.
  */
 
-import { ChevronRight, ChevronsUpDown, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronRight, ChevronsUpDown, Crown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { buttonClasses } from "@/components/ui/buttonStyles";
 import {
   Collapsible,
   CollapsibleContent,
@@ -32,15 +33,15 @@ import { BrandLockup } from "@/components/ui/Brand";
 import { isActive, NAV_MODULES } from "./nav";
 
 /**
- * Active row: a brand-blue wash, accent text/icon, and a thin accent marker on
- * the left edge so the current page reads at a glance instead of the flat gray
- * default. The marker is hidden in the collapsed icon rail.
+ * Active row: a solid red pill with white label and icon (the icon is
+ * currentColor, so `text-on-accent` whitens it too) — the current page reads at
+ * a glance, matching the travel reference. Inactive rows are quiet until hover.
+ * Taller rows and a softer radius give the rail a more modern, spacious feel.
  */
-const ACTIVE_NAV_CLASS =
-  "relative data-[active=true]:bg-brand-blue-soft data-[active=true]:font-semibold data-[active=true]:text-accent " +
-  "data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:left-0 " +
-  "data-[active=true]:before:w-0.5 data-[active=true]:before:rounded-full data-[active=true]:before:bg-accent " +
-  "group-data-[collapsible=icon]:before:hidden";
+const NAV_ITEM_CLASS =
+  "h-10 gap-3 rounded-xl font-medium transition-colors " +
+  "data-[active=true]:bg-accent data-[active=true]:font-semibold data-[active=true]:text-on-accent " +
+  "data-[active=true]:shadow-e1 data-[active=true]:hover:bg-accent-hover data-[active=true]:hover:text-on-accent";
 
 export function AppSidebar({
   currentPath,
@@ -99,7 +100,7 @@ export function AppSidebar({
                             asChild
                             isActive={isActive(pathname, item.href)}
                             tooltip={item.label}
-                            className={ACTIVE_NAV_CLASS}
+                            className={NAV_ITEM_CLASS}
                           >
                             <Link href={item.href}>
                               <Icon aria-hidden />
@@ -118,25 +119,56 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
-        <SidebarMenu>
+        {/* Premium upsell: a cream card when expanded, a single crown button in
+            the collapsed icon rail. Modelled on the travel reference. */}
+        <div className="relative overflow-hidden rounded-2xl border border-brand-gold-line bg-brand-gold-soft p-4 text-center group-data-[collapsible=icon]:hidden">
+          <span className="mx-auto grid size-10 place-items-center rounded-full bg-brand-gold-on-ink text-ink shadow-e1">
+            <Crown aria-hidden className="size-5" />
+          </span>
+          <p className="mt-2.5 font-display text-sm font-bold text-ink">Go Premium</p>
+          <p className="mt-0.5 text-xs leading-snug text-brand-gold-deep">
+            Get exclusive perks and better deals.
+          </p>
+          <Link href="/ai/billing" className={buttonClasses("gold", "sm", "mt-3 w-full")}>
+            Upgrade Now
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+          {/* Brand wave flourish along the card's base. */}
+          <svg
+            aria-hidden
+            viewBox="0 0 240 48"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-7 w-full"
+          >
+            <path
+              d="M0 30 Q 70 10 140 24 T 240 20 L240 48 L0 48 Z"
+              fill="var(--brand-gold-on-ink)"
+              opacity="0.35"
+            />
+            <path
+              d="M0 38 Q 80 20 150 32 T 240 30 L240 48 L0 48 Z"
+              fill="var(--accent)"
+              opacity="0.85"
+            />
+          </svg>
+        </div>
+
+        <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              tooltip="Upgrade your plan"
-              className="h-auto gap-2.5 border border-brand-gold-line bg-brand-gold-soft py-2 text-brand-gold-deep hover:bg-brand-gold-soft hover:text-brand-gold-deep group-data-[collapsible=icon]:py-2"
+              tooltip="Go Premium"
+              className="justify-center bg-brand-gold-soft text-brand-gold-deep hover:bg-brand-gold-soft hover:text-brand-gold-deep"
             >
               <Link href="/ai/billing">
-                <Sparkles aria-hidden className="text-brand-gold" />
-                <span className="grid leading-tight group-data-[collapsible=icon]:hidden">
-                  <span className="font-semibold">Upgrade your plan</span>
-                  <span className="text-xs text-brand-gold-deep/80">
-                    Free plan &middot; unlock more
-                  </span>
-                </span>
+                <Crown aria-hidden className="text-brand-gold-on-ink" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          {showAccount && (
+        </SidebarMenu>
+
+        {showAccount && (
+          <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Account" className="h-12">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
@@ -149,8 +181,8 @@ export function AppSidebar({
                 <ChevronsUpDown aria-hidden className="ml-auto size-4" />
               </SidebarMenuButton>
             </SidebarMenuItem>
-          )}
-        </SidebarMenu>
+          </SidebarMenu>
+        )}
       </SidebarFooter>
 
       <SidebarRail />

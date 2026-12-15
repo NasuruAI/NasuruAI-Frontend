@@ -8,6 +8,7 @@ import {
   HandHeart,
   PlusCircle,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
@@ -28,6 +29,10 @@ import { Dialog } from "../Dialog";
 import { CostBreakdown } from "../evidence/Money";
 import { CountdownChip, StatusPill } from "../evidence/Status";
 import { CheckList } from "../evidence/Trust";
+
+/** A campus / study scene for the programme detail hero (same as the catalogue). */
+const PROGRAMME_PHOTO =
+  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=70";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextArea } from "../fields";
 import { TabPanel, Tabs } from "../Tabs";
@@ -170,15 +175,35 @@ export function ProgrammeDetailView({ id }: { id: string }) {
       >
         <ArrowLeft aria-hidden className="size-4" /> Programmes
       </Link>
-      <header className="mb-6">
-        <div className="flex flex-wrap items-start gap-3">
-          <h1 className="font-display text-h1 text-balance text-ink">{data.name}</h1>
-          <StatusPill status={ADMISSIBILITY_STATUS[data.admissibility]} className="mt-2" />
+      <header className="mb-6 overflow-hidden rounded-r-lg border border-line shadow-e1">
+        {/* Photo hero, like a destination detail screen. */}
+        <div className="relative aspect-[16/9] w-full sm:aspect-[24/7]">
+          <Image
+            src={PROGRAMME_PHOTO}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 60rem, 100vw"
+            className="object-cover"
+            priority
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/20"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+          />
+          <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
+            <h1 className="font-display text-h1 text-balance text-ink-inverse">{data.name}</h1>
+            <p className="mt-1 text-body text-ink-inverse/85">
+              {data.institution.name} · {data.institution.city}
+            </p>
+          </div>
         </div>
-        <p className="mt-2 text-body text-muted">
-          {data.institution.name} · {data.institution.city}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2 bg-surface p-4">
+          <StatusPill status={ADMISSIBILITY_STATUS[data.admissibility]} />
+          <span className="flex-1" />
           <Button
             variant="secondary"
             size="sm"

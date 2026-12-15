@@ -151,6 +151,7 @@ export function PathwaysView() {
                     title={pathway.title}
                     excerpt={excerptFor(pathway)}
                     family={pathway.steps[0]?.family}
+                    country={pathway.steps[0]?.country}
                     steps={steps(pathway, chosen)}
                     naira={spend > 0 || pathway.cost.complete ? spend : null}
                     months={pathway.months_to_arrival ?? 0}

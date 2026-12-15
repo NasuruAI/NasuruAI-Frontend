@@ -145,6 +145,8 @@ export function ResultsStep() {
             rank={1}
             title={top.title}
             steps={pathwaySteps(top)}
+            family={top.steps[0]?.family}
+            country={country ?? undefined}
             naira={spend > 0 || top.cost.complete ? spend : null}
             months={top.months_to_arrival ?? 0}
             leadsToPr={top.leads_to_pr}

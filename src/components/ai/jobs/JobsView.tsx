@@ -11,10 +11,12 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAnnouncer } from "@/components/ui/Announcer";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import {
   checkRows,
@@ -38,7 +40,6 @@ import {
 } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
-import { PageHeader } from "../PageHeader";
 import { Chip } from "../Chip";
 import { Switch } from "../choice";
 import { cx } from "../cx";
@@ -352,35 +353,73 @@ export function JobsView({
 
   return (
     <>
-      <PageHeader
-        eyebrow="Jobs"
-        title={country ? `Verified jobs in ${country}` : "Verified jobs"}
-        actions={
-          <>
-            <ButtonLink
-              href="/ai/jobs/saved"
-              size="sm"
-              icon={<Bookmark aria-hidden className="size-4" />}
-            >
-              Saved
-            </ButtonLink>
-            <ButtonLink
-              href="/ai/jobs/alerts"
-              size="sm"
-              icon={<Bell aria-hidden className="size-4" />}
-            >
-              Alerts
-            </ButtonLink>
-            <ButtonLink
-              href="/ai/packs"
-              size="sm"
-              icon={<FileText aria-hidden className="size-4" />}
-            >
-              Answer packs
-            </ButtonLink>
-          </>
-        }
-      />
+      {(() => {
+        const photo = me.data?.destination ? COUNTRY_PHOTO[me.data.destination] : undefined;
+        return (
+          <section className="relative mb-4 overflow-hidden rounded-r-lg shadow-e2">
+            {photo && (
+              <Image
+                src={photo}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 60rem, 100vw"
+                className="object-cover"
+                priority
+              />
+            )}
+            <div
+              aria-hidden
+              className={
+                photo
+                  ? "absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-brand-blue-deep/70"
+                  : "absolute inset-0 bg-gradient-to-br from-ink to-brand-blue-deep"
+              }
+            />
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+            />
+            <div className="relative p-6 text-ink-inverse sm:p-8">
+              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+                Jobs
+              </p>
+              <h1 className="mt-2 font-display text-display-l text-balance">
+                {country ? `Verified jobs in ${country}` : "Verified jobs"}
+              </h1>
+              <p className="mt-2 max-w-xl text-body text-ink-inverse/80">
+                Only employers who can truly sponsor you, each checked against the live rules.
+              </p>
+            </div>
+          </section>
+        );
+      })()}
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        <ButtonLink
+          href="/ai/jobs/saved"
+          size="sm"
+          variant="secondary"
+          icon={<Bookmark aria-hidden className="size-4" />}
+        >
+          Saved
+        </ButtonLink>
+        <ButtonLink
+          href="/ai/jobs/alerts"
+          size="sm"
+          variant="secondary"
+          icon={<Bell aria-hidden className="size-4" />}
+        >
+          Alerts
+        </ButtonLink>
+        <ButtonLink
+          href="/ai/packs"
+          size="sm"
+          variant="secondary"
+          icon={<FileText aria-hidden className="size-4" />}
+        >
+          Answer packs
+        </ButtonLink>
+      </div>
 
       {me.data?.destination === "DE" && (
         <Link

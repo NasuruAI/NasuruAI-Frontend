@@ -94,7 +94,7 @@ export function RequirementCard({
   return (
     <article
       className={cx(
-        "relative overflow-hidden rounded-r-md border border-line p-4",
+        "relative overflow-hidden rounded-r-lg border border-line p-4 shadow-e1 sm:p-5",
         done ? "bg-sunken/40" : "bg-surface",
       )}
     >

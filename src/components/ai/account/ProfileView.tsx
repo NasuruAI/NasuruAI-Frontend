@@ -5,8 +5,10 @@
  * sees, your occupation code, and how the questionnaire stands.
  */
 
-import { Briefcase, FileSearch, Plus } from "lucide-react";
+import { Briefcase, FileSearch, MapPin, Plus } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import {
   type ProfileFact,
@@ -18,9 +20,9 @@ import {
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
 import { Button } from "../Button";
-import { PageHeader } from "../PageHeader";
 import { FactCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
+import { COUNTRY_NAMES } from "../Flag";
 import { Combobox, type ComboboxOption } from "../Select";
 import { factView, FactEditor, KIND_LABEL } from "../onboarding/facts";
 
@@ -46,8 +48,8 @@ function OccupationCard() {
   }
 
   return (
-    <section className="rounded-r-md border border-line p-5">
-      <h2 className="flex items-center gap-2 text-h4 text-ink">
+    <section className="rounded-r-lg border border-line bg-surface p-5 shadow-e1">
+      <h2 className="flex items-center gap-2 font-display text-h4 text-ink">
         <Briefcase aria-hidden className="size-5 text-subtle" /> Occupation
       </h2>
       {occupation.isPending ? (
@@ -108,20 +110,69 @@ export function ProfileView() {
   );
   const confirmedCount = list.filter((fact) => fact.status === "confirmed").length;
 
+  const name = me.data?.first_name?.trim() || "";
+  const initial = (name || me.data?.email || "?").charAt(0).toUpperCase();
+  const destination = me.data?.destination;
+  const countryName = destination ? (COUNTRY_NAMES[destination] ?? destination) : undefined;
+  const photo = destination ? COUNTRY_PHOTO[destination] : undefined;
+
   return (
     <div className="space-y-8">
-      <PageHeader
-        eyebrow="Account"
-        title="Profile"
-        lead={me.data ? `${me.data.first_name} · ${me.data.email}` : undefined}
-        className="mb-0"
-      />
+      <section className="relative overflow-hidden rounded-r-lg shadow-e2">
+        {photo && (
+          <Image
+            src={photo}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 60rem, 100vw"
+            className="object-cover"
+            priority
+          />
+        )}
+        <div
+          aria-hidden
+          className={
+            photo
+              ? "absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-brand-blue-deep/70"
+              : "absolute inset-0 bg-gradient-to-br from-ink to-brand-blue-deep"
+          }
+        />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+        />
+        <div className="relative flex flex-col gap-4 p-6 text-ink-inverse sm:flex-row sm:items-center sm:gap-5 sm:p-8">
+          <span
+            aria-hidden
+            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-gold-on-ink font-display text-display-s text-ink shadow-e1"
+          >
+            {initial}
+          </span>
+          <div className="min-w-0">
+            <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+              Your profile
+            </p>
+            <h1 className="mt-1 truncate font-display text-display-m text-balance">
+              {name ? `Hi, ${name}` : "Your profile"}
+            </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-s text-ink-inverse/80">
+              {me.data?.email && <span className="truncate">{me.data.email}</span>}
+              {countryName && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/20">
+                  <MapPin aria-hidden className="size-3.5" />
+                  Heading to {countryName}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <OccupationCard />
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-h3 text-ink">Confirmed facts</h2>
+          <h2 className="font-display text-h3 text-ink">Confirmed facts</h2>
           <Button
             size="sm"
             variant="secondary"

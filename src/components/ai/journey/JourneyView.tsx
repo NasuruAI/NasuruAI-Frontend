@@ -14,6 +14,7 @@ import {
   type LucideIcon,
   UserRound,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import {
@@ -27,7 +28,10 @@ import { Button } from "../Button";
 import { Pill } from "../Chip";
 import { cx } from "../cx";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { PageHeader } from "../PageHeader";
+
+/** An aspirational "moving abroad" image for the journey hero backdrop. */
+const JOURNEY_PHOTO =
+  "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=70";
 
 const QUEST_ICON: Record<string, LucideIcon> = {
   profile: UserRound,
@@ -39,42 +43,77 @@ const QUEST_ICON: Record<string, LucideIcon> = {
   ready: Rocket,
 };
 
-function LevelMedal({ journey }: { journey: Journey }) {
+/** The journey hero: an immersive banner with the level medal, name, XP and a
+ * progress bar — the profile header of the whole quest line. */
+function JourneyHero({ journey }: { journey: Journey }) {
   const percent = levelProgress(journey);
+  const toNext = journey.next_level_xp !== null ? journey.next_level_xp - journey.xp : null;
   return (
     <section
       aria-label="Your level"
-      className="mb-8 flex flex-col items-center gap-5 rounded-r-md border border-accent/30 bg-accent-bg p-6 sm:flex-row sm:items-center"
+      className="relative mb-6 overflow-hidden rounded-r-lg shadow-e2"
     >
-      <div className="flex size-24 shrink-0 flex-col items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-accent text-white shadow-e1">
-        <span className="text-caption font-semibold uppercase opacity-80">Level</span>
-        <span className="font-display text-metric-xl leading-none tabular-nums">
-          {journey.level}
-        </span>
-      </div>
-      <div className="min-w-0 flex-1 text-center sm:text-left">
-        <p className="font-display text-h2 text-ink">{journey.level_name}</p>
-        <p className="mt-1 text-body-s text-muted">
-          <span className="text-metric-s tabular-nums text-ink">{journey.xp}</span> XP earned
-          {journey.next_level_xp !== null && (
-            <> · {journey.next_level_xp - journey.xp} XP to the next level</>
-          )}
+      <Image
+        src={JOURNEY_PHOTO}
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        className="object-cover"
+        priority
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-br from-ink via-brand-blue-deep/90 to-accent/85"
+      />
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+      />
+      <div className="relative p-6 text-ink-inverse sm:p-8">
+        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+          Your journey
         </p>
-        <div
-          role="meter"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-label={`${percent}% to the next level`}
-          className="mt-3 h-2 overflow-hidden rounded-full bg-surface"
-        >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-brand-blue to-accent"
-            style={{ width: `${percent}%`, transition: "width 500ms ease" }}
-          />
+        <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+          <div className="relative grid size-24 shrink-0 place-items-center rounded-full bg-ink-inverse/10 ring-2 ring-brand-gold-on-ink/60 backdrop-blur-sm">
+            <span className="text-caption font-bold tracking-wide uppercase opacity-80">Level</span>
+            <span className="font-display text-metric-xl leading-none tabular-nums">
+              {journey.level}
+            </span>
+          </div>
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <h1 className="font-display text-display-l text-balance">{journey.level_name}</h1>
+            <p className="mt-1 text-body text-ink-inverse/80">
+              <span className="font-bold text-ink-inverse tabular-nums">{journey.xp}</span> XP
+              earned
+              {toNext !== null && <> · {toNext} XP to go</>}
+            </p>
+            <div
+              role="meter"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              aria-label={`${percent}% to the next level`}
+              className="mt-3 h-2.5 overflow-hidden rounded-full bg-ink-inverse/20"
+            >
+              <div
+                className="h-full rounded-full bg-brand-gold-on-ink"
+                style={{ width: `${percent}%`, transition: "width 500ms ease" }}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** One headline number about the journey, in a compact tile. */
+function StatTile({ value, label }: { value: string | number; label: string }) {
+  return (
+    <div className="rounded-r-lg border border-line bg-surface p-4 text-center shadow-e1">
+      <p className="font-display text-metric-l tabular-nums text-ink">{value}</p>
+      <p className="mt-0.5 text-caption text-muted">{label}</p>
+    </div>
   );
 }
 
@@ -85,10 +124,12 @@ function QuestCard({ quest, hero }: { quest: Quest; hero?: boolean }) {
   return (
     <article
       className={cx(
-        "flex items-start gap-4 rounded-r-md border p-4",
+        "flex items-start gap-4 rounded-r-lg border p-4 shadow-e1 sm:p-5",
         done && "border-line bg-sunken/40",
         locked && "border-line bg-surface opacity-70",
-        !done && !locked && (hero ? "border-accent/40 bg-accent-bg" : "border-line bg-surface"),
+        !done &&
+          !locked &&
+          (hero ? "border-accent/40 bg-accent-bg ring-1 ring-accent/20" : "border-line bg-surface"),
       )}
     >
       <span
@@ -115,7 +156,7 @@ function QuestCard({ quest, hero }: { quest: Quest; hero?: boolean }) {
           <span className="text-caption font-semibold text-accent tabular-nums">
             +{quest.xp} XP
           </span>
-          {hero && !done && <Pill tone="accent">Hardest gate</Pill>}
+          {hero && !done && <Pill tone="accent">The big one</Pill>}
         </div>
         <p className="mt-1 text-body-s text-muted">{quest.why}</p>
         {done ? (
@@ -179,29 +220,30 @@ export function JourneyView() {
   const active = data.quests.filter((q) => q.status === "active");
   const locked = data.quests.filter((q) => q.status === "locked");
   const done = data.quests.filter((q) => q.status === "done");
+  const total = data.quests.length;
 
   return (
     <>
-      <PageHeader
-        eyebrow="Your journey"
-        title="Level up to Germany"
-        lead="Every step to your move earns XP and a badge. Reaching German B2 is the big one — clear it and the Ausbildung and nursing routes open up."
-      />
-
       {data.new_badges.length > 0 && (
         <InlineAlert tone="success" title="New badge unlocked!" className="mb-6">
           You just earned{" "}
-          {data.new_badges.length === 1 ? "a badge" : `${data.new_badges.length} badges`}. Keep
-          going.
+          {data.new_badges.length === 1 ? "a badge" : `${data.new_badges.length} badges`}.
+          That&apos;s real progress toward your move.
         </InlineAlert>
       )}
 
-      <LevelMedal journey={data} />
+      <JourneyHero journey={data} />
+
+      <div className="mb-8 grid grid-cols-3 gap-3">
+        <StatTile value={`${done.length}/${total}`} label="Quests cleared" />
+        <StatTile value={data.badges.length} label="Badges won" />
+        <StatTile value={data.xp} label="XP earned" />
+      </div>
 
       {data.badges.length > 0 && (
         <section aria-labelledby="badges-heading" className="mb-8">
           <h2 id="badges-heading" className="mb-3 font-display text-h3 text-ink">
-            Badges earned
+            Your badge shelf
           </h2>
           <ul className="flex flex-wrap gap-2">
             {data.badges.map((badge) => (
@@ -216,9 +258,13 @@ export function JourneyView() {
       )}
 
       <section aria-labelledby="quests-heading">
-        <h2 id="quests-heading" className="mb-3 font-display text-h3 text-ink">
-          Your quests
+        <h2 id="quests-heading" className="font-display text-h3 text-ink">
+          What&apos;s next
         </h2>
+        <p className="mt-1 mb-4 max-w-2xl text-body-s text-muted">
+          Every step toward your move earns XP and a badge. German B2 is the big one — clear it and
+          the Ausbildung and nursing routes open up.
+        </p>
         {active.length > 0 ? (
           <ul className="space-y-3">
             {active.map((quest) => (
