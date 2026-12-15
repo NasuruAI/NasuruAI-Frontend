@@ -173,7 +173,7 @@ describe("NewApplicationView", () => {
 });
 
 describe("ApplicationDetailView", () => {
-  it("groups checklist items by category and shows progress", async () => {
+  it("groups checklist items by status and shows progress", async () => {
     api.GET.mockImplementation((path: string) => {
       if (path === "/api/applications/{id}/") {
         return ok({
@@ -255,11 +255,13 @@ describe("ApplicationDetailView", () => {
     });
     render(wrap(<ApplicationDetailView id="a1" />));
     expect(await screen.findByText("Example University")).toBeInTheDocument();
-    expect(screen.getByText("Academic")).toBeInTheDocument();
+    // Grouped by review status now, with a filter chip per bucket.
+    expect(screen.getByRole("button", { name: "All (2)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Degree certificate" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Transcript" })).toBeInTheDocument();
     expect(screen.getByText("Pages are missing.")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Replace Transcript/)).toBeInTheDocument();
+    // The rejected item can be replaced; the verified one has no action.
+    expect(screen.getByRole("button", { name: "Replace" })).toBeInTheDocument();
   });
 
   it("shows the preparing state (not an error) when no checklist exists yet", async () => {
