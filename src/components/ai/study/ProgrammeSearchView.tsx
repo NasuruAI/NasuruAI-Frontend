@@ -1,8 +1,11 @@
 "use client";
 
 import { Award, GraduationCap, SlidersHorizontal } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import { useCreateMyApplication } from "@/lib/ai/my-application";
 import { useMe } from "@/lib/ai/shell";
@@ -18,8 +21,8 @@ import {
   useMyGrade,
   useProgrammes,
 } from "@/lib/ai/study";
-import { Button, ButtonLink } from "../Button";
-import { PageHeader } from "../PageHeader";
+import { buttonClasses } from "@/components/ui/buttonStyles";
+import { Button } from "../Button";
 import { Chip } from "../Chip";
 import { cx } from "../cx";
 import { Switch } from "../choice";
@@ -108,25 +111,53 @@ export function ProgrammeSearchView() {
 
   const data = programmes.data;
   const totalPages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
+  const photo = me.data?.destination ? COUNTRY_PHOTO[me.data.destination] : undefined;
 
   return (
     <>
-      <PageHeader
-        eyebrow="Study"
-        title={
-          country ? `Programmes you can get into in ${country}` : "Programmes you can get into"
-        }
-        lead="Ranked by total cost after scholarships, not by who pays us."
-        actions={
-          <ButtonLink
-            href="/ai/study/scholarships"
-            size="sm"
-            icon={<Award aria-hidden className="size-4" />}
-          >
+      <section className="relative mb-5 overflow-hidden rounded-r-lg shadow-e2">
+        {photo && (
+          <Image
+            src={photo}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 60rem, 100vw"
+            className="object-cover"
+            priority
+          />
+        )}
+        <div
+          aria-hidden
+          className={
+            photo
+              ? "absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-brand-blue-deep/70"
+              : "absolute inset-0 bg-gradient-to-br from-ink to-brand-blue-deep"
+          }
+        />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+        />
+        <div className="relative flex flex-col gap-4 p-6 text-ink-inverse sm:flex-row sm:items-end sm:justify-between sm:p-8">
+          <div className="max-w-xl">
+            <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+              Study
+            </p>
+            <h1 className="mt-2 font-display text-display-l text-balance">
+              {country
+                ? `Programmes you can get into in ${country}`
+                : "Programmes you can get into"}
+            </h1>
+            <p className="mt-2 text-body text-ink-inverse/80">
+              Ranked by total cost after scholarships, not by who pays us.
+            </p>
+          </div>
+          <Link href="/ai/study/scholarships" className={buttonClasses("gold", "sm", "shrink-0")}>
+            <Award aria-hidden className="size-4" />
             Scholarships
-          </ButtonLink>
-        }
-      />
+          </Link>
+        </div>
+      </section>
 
       <div
         role="tablist"
