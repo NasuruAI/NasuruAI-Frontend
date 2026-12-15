@@ -13,6 +13,7 @@ import { type CSSProperties, useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
 import { BrandLockup } from "@/components/ui/Brand";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   CommandPalette,
   type PaletteResult,
@@ -119,7 +120,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
             account row is hidden here to avoid showing it twice. */}
         <AppSidebar showAccount={false} />
         <SidebarInset className="min-w-0 bg-canvas">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/95 px-3 shadow-e1 backdrop-blur md:px-4">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/90 px-3 shadow-e1 backdrop-blur-md md:px-4">
             <SidebarTrigger className="size-9 text-ink" data-tour="nav" />
             {/* On desktop the brand lives in the sidebar; on mobile the sidebar is a
                 closed sheet, so the header carries the brand there. */}
@@ -154,6 +155,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
             >
               <Search aria-hidden className="size-5" />
             </button>
+            <ThemeToggle />
             <NotificationsBell />
             <span data-tour="account" className="inline-flex">
               <AvatarMenu />

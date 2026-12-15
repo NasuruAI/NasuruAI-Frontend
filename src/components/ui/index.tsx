@@ -9,6 +9,7 @@ import { toastText } from "./toastText";
 export { BrandLockup, BrandMark } from "./Brand";
 export { buttonClasses, type ButtonSize, type ButtonVariant } from "./buttonStyles";
 export { PasswordInput } from "./PasswordInput";
+export { ThemeToggle } from "./ThemeToggle";
 
 /**
  * Shared primitives.
@@ -72,7 +73,7 @@ export function Field({
  * The old value failed at roughly 1.5:1 in light mode.
  */
 export const inputClass =
-  "w-full rounded-lg border border-field-line bg-surface px-3 py-2 text-sm text-ink transition placeholder:text-subtle hover:border-line-strong";
+  "w-full rounded-xl border border-field-line bg-surface px-3.5 py-2.5 text-sm text-ink transition-colors duration-m-fast ease-m placeholder:text-subtle hover:border-line-strong focus:border-accent";
 
 export function Alert({
   children,
@@ -94,7 +95,7 @@ export function Alert({
   }[tone];
 
   return (
-    <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${styles}`}>
+    <div role="status" className={`rounded-2xl border px-4 py-3.5 text-sm shadow-e1 ${styles}`}>
       {children}
     </div>
   );

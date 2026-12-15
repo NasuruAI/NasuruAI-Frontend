@@ -275,6 +275,10 @@
     --accent-soft: #3a1114;
     --ink-inverse: #0a1725;
     --scrim: rgba(0, 0, 0, 0.6);
+
+    --shadow-e1: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-e2: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+    --shadow-e3: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 26px 52px -14px rgba(0, 0, 0, 0.8);
   }
 }
 
@@ -330,6 +334,10 @@
   --accent-soft: #3a1114;
   --ink-inverse: #0a1725;
   --scrim: rgba(0, 0, 0, 0.6);
+
+  --shadow-e1: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-e2: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+  --shadow-e3: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 26px 52px -14px rgba(0, 0, 0, 0.8);
 }
 
 /*
@@ -453,6 +461,17 @@
   samp,
   .font-mono {
     font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   /**

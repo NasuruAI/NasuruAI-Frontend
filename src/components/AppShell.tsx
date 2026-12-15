@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { BrandLockup } from "@/components/ui/Brand";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV = [
   { href: "/dashboard", label: "Applications" },
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-canvas">
       <SkipLink />
 
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 shadow-e1 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 shadow-e1 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <Link href="/dashboard" aria-label="Nasuru applications">
             <BrandLockup size="sm" />
@@ -87,10 +88,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           )}
 
-          <nav aria-label="Account" className="flex items-center gap-3 text-sm sm:gap-4">
+          <nav aria-label="Account" className="flex items-center gap-2.5 text-sm sm:gap-3.5">
             {session?.user.first_name && (
               <span className="hidden text-muted sm:inline">{session.user.first_name}</span>
             )}
+            <ThemeToggle />
             <button
               type="button"
               onClick={signOut}

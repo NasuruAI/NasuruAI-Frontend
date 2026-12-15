@@ -69,13 +69,18 @@ export default function ReferralsPage() {
   const balance = Number(data.summary.available_balance);
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
+    <div className="mx-auto max-w-4xl px-6 py-10">
       <BackLink href="/dashboard">Back to my applications</BackLink>
-      <h1 className="mt-4 text-2xl font-semibold text-ink">Refer a friend</h1>
-      <p className="mt-1 text-sm text-muted">
-        Share your link. You earn when someone you referred activates their account — not just when
-        they sign up.
-      </p>
+      <header className="mt-5">
+        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+          Partner Rewards
+        </p>
+        <h1 className="mt-1 font-display text-h1 text-ink">Refer a friend</h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Share your link. You earn when someone you referred activates their account — not just
+          when they sign up.
+        </p>
+      </header>
 
       {error && (
         <div className="mt-6">
@@ -83,18 +88,18 @@ export default function ReferralsPage() {
         </div>
       )}
 
-      <section className="mt-8 rounded-xl border border-line p-5">
-        <p className="text-xs font-medium tracking-wide text-subtle uppercase">Your link</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <code className="min-w-0 flex-1 truncate rounded bg-sunken px-3 py-2 text-sm">
+      <section className="mt-8 rounded-2xl border border-line bg-surface p-6 shadow-e1">
+        <p className="text-xs font-semibold tracking-wide text-subtle uppercase">Your link</p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+          <code className="min-w-0 flex-1 truncate rounded-xl border border-line bg-sunken px-3.5 py-2.5 text-sm">
             {data.summary.share_url}
           </code>
           <Button variant="secondary" onClick={copy}>
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
-        <p className="mt-2 text-xs text-subtle">
-          Code: <span className="font-mono">{data.summary.code}</span>
+        <p className="mt-2.5 text-xs text-subtle">
+          Code: <span className="font-mono font-semibold text-ink">{data.summary.code}</span>
         </p>
       </section>
 

@@ -77,12 +77,15 @@ export default function DocumentsPage() {
   const expiring = documents.filter((doc) => doc.is_expired);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto max-w-5xl px-6 py-10">
       <BackLink href="/dashboard">Back to dashboard</BackLink>
 
-      <header className="mt-6">
-        <h1 className="text-2xl font-semibold text-ink">My documents</h1>
-        <p className="mt-1 text-sm text-muted">
+      <header className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-e1 sm:p-7">
+        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+          Document Vault
+        </p>
+        <h1 className="mt-1 font-display text-h1 text-ink">My documents</h1>
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
           Everything you have uploaded, across all your applications. Upload a document once and it
           counts towards every school that asks for it.
         </p>

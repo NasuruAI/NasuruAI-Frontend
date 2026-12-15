@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLockup } from "@/components/ui/Brand";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ButtonLink } from "../Button";
 import { SkipLink } from "../SkipLink";
 
@@ -30,7 +31,7 @@ function isPublicPage(pathname: string): boolean {
 
 function PublicHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 shadow-e1 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 shadow-e1 backdrop-blur-md">
       <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href="/ai" aria-label="Nasuru AI home" className="shrink-0">
           <BrandLockup name="Nasuru AI" size="sm" className="whitespace-nowrap" />
@@ -61,7 +62,8 @@ function PublicHeader() {
             Pricing
           </Link>
         </nav>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           <Link
             href="/ai/login"
             className="rounded-full px-2 py-2 text-sm font-semibold whitespace-nowrap text-accent transition hover:bg-accent-soft sm:px-3"

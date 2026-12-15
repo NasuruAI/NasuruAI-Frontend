@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { CommandPalette, useCommandPalette } from "@/components/staff/CommandPalette";
 import { BrandLockup } from "@/components/ui/Brand";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV = [
   { href: "/staff/review", label: "Review queue" },
@@ -61,7 +62,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 shadow-e1 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 shadow-e1 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <Link href="/staff/review" aria-label="Nasuru staff workspace">
@@ -97,7 +98,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          <nav aria-label="Account" className="flex items-center gap-3 text-sm sm:gap-4">
+          <nav aria-label="Account" className="flex items-center gap-2.5 text-sm sm:gap-3.5">
             <button
               type="button"
               onClick={palette.open}
@@ -106,6 +107,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
               Search
               <kbd className="ml-2 font-mono text-[0.65rem] text-subtle">Ctrl K</kbd>
             </button>
+            <ThemeToggle />
             <span className="hidden text-muted sm:inline">{session.user.first_name}</span>
             <button
               type="button"
