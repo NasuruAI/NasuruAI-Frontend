@@ -32,8 +32,10 @@ import {
   Wallet,
   Wrench,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { Button, ButtonLink } from "../Button";
 import { Pill } from "../Chip";
 import { cx } from "../cx";
@@ -207,6 +209,7 @@ export function PathwayCard({
   chosen = false,
   recommended = false,
   family,
+  country,
   excerpt,
 }: {
   rank: number;
@@ -225,10 +228,13 @@ export function PathwayCard({
   recommended?: boolean;
   /** Route family (e.g. "work", "study"); turns on the themed image header. */
   family?: string;
+  /** Destination country code (e.g. "DE"); shows a landmark photo in the header. */
+  country?: string;
   /** One-line plain-language summary shown under the title. */
   excerpt?: string;
 }) {
   const theme = family ? (FAMILY_THEME[family] ?? DEFAULT_THEME) : null;
+  const photo = country ? COUNTRY_PHOTO[country.toUpperCase()] : undefined;
   const multi = steps.length > 1;
   return (
     <Card
@@ -241,14 +247,32 @@ export function PathwayCard({
       {theme ? (
         <div
           className={cx(
-            "relative flex h-24 flex-col justify-between overflow-hidden bg-gradient-to-br px-5 py-4",
-            theme.gradient,
+            "relative flex h-24 flex-col justify-between overflow-hidden px-5 py-4",
+            !photo && "bg-gradient-to-br",
+            !photo && theme.gradient,
           )}
         >
-          <theme.Icon
-            aria-hidden
-            className="pointer-events-none absolute -right-4 -bottom-5 size-36 text-white/10"
-          />
+          {photo ? (
+            <>
+              <Image
+                src={photo}
+                alt=""
+                fill
+                sizes="(min-width: 1280px) 22rem, (min-width: 640px) 45vw, 100vw"
+                className="object-cover"
+              />
+              {/* Themed wash keeps the family colour identity and the white text legible. */}
+              <div
+                aria-hidden
+                className={cx("absolute inset-0 bg-gradient-to-br opacity-85", theme.gradient)}
+              />
+            </>
+          ) : (
+            <theme.Icon
+              aria-hidden
+              className="pointer-events-none absolute -right-4 -bottom-5 size-36 text-white/10"
+            />
+          )}
           <div className="relative flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-overline text-white/85 uppercase">
               {recommended ? (
