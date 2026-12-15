@@ -1,38 +1,34 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Schibsted_Grotesk, Source_Sans_3 } from "next/font/google";
+import { JetBrains_Mono, Poppins } from "next/font/google";
 import { SessionProvider } from "@/lib/auth/SessionProvider";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 /**
- * Source Sans 3 for everything readable: it was drawn for interfaces and long
- * documents, holds up at 12px where most of this product's text lives, and
- * carries the Naira sign and the diacritics Nigerian names need.
+ * Poppins carries the whole product — headings and body alike.
  *
+ * It is the rounded geometric sans the brand's travel identity is built on: the
+ * bold weights give headings their confident, friendly presence, and the 400/500
+ * weights stay clean in UI text and long documents. One family everywhere keeps
+ * the system coherent; the weight does the work the old display/body split did.
+ *
+ * Poppins is not a variable font, so the weights in use are requested explicitly
+ * (400 body, 500 medium, 600 semibold, 700/800 headings). The CSS var feeds both
+ * `--font-sans` and `--font-display` in globals.css.
+ */
+const poppins = Poppins({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-poppins",
+});
+
+/**
  * JetBrains Mono for the things people read back character by character —
  * referral codes, payment references — where a typeface that separates 0 from
  * O and 1 from l prevents a support ticket.
  */
-const sourceSans = Source_Sans_3({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-source-sans",
-});
-
-/**
- * Schibsted Grotesk for headings only.
- *
- * It has enough character to carry a marketing page and stays legible as a UI
- * heading at 15px, which a display face usually does not. Body text stays on
- * Source Sans 3 — mixing the two is the whole point of the pairing.
- */
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-schibsted",
-});
-
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
@@ -69,11 +65,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      data-theme="light"
-      className={`${sourceSans.variable} ${schibsted.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en" data-theme="light" className={`${poppins.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-canvas font-sans text-ink antialiased">
         <SessionProvider>
           <AnnouncerProvider>{children}</AnnouncerProvider>

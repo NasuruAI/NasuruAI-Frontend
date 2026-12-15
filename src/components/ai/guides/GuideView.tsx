@@ -2,8 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ExternalLink } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { ai, unwrap } from "@/lib/ai/client";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/ai/schema";
 import { ButtonLink } from "../Button";
@@ -84,15 +86,50 @@ export function GuideView({ code }: { code: string }) {
 
   const route = guide.data;
   const requirements = (route.requirements ?? []) as Requirement[];
+  const photo = COUNTRY_PHOTO[route.country];
+  const countryLabel = COUNTRY_NAME[route.country] ?? route.country;
 
   return (
     <Shell>
-      <p className="text-overline uppercase text-muted">
-        {COUNTRY_NAME[route.country] ?? route.country} · route guide
-      </p>
-      <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05]">
-        {route.name}
-      </h1>
+      {photo ? (
+        <div className="relative mb-6 overflow-hidden rounded-r-lg shadow-e1">
+          <div className="relative aspect-[16/9] w-full sm:aspect-[24/7]">
+            <Image
+              src={photo}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 768px, 100vw"
+              className="object-cover"
+              priority
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/20"
+            />
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
+            />
+            <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
+              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
+                {countryLabel} · route guide
+              </p>
+              <h1 className="mt-1.5 font-display text-display-l text-balance leading-[1.05] text-ink-inverse">
+                {route.name}
+              </h1>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+            {countryLabel} · route guide
+          </p>
+          <h1 className="mt-2 font-display text-display-xl text-balance leading-[1.05]">
+            {route.name}
+          </h1>
+        </>
+      )}
       {route.summary && <p className="mt-4 text-body-l text-muted">{route.summary}</p>}
       <p className="mt-3 text-body-s text-subtle">
         {[

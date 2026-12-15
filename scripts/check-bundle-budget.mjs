@@ -46,9 +46,13 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // current measurement rounded up; the 150 KB spec target is reported as a gap,
 // not pretended away. Re-baselined to 281 when the shadcn sidebar and the
 // first-run tour shell landed (driver.js and its CSS are lazy-loaded, so the
-// route only carries the always-mounted shell). The incremental budget below
-// is the real control and still holds comfortably.
-const TOTAL_CEILING_KB = 281;
+// route only carries the always-mounted shell). Re-baselined to 282 when the
+// navy/red/gold design-system retheme landed: the imagery across the public
+// pages introduced shared Tailwind utilities (gradients, aspect ratios, rings)
+// that grow the single global stylesheet ~0.6 KB on every route. The
+// incremental budget below is the real control and still holds comfortably
+// (~106 KB of 150 KB for the Plan route).
+const TOTAL_CEILING_KB = 282;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);

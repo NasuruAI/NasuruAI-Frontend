@@ -1,3 +1,4 @@
+import { ArrowRight, Scale, ShieldCheck, Target } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -14,6 +15,19 @@ const CHECKS = [
   "No scam red flags in the posting",
 ];
 
+const TIERS = [
+  ["80 or more", "high trust."],
+  ["60 to 79", "verified. Shown to everyone."],
+  ["40 to 59", "caution. Shown only if you ask, with the warnings."],
+  ["Below 40", "never shown."],
+] as const;
+
+const FIT = [
+  ["Job title", "45 points", "against your work history and chosen occupation."],
+  ["Skills", "40 points", "your confirmed skills found in the posting."],
+  ["Salary", "15 points", "whether it clears the visa threshold."],
+] as const;
+
 /**
  * The ranking method, in plain words (principles A4, A6). Written from what
  * the API does (apps/jobs/checks.py and fit.py); the public, server-rendered
@@ -21,70 +35,102 @@ const CHECKS = [
  */
 export default function HowRankingWorksPage() {
   return (
-    <main id="main" className="mx-auto max-w-[720px] px-4 py-10 text-ink">
-      <p className="text-overline text-muted uppercase">Nasuru AI</p>
-      <h1 className="mt-1 font-display text-h1">How ranking works</h1>
-      <p className="mt-3 text-body-l text-muted">
-        Every job is checked before you see it, and every point of its ranking is explained.
-      </p>
+    <div className="bg-canvas text-ink">
+      <main id="main" className="mx-auto max-w-3xl px-4 py-12 lg:py-16">
+        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+          Our method
+        </p>
+        <h1 className="mt-3 font-display text-display-xl text-balance leading-[1.05]">
+          How ranking works
+        </h1>
+        <p className="mt-4 max-w-2xl text-body-l leading-relaxed text-muted">
+          Every job is checked before you see it, and every point of its ranking is explained.
+        </p>
 
-      <h2 className="mt-8 font-display text-h2">1. Can you trust it?</h2>
-      <p className="mt-2 text-body">Each job gets a trust score out of 100 from five checks:</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-body">
-        {CHECKS.map((check) => (
-          <li key={check}>{check}</li>
-        ))}
-      </ul>
-      <ul className="mt-3 space-y-1 text-body">
-        <li>
-          <strong>80 or more:</strong> high trust.
-        </li>
-        <li>
-          <strong>60 to 79:</strong> verified. Shown to everyone.
-        </li>
-        <li>
-          <strong>40 to 59:</strong> caution. Shown only if you ask, with the warnings.
-        </li>
-        <li>
-          <strong>Below 40:</strong> never shown.
-        </li>
-      </ul>
-      <p className="mt-3 text-body">
-        We never drop jobs quietly: the job count always says how many were left out and why. After
-        three independent scam reports, a job is hidden while our team checks it.
-      </p>
+        <section className="mt-10 rounded-r-lg border border-line bg-surface p-6 shadow-e1 sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-blue-soft text-accent">
+              <ShieldCheck aria-hidden className="size-5" />
+            </span>
+            <h2 className="font-display text-h3">1. Can you trust it?</h2>
+          </div>
+          <p className="mt-4 text-body">Each job gets a trust score out of 100 from five checks:</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {CHECKS.map((check) => (
+              <li
+                key={check}
+                className="flex items-start gap-2.5 rounded-xl bg-sunken p-3 text-body-s"
+              >
+                <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-gold" />
+                {check}
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-5 divide-y divide-line rounded-xl border border-line">
+            {TIERS.map(([score, meaning]) => (
+              <div key={score} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 p-3">
+                <dt className="font-semibold tabular-nums">{score}:</dt>
+                <dd className="text-body text-muted">{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-body-s leading-relaxed text-muted">
+            We never drop jobs quietly: the job count always says how many were left out and why.
+            After three independent scam reports, a job is hidden while our team checks it.
+          </p>
+        </section>
 
-      <h2 className="mt-8 font-display text-h2">2. How well does it fit you?</h2>
-      <p className="mt-2 text-body">
-        Fit is worked out only from the details you confirmed, out of 100:
-      </p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-body">
-        <li>
-          <strong>Job title, 45 points:</strong> against your work history and chosen occupation.
-        </li>
-        <li>
-          <strong>Skills, 40 points:</strong> your confirmed skills found in the posting.
-        </li>
-        <li>
-          <strong>Salary, 15 points:</strong> whether it clears the visa threshold.
-        </li>
-      </ul>
-      <p className="mt-3 text-body">
-        One job is left out entirely: one that needs German at B2 or above when your profile
-        doesn&apos;t show it. Those are counted too.
-      </p>
+        <section className="mt-6 rounded-r-lg border border-line bg-surface p-6 shadow-e1 sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-blue-soft text-accent">
+              <Target aria-hidden className="size-5" />
+            </span>
+            <h2 className="font-display text-h3">2. How well does it fit you?</h2>
+          </div>
+          <p className="mt-4 text-body">
+            Fit is worked out only from the details you confirmed, out of 100:
+          </p>
+          <ul className="mt-3 space-y-2">
+            {FIT.map(([label, points, detail]) => (
+              <li
+                key={label}
+                className="flex flex-wrap items-baseline gap-x-2 rounded-xl bg-sunken p-3 text-body"
+              >
+                <span className="font-semibold">{label},</span>
+                <span className="font-semibold text-accent tabular-nums">{points}:</span>
+                <span className="text-muted">{detail}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-body-s leading-relaxed text-muted">
+            One job is left out entirely: one that needs German at B2 or above when your profile
+            doesn&apos;t show it. Those are counted too.
+          </p>
+        </section>
 
-      <h2 className="mt-8 font-display text-h2">3. What never changes the order</h2>
-      <p className="mt-2 text-body">
-        Some partners may pay us a commission. It never changes a job&apos;s trust score, its fit or
-        its place in the list, and partner content is always labelled.
-      </p>
+        <section className="mt-6 rounded-r-lg border border-line bg-surface p-6 shadow-e1 sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-gold-soft text-brand-gold-deep">
+              <Scale aria-hidden className="size-5" />
+            </span>
+            <h2 className="font-display text-h3">3. What never changes the order</h2>
+          </div>
+          <p className="mt-4 text-body leading-relaxed">
+            Some partners may pay us a commission. It never changes a job&apos;s trust score, its
+            fit or its place in the list, and partner content is always labelled.
+          </p>
+        </section>
 
-      <p className="mt-10">
-        <Link href="/ai/jobs" className="font-semibold text-accent underline underline-offset-3">
-          Back to jobs
-        </Link>
-      </p>
-    </main>
+        <p className="mt-10">
+          <Link
+            href="/ai/jobs"
+            className="inline-flex items-center gap-2 font-semibold text-accent transition-colors hover:text-accent-hover"
+          >
+            Back to jobs
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </p>
+      </main>
+    </div>
   );
 }

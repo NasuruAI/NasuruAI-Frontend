@@ -26,7 +26,11 @@ export function PageHeader({
       className={cx("mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4", className)}
     >
       <div className="min-w-0">
-        {eyebrow && <p className="text-overline text-subtle uppercase">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
+            {eyebrow}
+          </p>
+        )}
         <h1 className="mt-1 font-display text-h1 text-balance text-ink">{title}</h1>
         {lead && <p className="mt-2 max-w-2xl text-body-l leading-relaxed text-muted">{lead}</p>}
       </div>

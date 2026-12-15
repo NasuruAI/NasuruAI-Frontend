@@ -77,8 +77,8 @@
   --color-ink-inverse: var(--ink-inverse);
   --color-scrim: var(--scrim);
 
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-schibsted), var(--font-source-sans), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* shadcn/ui semantic utilities, bridged to the Nasuru tokens above. Only
@@ -123,35 +123,41 @@
 
   --canvas: #ffffff;
   --surface: #ffffff;
-  --sunken: #f5f8fc;
+  --sunken: #f6f7f9;
 
-  --brand-blue: #174b7a;
-  --brand-blue-deep: #102f4f;
-  --brand-blue-soft: #eaf2f9;
-  --brand-gold: #b18424;
+  /* The brand family keeps its historical `brand-blue-*` names but now carries
+     the travel-red identity, so the ~120 decorative usages across the app turn
+     red by construction rather than one-by-one. The value is a deep, vivid red
+     chosen so white text clears 4.5:1 on it (check:contrast enforces this). */
+  --brand-blue: #c8102e;
+  --brand-blue-deep: #8c0d1a;
+  --brand-blue-soft: #feecec;
+  --brand-gold: #9a6a12;
   --brand-gold-deep: #70500a;
-  --brand-gold-soft: #fff5d6;
-  --brand-gold-line: #e8cf89;
-  /* Gold that reads on the `ink` surface. In the light theme `ink` is the
-     dark blue, so the gold must be bright; in the dark theme `ink` flips to a
-     light surface, so it must be deep. */
-  --brand-gold-on-ink: #e9bd57;
+  --brand-gold-soft: #fff3d6;
+  --brand-gold-line: #ecd08a;
+  /* The bright amber used for secondary CTAs ("Book now", "Upgrade") and star
+     ratings — always on a dark/ink or deep-red surface, never as text on white. */
+  --brand-gold-on-ink: #f6b51e;
 
-  --ink: #102b48;
-  --muted: #40546c;
-  --subtle: #5c6d80;
+  /* Deep navy for headings and body — the mockup's text colour. Navy + red +
+     gold is the identity; near-black would read as a generic UI. */
+  --ink: #0b2447;
+  --muted: #4a5a70;
+  --subtle: #5c6b80;
   --on-accent: #ffffff;
 
-  --line: #dee6ef;
-  --field-line: #72859a;
-  --line-strong: #4a627d;
+  --line: #e8eaee;
+  --field-line: #79818f;
+  --line-strong: #4b5563;
 
-  --accent: #174b7a;
-  --accent-hover: #10385f;
-  /* A hue of its own, so focus never reads as "this element is selected". */
+  --accent: #c8102e;
+  --accent-hover: #a60b24;
+  /* A hue of its own, so focus never reads as "this element is selected" — and
+     deliberately blue, well clear of the red brand and red error states. */
   --focus: #1d4ed8;
 
-  --danger: #9f1239;
+  --danger: #b00f24;
   --on-danger: #ffffff;
   --danger-bg: #fff1f2;
   --danger-line: #fecdd3;
@@ -171,7 +177,7 @@
   /* Nasuru AI (design-system §3.3). */
   --highlight: #fff2c9;
   --highlight-line: #e5c76b;
-  --accent-soft: #eaf2f9;
+  --accent-soft: #feecec;
   --ink-inverse: #ffffff;
   --scrim: rgba(0, 0, 0, 0.48);
 }
@@ -184,7 +190,9 @@
  * intentionally left to the existing kit; the sidebar runs on `--sidebar-*`.
  */
 :root {
-  --radius: 0.75rem;
+  /* Larger radius to match the travel brand's soft, rounded cards and controls.
+     shadcn's sm/md/lg/xl derive from this in @theme inline above. */
+  --radius: 1rem;
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -222,26 +230,26 @@
     --surface: #141414;
     --sunken: #1f1f1f;
 
-    --brand-blue: #8bb9e2;
-    --brand-blue-deep: #c4dcf3;
-    --brand-blue-soft: #1b3855;
+    --brand-blue: #ff6672;
+    --brand-blue-deep: #ffb3b8;
+    --brand-blue-soft: #3a1114;
     --brand-gold: #e9bd57;
     --brand-gold-deep: #ffdc83;
     --brand-gold-soft: #3a321b;
     --brand-gold-line: #78602c;
-    --brand-gold-on-ink: #70500a;
+    --brand-gold-on-ink: #5f4308;
 
     --ink: #edf3fa;
-    --muted: #b8c6d5;
-    --subtle: #9aacc0;
-    --on-accent: #0a1725;
+    --muted: #c3ccd6;
+    --subtle: #9aa3b0;
+    --on-accent: #2b0206;
 
     --line: #2b2b2b;
     --field-line: #6e6e6e;
     --line-strong: #949494;
 
-    --accent: #8bb9e2;
-    --accent-hover: #c4dcf3;
+    --accent: #ff6672;
+    --accent-hover: #ff8f98;
     --focus: #93c5fd;
 
     --danger: #fda4af;
@@ -264,7 +272,7 @@
     /* Nasuru AI (design-system §3.3). */
     --highlight: #3a321b;
     --highlight-line: #806a32;
-    --accent-soft: #1b3855;
+    --accent-soft: #3a1114;
     --ink-inverse: #0a1725;
     --scrim: rgba(0, 0, 0, 0.6);
   }
@@ -277,26 +285,26 @@
   --surface: #141414;
   --sunken: #1f1f1f;
 
-  --brand-blue: #8bb9e2;
-  --brand-blue-deep: #c4dcf3;
-  --brand-blue-soft: #1b3855;
+  --brand-blue: #ff6672;
+  --brand-blue-deep: #ffb3b8;
+  --brand-blue-soft: #3a1114;
   --brand-gold: #e9bd57;
   --brand-gold-deep: #ffdc83;
   --brand-gold-soft: #3a321b;
   --brand-gold-line: #78602c;
-  --brand-gold-on-ink: #70500a;
+  --brand-gold-on-ink: #5f4308;
 
   --ink: #edf3fa;
-  --muted: #b8c6d5;
-  --subtle: #9aacc0;
-  --on-accent: #0a1725;
+  --muted: #c3ccd6;
+  --subtle: #9aa3b0;
+  --on-accent: #2b0206;
 
   --line: #2b2b2b;
   --field-line: #6e6e6e;
   --line-strong: #949494;
 
-  --accent: #8bb9e2;
-  --accent-hover: #c4dcf3;
+  --accent: #ff6672;
+  --accent-hover: #ff8f98;
   --focus: #93c5fd;
 
   --danger: #fda4af;
@@ -319,7 +327,7 @@
   /* Nasuru AI (design-system §3.3). */
   --highlight: #3a321b;
   --highlight-line: #806a32;
-  --accent-soft: #1b3855;
+  --accent-soft: #3a1114;
   --ink-inverse: #0a1725;
   --scrim: rgba(0, 0, 0, 0.6);
 }
@@ -382,13 +390,15 @@
   --text-metric-s--line-height: 1.25rem;
   --text-metric-s--font-weight: 600;
 
-  --radius-r-sm: 8px;
-  --radius-r-md: 12px;
-  --radius-r-lg: 18px;
+  --radius-r-sm: 10px;
+  --radius-r-md: 14px;
+  --radius-r-lg: 20px;
 
-  --shadow-e1: 0 2px 5px rgba(16, 43, 72, 0.055), 0 1px 2px rgba(16, 43, 72, 0.04);
-  --shadow-e2: 0 12px 30px -6px rgba(16, 43, 72, 0.14), 0 3px 8px rgba(16, 43, 72, 0.06);
-  --shadow-e3: 0 28px 56px -14px rgba(16, 43, 72, 0.2);
+  /* Neutral, soft, diffuse shadows — the travel UI floats cards on a near-white
+     canvas rather than tinting their shadows the old brand blue. */
+  --shadow-e1: 0 1px 2px rgba(17, 24, 39, 0.06), 0 1px 3px rgba(17, 24, 39, 0.08);
+  --shadow-e2: 0 10px 26px -8px rgba(17, 24, 39, 0.13), 0 3px 8px rgba(17, 24, 39, 0.06);
+  --shadow-e3: 0 26px 52px -14px rgba(17, 24, 39, 0.22);
 
   --ease-m: cubic-bezier(0.2, 0, 0, 1);
   --ease-m-sheet: cubic-bezier(0.3, 0, 0, 1);

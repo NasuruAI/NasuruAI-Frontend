@@ -1,19 +1,29 @@
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   BriefcaseBusiness,
   Check,
-  FileCheck,
+  FileText,
+  Flag,
   Globe,
+  Heart,
+  ListChecks,
+  MessageSquareText,
+  PlaneTakeoff,
+  PlayCircle,
+  Rocket,
   Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Star,
+  Zap,
+  type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ai/Button";
 import { FeaturedScholarshipPopup } from "@/components/ai/study/FeaturedScholarshipPopup";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { BrandLockup } from "@/components/ui/Brand";
 
 export const metadata = {
@@ -22,153 +32,265 @@ export const metadata = {
     "Check the visas you actually qualify for, see only employers who can truly sponsor you, and get every application answer prepared. Free to start, no card.",
 };
 
-const PROMISES = [
-  "We never guarantee a visa.",
-  "We never charge you for a job or an introduction.",
-  "We never log into your accounts.",
-  "We never press submit for you.",
+const HERO_PHOTO =
+  "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=720&q=70";
+
+/** Icon tone → container colours. Keeps the tool/feature icons varied like the
+ *  reference (red, gold, blue, green, navy) without hard-coding hexes. */
+const TONES = {
+  red: "bg-accent-soft text-accent",
+  gold: "bg-brand-gold-soft text-brand-gold-deep",
+  blue: "bg-info-bg text-info",
+  green: "bg-success-bg text-success",
+  navy: "bg-sunken text-ink",
+} as const;
+type Tone = keyof typeof TONES;
+
+/** The destinations we cover, shown as landmark cards linking to each guide. */
+const DESTINATIONS: { code: string; slug: string; name: string }[] = [
+  { code: "DE", slug: "de", name: "Germany" },
+  { code: "GB", slug: "gb", name: "United Kingdom" },
+  { code: "CA", slug: "ca", name: "Canada" },
+  { code: "IE", slug: "ie", name: "Ireland" },
+  { code: "NL", slug: "nl", name: "Netherlands" },
+  { code: "CH", slug: "ch", name: "Switzerland" },
+  { code: "US", slug: "us", name: "United States" },
 ];
 
-const TOOLS = [
+const FEATURES: { icon: LucideIcon; tone: Tone; title: string; text: string }[] = [
   {
-    href: "/ai/tools/eligibility",
-    label: "Visa eligibility",
-    description: "See which routes may fit your profile.",
     icon: ShieldCheck,
+    tone: "red",
+    title: "No false promises",
+    text: "Honest, up-to-date advice.",
+  },
+  { icon: Zap, tone: "blue", title: "No job fees", text: "We never charge for job listings." },
+  { icon: Heart, tone: "gold", title: "You stay in control", text: "Your data, your decisions." },
+];
+
+const TOOLS: { href: string; icon: LucideIcon; tone: Tone; label: string; description: string }[] =
+  [
+    {
+      href: "/ai/tools/eligibility",
+      icon: PlaneTakeoff,
+      tone: "red",
+      label: "Visa Eligibility Checker",
+      description: "See which routes may fit you.",
+    },
+    {
+      href: "/ai/tools/crs",
+      icon: Globe,
+      tone: "gold",
+      label: "Canada CRS Score",
+      description: "Estimate your Express Entry score.",
+    },
+    {
+      href: "/ai/tools/uk-points",
+      icon: Flag,
+      tone: "blue",
+      label: "UK Skilled Worker",
+      description: "Check the route requirements.",
+    },
+    {
+      href: "/ai/tools/opportunity-card",
+      icon: Sparkles,
+      tone: "navy",
+      label: "Germany Opportunity Card",
+      description: "Review the points-based route.",
+    },
+    {
+      href: "/ai/tools/grade-converter",
+      icon: FileText,
+      tone: "blue",
+      label: "Grade Converter",
+      description: "Make sense of your qualifications.",
+    },
+    {
+      href: "/ai/tools/offer-checker",
+      icon: ShieldAlert,
+      tone: "green",
+      label: "Is this offer a scam?",
+      description: "Paste a WhatsApp or email and check it.",
+    },
+  ];
+
+const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
+  {
+    icon: MessageSquareText,
+    title: "Tell us about you",
+    text: "Answer a few questions about your profile and goals.",
   },
   {
-    href: "/ai/tools/crs",
-    label: "Canada CRS score",
-    description: "Estimate your Express Entry score.",
-    icon: Globe,
+    icon: ListChecks,
+    title: "See your options",
+    text: "Get matched with the routes and jobs that may fit.",
   },
   {
-    href: "/ai/tools/opportunity-card",
-    label: "Germany Opportunity Card",
-    description: "Review the points-based route.",
-    icon: Sparkles,
-  },
-  {
-    href: "/ai/tools/uk-points",
-    label: "UK Skilled Worker",
-    description: "Check the route requirements.",
-    icon: BriefcaseBusiness,
-  },
-  {
-    href: "/ai/tools/grade-converter",
-    label: "Grade converter",
-    description: "Make sense of your qualifications.",
-    icon: FileCheck,
-  },
-  {
-    href: "/ai/tools/offer-checker",
-    label: "Is this offer a scam?",
-    description: "Paste a WhatsApp or email offer and check it.",
-    icon: ShieldAlert,
+    icon: Rocket,
+    title: "Take action",
+    text: "Follow a plan you understand, with sources you can check.",
   },
 ];
 
-const STEPS = [
-  { icon: Search, title: "Tell us about you", line: "A few questions. No documents to start." },
+const PLANS: { name: string; line: string; price: string; unit: string; popular?: boolean }[] = [
+  { name: "Free", line: "Check eligibility, routes and jobs.", price: "$0", unit: "/forever" },
   {
-    icon: Sparkles,
-    title: "See your real routes",
-    line: "Routes that may fit your profile — the honest answer first.",
+    name: "Plus",
+    line: "Unlock tailored CVs and more, each month.",
+    price: "See pricing",
+    unit: "",
+    popular: true,
   },
   {
-    icon: FileCheck,
-    title: "Get every answer ready",
-    line: "Forms, letters and checks prepared. You submit.",
+    name: "Pro",
+    line: "Unlimited packs, coaching and priority support.",
+    price: "See pricing",
+    unit: "",
   },
 ];
 
-const PLANS = [
-  { name: "Free", line: "Check eligibility, routes and jobs." },
-  { name: "Plus", line: "Tailored CVs and more, each month." },
-  { name: "Pro", line: "Unlimited packs, coaching, the extension." },
-];
+/** The red-over-gold corner wave from the reference. */
+function BrandWave({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 64" className={className} aria-hidden="true" preserveAspectRatio="none">
+      <path d="M0 42 Q 42 12 120 30 L120 64 L0 64 Z" fill="var(--brand-gold-on-ink)" />
+      <path d="M0 52 Q 52 22 120 44 L120 64 L0 64 Z" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+function ToneIcon({
+  icon: Icon,
+  tone,
+  className,
+}: {
+  icon: LucideIcon;
+  tone: Tone;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`grid size-11 shrink-0 place-items-center rounded-2xl ${TONES[tone]} ${className ?? ""}`}
+    >
+      <Icon aria-hidden className="size-5" strokeWidth={2.2} />
+    </span>
+  );
+}
 
 export default function AiLandingPage() {
   return (
     <div className="bg-canvas text-ink">
       <FeaturedScholarshipPopup />
       <main id="main">
-        {/* Hero */}
-        <section className="relative isolate overflow-hidden border-b border-line bg-canvas">
+        {/* ---------------------------------------------------------- Hero -- */}
+        <section className="relative isolate overflow-hidden bg-canvas">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-40 right-[-8rem] -z-10 size-[34rem] rounded-full bg-brand-blue-soft/70 blur-3xl"
+            className="pointer-events-none absolute -top-40 right-[-8rem] -z-10 size-[34rem] rounded-full bg-accent-soft/70 blur-3xl"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-72 right-[35%] -z-10 size-56 rounded-full bg-brand-gold-soft/80 blur-3xl"
-          />
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-14 lg:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-14">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand-gold-line bg-brand-gold-soft px-3.5 py-1.5 text-xs font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-brand-gold" />
-                Japa — done honestly
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand-gold-line bg-brand-gold-soft px-3.5 py-1.5 text-caption font-bold text-brand-gold-deep">
+                <Star aria-hidden className="size-4 fill-brand-gold-deep" />
+                Your global immigration companion
               </p>
-              <h1 className="mt-6 font-display text-5xl leading-[1.03] font-extrabold tracking-[-0.045em] text-balance sm:text-6xl lg:text-7xl">
-                Your move abroad, made clearer.
+              <h1 className="mt-6 text-display-xl font-extrabold tracking-[-0.03em] text-balance">
+                Plan your move abroad with{" "}
+                <span className="relative whitespace-nowrap text-accent">
+                  confidence
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 320 22"
+                    preserveAspectRatio="none"
+                    className="absolute -bottom-2 left-0 h-3 w-full text-accent"
+                  >
+                    <path
+                      d="M4 14 C 90 4, 230 4, 316 12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-8 text-muted sm:text-xl">
-                Check which routes may fit, compare your options and prepare your application—with
-                guidance grounded in sources you can verify.
+              <p className="mt-6 max-w-xl text-body-l leading-8 text-muted">
+                Check your visa eligibility, explore opportunities, and get step-by-step guidance —
+                all in one place, grounded in sources you can verify.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <ButtonLink
                   href="/ai/tools/eligibility"
                   variant="primary"
                   size="lg"
-                  icon={<ArrowRight aria-hidden className="size-4" />}
-                  className="h-14 rounded-full px-6 text-base shadow-e2"
+                  icon={<Search aria-hidden className="size-4" />}
+                  className="h-14 px-6 text-base shadow-e2"
                 >
-                  Check eligibility — free
+                  Check eligibility free
+                  <ArrowRight aria-hidden className="size-4" />
                 </ButtonLink>
                 <ButtonLink
-                  href="/ai/tools"
+                  href="/ai/how-it-works"
                   size="lg"
                   variant="secondary"
-                  icon={<ArrowDown aria-hidden className="size-4 text-accent" />}
-                  className="h-14 rounded-full border-line bg-surface px-6 text-base"
+                  icon={<PlayCircle aria-hidden className="size-5 text-accent" />}
+                  className="h-14 px-6 text-base"
                 >
-                  Explore free tools
+                  See how it works
                 </ButtonLink>
               </div>
-              <p className="mt-4 text-sm text-subtle">
-                No account needed to start. No card. You stay in control.
-              </p>
+              <div className="mt-7 flex items-center gap-3">
+                <div className="flex -space-x-2.5" aria-hidden="true">
+                  {[
+                    "from-accent to-brand-gold-on-ink",
+                    "from-info to-accent",
+                    "from-brand-gold-on-ink to-success",
+                    "from-ink to-info",
+                  ].map((g) => (
+                    <span
+                      key={g}
+                      className={`size-9 rounded-full border-2 border-surface bg-gradient-to-br ${g}`}
+                    />
+                  ))}
+                </div>
+                <p className="text-body-s font-medium text-muted">
+                  Built for people planning their move from Nigeria.
+                </p>
+              </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[34rem] lg:ml-auto">
+            {/* Product-preview card, with a travel photo + wave behind it. */}
+            <div className="relative mx-auto w-full max-w-[36rem] lg:ml-auto">
               <div
                 aria-hidden="true"
-                className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-brand-blue-soft via-surface to-brand-gold-soft"
-              />
-              <div className="relative rounded-[1.75rem] border border-line bg-surface p-3 shadow-e3 sm:p-4">
+                className="absolute -top-8 -right-4 hidden h-60 w-80 overflow-hidden rounded-[1.75rem] shadow-e2 lg:block"
+              >
+                <Image src={HERO_PHOTO} alt="" fill sizes="320px" className="object-cover" />
+                <BrandWave className="absolute -bottom-px -left-px h-16 w-32" />
+              </div>
+
+              <div className="relative z-10 rounded-[1.75rem] border border-line bg-surface p-3 shadow-e3 sm:p-4">
                 <div className="overflow-hidden rounded-[1.25rem] border border-line bg-canvas">
                   <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-4">
                     <div className="flex items-center gap-3">
                       <BrandLockup name="Nasuru AI" size="sm" />
-                      <span className="hidden h-7 w-px bg-line sm:inline" />
-                      <span className="hidden text-sm font-semibold text-muted sm:inline">
+                      <span className="hidden text-body-s font-semibold text-muted sm:inline">
                         Your workspace
                       </span>
                     </div>
-                    <span className="rounded-full border border-brand-gold-line bg-brand-gold-soft px-2.5 py-1 text-[11px] font-semibold text-brand-gold-deep">
+                    <span className="rounded-full border border-brand-gold-line bg-brand-gold-soft px-2.5 py-1 text-caption font-bold text-brand-gold-deep">
                       Example
                     </span>
                   </div>
 
                   <div className="p-5 sm:p-6">
-                    <div className="rounded-2xl bg-brand-blue-deep p-5 text-ink-inverse sm:p-6">
+                    <div className="rounded-2xl bg-ink p-5 text-ink-inverse sm:p-6">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="text-xs font-semibold tracking-[0.12em] text-ink-inverse/70 uppercase">
+                          <p className="text-caption font-bold tracking-[0.12em] text-ink-inverse/70 uppercase">
                             Your options
                           </p>
-                          <p className="font-display mt-2 text-xl leading-snug font-bold sm:text-2xl">
+                          <p className="mt-2 text-h3 font-bold">
                             Understand the route before you take it.
                           </p>
                         </div>
@@ -177,19 +299,19 @@ export default function AiLandingPage() {
                         </span>
                       </div>
                       <div className="mt-6 flex items-center gap-3">
-                        <span className="grid size-7 place-items-center rounded-full bg-brand-gold text-brand-blue-deep">
+                        <span className="grid size-7 place-items-center rounded-full bg-brand-gold-on-ink text-ink">
                           <Check aria-hidden className="size-4" strokeWidth={3} />
                         </span>
                         <span className="h-px flex-1 bg-ink-inverse/25" />
-                        <span className="grid size-7 place-items-center rounded-full border border-ink-inverse/35 text-xs font-bold">
+                        <span className="grid size-7 place-items-center rounded-full border border-ink-inverse/35 text-caption font-bold">
                           2
                         </span>
                         <span className="h-px flex-1 bg-ink-inverse/25" />
-                        <span className="grid size-7 place-items-center rounded-full border border-ink-inverse/35 text-xs font-bold">
+                        <span className="grid size-7 place-items-center rounded-full border border-ink-inverse/35 text-caption font-bold">
                           3
                         </span>
                       </div>
-                      <div className="mt-3 flex justify-between text-[11px] font-medium text-ink-inverse/70">
+                      <div className="mt-3 flex justify-between text-caption font-medium text-ink-inverse/70">
                         <span>Check eligibility</span>
                         <span>Compare routes</span>
                         <span>Prepare answers</span>
@@ -198,31 +320,35 @@ export default function AiLandingPage() {
 
                     <div className="mt-5">
                       <div className="mb-3 flex items-center justify-between">
-                        <p className="font-display font-bold">Start with what matters</p>
-                        <span className="text-xs font-medium text-subtle">Free to explore</span>
+                        <p className="font-bold">Start with what matters</p>
+                        <Link href="/ai/tools" className="text-caption font-bold text-accent">
+                          See all tools →
+                        </Link>
                       </div>
                       <ul className="space-y-2.5">
-                        <li className="flex items-center gap-3 rounded-xl border border-brand-blue-soft bg-brand-blue-soft/45 p-3.5">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-accent shadow-e1">
-                            <ShieldCheck aria-hidden className="size-4.5" />
-                          </span>
+                        <li className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
+                          <ToneIcon icon={ShieldCheck} tone="red" className="size-9 rounded-xl" />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold">Check eligibility</span>
-                            <span className="mt-0.5 block text-xs text-muted">
+                            <span className="block text-body-s font-semibold">
+                              Check eligibility
+                            </span>
+                            <span className="mt-0.5 block text-caption text-muted">
                               Understand what may fit your profile
                             </span>
                           </span>
                           <ArrowRight aria-hidden className="size-4 text-subtle" />
                         </li>
                         <li className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-gold-soft text-brand-gold-deep">
-                            <BriefcaseBusiness aria-hidden className="size-4.5" />
-                          </span>
+                          <ToneIcon
+                            icon={BriefcaseBusiness}
+                            tone="gold"
+                            className="size-9 rounded-xl"
+                          />
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold">
+                            <span className="block text-body-s font-semibold">
                               Explore sponsor jobs
                             </span>
-                            <span className="mt-0.5 block text-xs text-muted">
+                            <span className="mt-0.5 block text-caption text-muted">
                               Search roles with clear requirements
                             </span>
                           </span>
@@ -231,141 +357,137 @@ export default function AiLandingPage() {
                       </ul>
                     </div>
 
-                    <div className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-xs leading-relaxed text-subtle">
+                    <div className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-caption leading-relaxed text-subtle">
                       <ShieldCheck aria-hidden className="size-4 shrink-0 text-accent" />
-                      Sources shown. You decide. You submit.
+                      Sources trusted. You decide. You submit.
                     </div>
                   </div>
                 </div>
               </div>
+
               <div
                 aria-hidden="true"
                 className="absolute -right-3 -bottom-5 hidden items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-e2 sm:flex"
               >
-                <span className="grid size-8 place-items-center rounded-full bg-brand-gold-soft text-brand-gold-deep">
+                <span className="grid size-8 place-items-center rounded-full bg-success-bg text-success">
                   <Check aria-hidden className="size-4" strokeWidth={2.5} />
                 </span>
-                <span className="text-sm font-semibold">No job fees. Ever.</span>
+                <span className="text-body-s font-bold">No job fees. Ever.</span>
               </div>
             </div>
           </div>
         </section>
 
-        <section aria-label="How we work" className="border-b border-line bg-sunken">
-          <div className="mx-auto grid max-w-7xl gap-0 px-4 sm:grid-cols-3 sm:px-6">
-            {[
-              {
-                icon: ShieldCheck,
-                title: "No false promises",
-                text: "No one can guarantee your visa or a job.",
-              },
-              {
-                icon: BriefcaseBusiness,
-                title: "No job fees",
-                text: "We never charge for a job or introduction.",
-              },
-              {
-                icon: Check,
-                title: "You stay in control",
-                text: "You review everything and press submit.",
-              },
-            ].map((item, index) => (
-              <div
-                key={item.title}
-                className={`flex items-start gap-3 py-5 sm:py-6 ${
-                  index < 2 ? "border-b border-line sm:border-r sm:border-b-0 sm:pr-6" : ""
-                } ${index > 0 ? "sm:pl-6" : ""}`}
-              >
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-accent shadow-e1">
-                  <item.icon aria-hidden className="size-4.5" />
-                </span>
-                <div>
-                  <p className="font-semibold">{item.title}</p>
-                  <p className="mt-0.5 text-sm text-muted">{item.text}</p>
+        {/* ------------------------------------------------------ Features -- */}
+        <section aria-label="How we work" className="bg-canvas">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="grid gap-5 rounded-3xl bg-sunken p-6 sm:grid-cols-3 sm:p-8">
+              {FEATURES.map((item, index) => (
+                <div
+                  key={item.title}
+                  className={`flex items-center gap-3.5 ${
+                    index < 2 ? "sm:border-r sm:border-line sm:pr-6" : ""
+                  }`}
+                >
+                  <ToneIcon icon={item.icon} tone={item.tone} />
+                  <div>
+                    <p className="font-bold">{item.title}</p>
+                    <p className="mt-0.5 text-body-s text-muted">{item.text}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* What we won't do — the trust block */}
-        <section className="bg-canvas">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-            <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-              <div>
-                <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-                  Built around your control
-                </p>
-                <h2 className="mt-3 max-w-lg font-display text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
-                  No shortcuts with your future.
-                </h2>
-                <p className="mt-4 max-w-md text-body-l leading-relaxed text-muted">
-                  Immigration is too important for vague promises. We show what we can do, what we
-                  can&apos;t, and where the rules come from.
-                </p>
-              </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {PROMISES.map((promise) => (
-                  <li
-                    key={promise}
-                    className="flex min-h-24 items-start gap-3 rounded-2xl border border-line bg-surface p-5 shadow-e1"
-                  >
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-gold-soft text-brand-gold-deep">
-                      <Check aria-hidden className="size-4" strokeWidth={2.5} />
-                    </span>
-                    <span className="pt-1 text-sm leading-relaxed font-semibold text-ink">
-                      {promise}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Free tools */}
-        <section id="tools" className="border-y border-line bg-sunken">
+        {/* -------------------------------------------------- Destinations -- */}
+        <section aria-label="Where people go" className="bg-canvas">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-                  Start here
-                </p>
-                <h2 className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
-                  Useful answers, before you sign up.
+                <p className="text-overline font-bold text-accent uppercase">Where people go</p>
+                <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
+                  Seven destinations, checked route by route.
                 </h2>
-                <p className="mt-3 max-w-2xl text-body-l text-muted">
-                  Try our free tools to understand your options. Every figure shows where it comes
-                  from.
-                </p>
               </div>
-              <Link
-                href="/ai/tools"
-                className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-accent transition hover:text-accent-hover"
+              <ButtonLink
+                href="/ai/countries/de"
+                variant="tertiary"
+                size="md"
+                icon={<ArrowRight aria-hidden className="size-4" />}
               >
-                Browse all tools
-                <ArrowUpRight aria-hidden className="size-4" />
-              </Link>
+                Explore destinations
+              </ButtonLink>
             </div>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {DESTINATIONS.map((place) => (
+                <li key={place.code}>
+                  <Link
+                    href={`/ai/countries/${place.slug}`}
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-2xl shadow-e1 transition duration-m-fast hover:-translate-y-0.5 hover:shadow-e2"
+                  >
+                    <Image
+                      src={COUNTRY_PHOTO[place.code]}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 22vw, (min-width: 640px) 31vw, 46vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-transparent"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-4">
+                      <span className="font-display text-h4 text-ink-inverse">{place.name}</span>
+                      <ArrowRight
+                        aria-hidden
+                        className="size-4 shrink-0 text-ink-inverse/80 transition-transform group-hover:translate-x-0.5"
+                      />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* --------------------------------------------------------- Tools -- */}
+        <section id="tools" className="bg-canvas">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+            <div className="lg:sticky lg:top-24">
+              <p className="text-overline font-bold text-accent uppercase">Powerful tools</p>
+              <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
+                No shortcuts with your future.
+              </h2>
+              <p className="mt-4 max-w-md text-body-l leading-relaxed text-muted">
+                Explore visa options, check your eligibility, and discover opportunities in top
+                countries — every figure shows where it comes from.
+              </p>
+              <ButtonLink
+                href="/ai/tools"
+                variant="primary"
+                size="lg"
+                className="mt-6 px-6"
+                icon={<ArrowRight aria-hidden className="size-4" />}
+              >
+                Explore all tools
+              </ButtonLink>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
               {TOOLS.map((tool) => (
                 <Link
                   key={tool.href}
                   href={tool.href}
-                  className="group flex min-h-28 items-start gap-4 rounded-2xl border border-line bg-surface p-5 shadow-e1 transition duration-m-fast hover:-translate-y-0.5 hover:border-brand-blue-soft hover:shadow-e2"
+                  className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-e1 transition duration-m-fast hover:-translate-y-0.5 hover:shadow-e2"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-blue-soft text-accent">
-                    <tool.icon aria-hidden className="size-5" />
-                  </span>
+                  <ToneIcon icon={tool.icon} tone={tool.tone} />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-ink">{tool.label}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted">
-                      {tool.description}
-                    </span>
+                    <span className="block font-bold text-ink">{tool.label}</span>
+                    <span className="mt-0.5 block text-body-s text-muted">{tool.description}</span>
                   </span>
                   <ArrowRight
                     aria-hidden
-                    className="mt-1 size-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                    className="size-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
                   />
                 </Link>
               ))}
@@ -373,114 +495,140 @@ export default function AiLandingPage() {
           </div>
         </section>
 
-        {/* How it works */}
+        {/* -------------------------------------------------- How it works -- */}
         <section id="how-it-works" className="bg-canvas">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-            <div className="max-w-2xl">
-              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-                Simple by design
-              </p>
-              <h2 className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <p className="text-overline font-bold text-accent uppercase">Simple by design</p>
+              <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
                 From first question to a plan you understand.
               </h2>
-              <p className="mt-3 text-body-l text-muted">
-                Take one step at a time. You decide what to do with the information.
+              <p className="mt-4 max-w-md text-body-l leading-relaxed text-muted">
+                Answer a few questions. Get clear, personalised advice and next steps — one at a
+                time, at your pace.
               </p>
+              <ButtonLink
+                href="/ai/how-it-works"
+                variant="primary"
+                size="lg"
+                className="mt-6 px-6"
+                icon={<ArrowRight aria-hidden className="size-4" />}
+              >
+                How it works
+              </ButtonLink>
             </div>
-            <ol className="mt-9 grid gap-4 sm:grid-cols-3">
+            <ol className="grid gap-5 sm:grid-cols-3">
               {STEPS.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="relative rounded-2xl border border-line bg-surface p-6 shadow-e1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-11 place-items-center rounded-xl bg-brand-blue-soft text-accent">
-                      <step.icon aria-hidden className="size-5" />
-                    </span>
-                    <span className="font-mono text-sm font-semibold tracking-wide text-brand-gold-deep">
-                      0{index + 1}
+                <li key={step.title} className="relative text-center">
+                  <div className="relative mx-auto grid size-20 place-items-center rounded-full bg-accent-soft">
+                    <step.icon aria-hidden className="size-8 text-accent" strokeWidth={2} />
+                    <span className="absolute -top-1 -right-1 grid size-7 place-items-center rounded-full bg-accent text-caption font-bold text-on-accent shadow-e1">
+                      {index + 1}
                     </span>
                   </div>
-                  <p className="mt-6 font-display text-lg font-bold">{step.title}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{step.line}</p>
+                  <p className="mt-4 text-h4 font-bold">{step.title}</p>
+                  <p className="mt-1.5 text-body-s leading-relaxed text-muted">{step.text}</p>
+                  {index < STEPS.length - 1 && (
+                    <ArrowRight
+                      aria-hidden
+                      className="absolute top-10 -right-3 hidden size-6 text-line-strong sm:block"
+                    />
+                  )}
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Pricing teaser */}
-        <section className="border-y border-line bg-sunken">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <div>
-              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-                Plans that grow with you
-              </p>
-              <h2 className="mt-3 font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
-                Start free. Upgrade when it helps.
-              </h2>
-              <p className="mt-4 max-w-md leading-relaxed text-muted">
-                Explore the tools first. Choose a paid plan only when you need more support.
-              </p>
-              <Link
-                href="/ai/pricing"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent transition hover:text-accent-hover"
-              >
-                Compare plans
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {PLANS.map((plan, index) => (
-                <div
-                  key={plan.name}
-                  className={`rounded-2xl border bg-surface p-5 shadow-e1 ${
-                    index === 1
-                      ? "border-brand-gold-line ring-1 ring-brand-gold-line"
-                      : "border-line"
-                  }`}
+        {/* ------------------------------------------------------- Pricing -- */}
+        <section className="bg-canvas">
+          <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20">
+            <div className="grid gap-10 rounded-3xl bg-sunken p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+              <div>
+                <p className="text-overline font-bold text-accent uppercase">
+                  Plans that grow with you
+                </p>
+                <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
+                  Start free. Upgrade when it helps.
+                </h2>
+                <p className="mt-4 max-w-md leading-relaxed text-muted">
+                  Explore the tools first. Choose a plan only when you need more support.
+                </p>
+                <Link
+                  href="/ai/pricing"
+                  className="mt-6 inline-flex items-center gap-1.5 text-body-s font-bold text-accent hover:gap-2.5"
                 >
-                  {index === 1 && (
-                    <span className="mb-3 inline-flex rounded-full bg-brand-gold-soft px-2.5 py-1 text-[11px] font-bold text-brand-gold-deep">
-                      More support
-                    </span>
-                  )}
-                  <p className="font-display text-xl font-bold">{plan.name}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{plan.line}</p>
-                </div>
-              ))}
+                  Compare plans
+                  <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {PLANS.map((plan) => (
+                  <div
+                    key={plan.name}
+                    className={`relative rounded-2xl bg-surface p-5 shadow-e1 ${
+                      plan.popular
+                        ? "border-2 border-brand-gold-line ring-2 ring-brand-gold-soft"
+                        : "border border-line"
+                    }`}
+                  >
+                    {plan.popular && (
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-gold-on-ink px-3 py-1 text-caption font-bold whitespace-nowrap text-ink shadow-e1">
+                        Most popular
+                      </span>
+                    )}
+                    <p className="text-h4 font-extrabold">{plan.name}</p>
+                    <p className="mt-1.5 min-h-10 text-body-s leading-relaxed text-muted">
+                      {plan.line}
+                    </p>
+                    <p className="mt-3">
+                      <span
+                        className={`text-h2 font-extrabold ${plan.popular ? "text-accent" : "text-ink"}`}
+                      >
+                        {plan.price}
+                      </span>
+                      {plan.unit ? (
+                        <span className="text-body-s text-muted"> {plan.unit}</span>
+                      ) : null}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="relative isolate overflow-hidden bg-ink text-ink-inverse">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-36 right-[-5rem] -z-10 size-96 rounded-full bg-brand-blue/20 blur-3xl"
-          />
-          <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 px-4 py-14 sm:px-6 sm:py-16 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
-                Your next step is free
-              </p>
-              <h2 className="mt-3 max-w-2xl font-display text-3xl leading-tight font-bold text-balance sm:text-4xl">
-                Get a clearer picture of your options.
-              </h2>
-              <p className="mt-3 max-w-xl leading-relaxed text-ink-inverse/75">
-                Start with an eligibility check. No card, no pressure, and no promises we can&apos;t
-                keep.
-              </p>
+        {/* ----------------------------------------------------- Final CTA -- */}
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20">
+          <div className="relative isolate overflow-hidden rounded-3xl bg-ink px-6 py-12 text-ink-inverse sm:px-10 sm:py-14">
+            <BrandWave className="absolute bottom-0 left-0 h-20 w-40 opacity-90" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 right-[-4rem] -z-10 size-80 rounded-full bg-accent/20 blur-3xl"
+            />
+            <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
+              <div className="md:pl-24">
+                <p className="text-overline font-bold text-brand-gold-on-ink uppercase">
+                  Your next step is free
+                </p>
+                <h2 className="mt-3 max-w-2xl text-h1 font-extrabold text-balance">
+                  Get a clearer picture of your options.
+                </h2>
+                <p className="mt-3 max-w-xl leading-relaxed text-ink-inverse/75">
+                  Start with an eligibility check. No card, no pressure, and no promises we
+                  can&apos;t keep.
+                </p>
+              </div>
+              <ButtonLink
+                href="/ai/tools/eligibility"
+                variant="primary"
+                size="lg"
+                icon={<ArrowRight aria-hidden className="size-4" />}
+                className="h-14 shrink-0 px-6 text-base"
+              >
+                Check eligibility free
+              </ButtonLink>
             </div>
-            <ButtonLink
-              href="/ai/tools/eligibility"
-              variant="primary"
-              size="lg"
-              icon={<ArrowRight aria-hidden className="size-4" />}
-              className="h-14 rounded-full px-6 text-base"
-            >
-              Check eligibility
-            </ButtonLink>
           </div>
         </section>
       </main>
