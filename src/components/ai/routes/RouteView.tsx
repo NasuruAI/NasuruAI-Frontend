@@ -32,7 +32,7 @@ import { DiffView, SourceLine } from "../evidence/Source";
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TabPanel, Tabs } from "../Tabs";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 type Tab = "requirements" | "gaps" | "checklist" | "guide" | "changes";
 
@@ -224,7 +224,6 @@ function Gaps({
 }) {
   const plan = usePlan();
   const add = useAddTodo();
-  const toast = useToast();
   const [added, setAdded] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const keys = new Set((plan.data?.todos ?? []).map((todo) => todo.key));
@@ -259,7 +258,7 @@ function Gaps({
       {
         onSuccess: () => {
           setAdded((current) => new Set(current).add(gap.key));
-          toast({ message: `Added to your plan: ${gap.text}` });
+          toast(`Added to your plan: ${gap.text}`);
         },
         onError: (err) =>
           setError(err instanceof ApiError ? err.message : "That didn't save. Try again."),

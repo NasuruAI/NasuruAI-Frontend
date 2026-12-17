@@ -10,7 +10,7 @@ import { PageHeader } from "../PageHeader";
 import { CountdownChip } from "../evidence/Status";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { Select } from "../Select";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 const TYPES = [
   { value: "", label: "All types" },
@@ -21,7 +21,6 @@ const TYPES = [
 export function DeadlinesView() {
   const [type, setType] = useState("");
   const deadlines = useMyDeadlines(type);
-  const toast = useToast();
   const [downloading, setDownloading] = useState(false);
 
   async function addToCalendar() {
@@ -29,9 +28,7 @@ export function DeadlinesView() {
     try {
       await downloadDeadlinesIcs();
     } catch (err) {
-      toast({
-        message: err instanceof ApiError ? err.message : "That didn't download. Try again.",
-      });
+      toast.error(err instanceof ApiError ? err.message : "That didn't download. Try again.");
     } finally {
       setDownloading(false);
     }

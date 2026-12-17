@@ -15,8 +15,8 @@ import { formatDate } from "../evidence/format";
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
-import { useToast } from "../Toast";
 import { routeTopLine } from "./RoutesView";
+import { toast } from "sonner";
 
 const STATUS_RANK: Record<string, number> = {
   eligible: 0,
@@ -103,7 +103,6 @@ function CountrySheet({
   const eligibility = useEligibilityFor(row.country);
   const choose = useChooseDestination();
   const destination = useDestination();
-  const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const results = eligibility.data?.results ?? [];
@@ -114,7 +113,7 @@ function CountrySheet({
     choose.mutate(row.country, {
       onSuccess: () => {
         setConfirming(false);
-        toast({ message: `Your destination is now ${row.name}.` });
+        toast(`Your destination is now ${row.name}.`);
         onClose();
       },
       onError: (err) => {

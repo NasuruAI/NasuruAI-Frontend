@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import {
@@ -17,10 +18,7 @@ import {
   Switch,
   Tabs,
   TextArea,
-  TOAST_MS,
-  ToastProvider,
   Uploader,
-  useToast,
 } from ".";
 
 afterEach(() => {
@@ -255,46 +253,44 @@ describe("Popover", () => {
 });
 
 function ToastButton({ onUndo }: { onUndo: () => void }) {
-  const toast = useToast();
   return (
     <button
       type="button"
-      onClick={() => toast({ message: "To-do ticked", action: { label: "Undo", onClick: onUndo } })}
+      onClick={() => toast("To-do ticked", { action: { label: "Undo", onClick: onUndo } })}
     >
       Tick
     </button>
   );
 }
 
-describe("Toast", () => {
+describe("Toast (Sonner)", () => {
   const renderToast = (onUndo = vi.fn()) =>
     render(
       <AnnouncerProvider>
-        <ToastProvider>
-          <ToastButton onUndo={onUndo} />
-        </ToastProvider>
+        <ToastButton onUndo={onUndo} />
       </AnnouncerProvider>,
     );
 
-  it("offers Undo and runs it", () => {
+  it("offers Undo and runs it", async () => {
     const onUndo = vi.fn();
     renderToast(onUndo);
     fireEvent.click(screen.getByRole("button", { name: "Tick" }));
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
     expect(onUndo).toHaveBeenCalled();
-    expect(screen.queryByText("To-do ticked")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("To-do ticked")).not.toBeInTheDocument());
   });
 
   it("leaves after 5 seconds, but not while hovered", () => {
     vi.useFakeTimers();
     renderToast();
     fireEvent.click(screen.getByRole("button", { name: "Tick" }));
-    const toast = screen.getByText("To-do ticked").closest("[role=status]") as HTMLElement;
-    fireEvent.mouseEnter(toast);
-    act(() => vi.advanceTimersByTime(TOAST_MS * 2));
+    act(() => vi.advanceTimersByTime(1)); // Sonner renders on the next tick
+    const item = screen.getByText("To-do ticked").closest("li") as HTMLElement;
+    fireEvent.mouseEnter(item);
+    act(() => vi.advanceTimersByTime(10_000));
     expect(screen.getByText("To-do ticked")).toBeInTheDocument();
-    fireEvent.mouseLeave(toast);
-    act(() => vi.advanceTimersByTime(TOAST_MS));
+    fireEvent.mouseLeave(item);
+    act(() => vi.advanceTimersByTime(6_000));
     expect(screen.queryByText("To-do ticked")).not.toBeInTheDocument();
   });
 });

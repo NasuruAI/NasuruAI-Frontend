@@ -17,8 +17,8 @@ import { Button } from "../Button";
 import { Switch } from "../choice";
 import { PointsBreakdown } from "../evidence/Money";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { useToast } from "../Toast";
 import { formatValue, humanise } from "./RouteView";
+import { toast } from "sonner";
 
 /** The bar to clear: the scheme's pass mark, or for CRS the latest draw. */
 export function thresholdOf(result: PointsResult): { points: number; label: string } | undefined {
@@ -69,7 +69,6 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
   );
   const whatIf = useWhatIf(scheme, overrides);
   const add = useAddTodo();
-  const toast = useToast();
   const [added, setAdded] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
 
@@ -115,7 +114,7 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
       {
         onSuccess: () => {
           setAdded((current) => new Set(current).add(change));
-          toast({ message: `Added to your plan: ${change}` });
+          toast(`Added to your plan: ${change}`);
         },
         onError: (err) =>
           setError(err instanceof ApiError ? err.message : "That didn't save. Try again."),

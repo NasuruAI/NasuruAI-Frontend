@@ -11,7 +11,7 @@ import { cx } from "../cx";
 import { Dialog } from "../Dialog";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextField } from "../fields";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 const REWARD_TONE: Record<string, Tone> = {
   pending: "info",
@@ -35,7 +35,6 @@ const EVENT_LABEL: Record<string, string> = {
 
 function PayoutDialog({ onClose }: { onClose: () => void }) {
   const payout = useRequestPayout();
-  const toast = useToast();
   const [form, setForm] = useState({ bank_name: "", account_number: "", account_name: "" });
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +43,7 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
     payout.mutate(form, {
       onSuccess: () => {
         onClose();
-        toast({ message: "Payout requested." });
+        toast("Payout requested.");
       },
       onError: (err) =>
         setError(

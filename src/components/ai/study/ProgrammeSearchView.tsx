@@ -33,7 +33,7 @@ import { TextField } from "../fields";
 import { Select } from "../Select";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
 import { ApplyBoardCatalogueCard } from "../my-application/ApplyBoardCatalogueCard";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 const SORTS: { value: StudySort; label: string }[] = [
   { value: "cost_after_scholarships", label: "Lowest cost after scholarships" },
@@ -68,7 +68,6 @@ function GradeBanner() {
 export function ProgrammeSearchView() {
   const me = useMe();
   const router = useRouter();
-  const toast = useToast();
   const create = useCreateMyApplication();
   const panelId = useId();
   const [view, setView] = useState<"foryou" | "all">("foryou");
@@ -99,12 +98,11 @@ export function ProgrammeSearchView() {
       {
         onSuccess: (application) => router.push(`/ai/my-application/${application.id}`),
         onError: (err) =>
-          toast({
-            message:
-              err instanceof ApiError
-                ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
-                : "We couldn't start this application. Try again.",
-          }),
+          toast.error(
+            err instanceof ApiError
+              ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
+              : "We couldn't start this application. Try again.",
+          ),
       },
     );
   }

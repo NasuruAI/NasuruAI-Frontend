@@ -20,7 +20,6 @@ import {
   searchFromFilters,
 } from "@/lib/ai/jobs";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ToastProvider } from "../Toast";
 import { CheckResult, guideCountry, offerChecks, SponsorshipGuide } from "./CheckOfferView";
 import { JobsView } from "./JobsView";
 import { FitBreakdown, ReportDialog, SalaryText, SourceCredit } from "./parts";
@@ -67,9 +66,7 @@ const job = (id: string, patch: Partial<Job> = {}): Job => ({
 function wrap(children: React.ReactNode) {
   return (
     <QueryClientProvider client={makeQueryClient()}>
-      <AnnouncerProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AnnouncerProvider>
+      <AnnouncerProvider>{children}</AnnouncerProvider>
     </QueryClientProvider>
   );
 }

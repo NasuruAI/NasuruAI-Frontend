@@ -10,7 +10,6 @@
 
 import { ArrowRight, CircleCheck, UserPen } from "lucide-react";
 import Link from "next/link";
-import { useAnnouncer } from "@/components/ui/Announcer";
 import { type CandidateDocument, downloadCandidateDocument } from "@/lib/ai/onboarding";
 import { evidenceOf, type Todo, useConfirmRequirement } from "@/lib/ai/plan";
 import { Button, ButtonLink } from "../Button";
@@ -18,7 +17,7 @@ import { Pill } from "../Chip";
 import { cx } from "../cx";
 import { formatDate } from "../evidence/format";
 import { EmptyState } from "../feedback";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 /** A plain-language reason the requirement is on the plan. */
 function whyItMatters(todo: Todo, stepName?: string): string {
@@ -73,21 +72,18 @@ export function RequirementCard({
   onConfirm: (todo: Todo) => void;
 }) {
   const confirm = useConfirmRequirement();
-  const toast = useToast();
-  const { toast: errorToast } = useAnnouncer();
   const done = todo.status === "done";
 
   function fail(err: unknown) {
-    errorToast(
+    toast.error(
       err instanceof Error ? err.message : "That didn't save. Check your connection and try again.",
-      "error",
     );
   }
 
   function reopen() {
     confirm
       .mutateAsync({ todo, done: false })
-      .then(() => toast({ message: `Reopened: ${todo.title}` }))
+      .then(() => toast(`Reopened: ${todo.title}`))
       .catch(fail);
   }
 

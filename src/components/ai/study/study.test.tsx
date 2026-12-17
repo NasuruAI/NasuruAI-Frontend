@@ -12,7 +12,6 @@ import {
   type ProgrammeResult,
   scholarshipValueText,
 } from "@/lib/ai/study";
-import { ToastProvider } from "../Toast";
 import { DeadlinesView } from "./DeadlinesView";
 import { FeaturedScholarshipPopup } from "./FeaturedScholarshipPopup";
 import { ProgrammeDetailView } from "./ProgrammeDetailView";
@@ -48,9 +47,7 @@ afterEach(() => vi.resetAllMocks());
 function wrap(children: React.ReactNode) {
   return (
     <QueryClientProvider client={makeQueryClient()}>
-      <AnnouncerProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AnnouncerProvider>
+      <AnnouncerProvider>{children}</AnnouncerProvider>
     </QueryClientProvider>
   );
 }
@@ -369,7 +366,7 @@ describe("ProgrammeDetailView", () => {
     const send = screen.getByRole("button", { name: "Send to the agency" });
     fireEvent.click(send);
     expect(api.POST).not.toHaveBeenCalled();
-    expect(screen.getByText("Read and agree to the disclosure first.")).toBeInTheDocument();
+    expect(await screen.findByText("Read and agree to the disclosure first.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(send);

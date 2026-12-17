@@ -13,7 +13,7 @@ import { PathwayCard } from "../evidence/cards";
 import { CostBreakdown } from "../evidence/Money";
 import type { TimelineStep } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 function steps(pathway: Pathway, chosen: boolean): TimelineStep[] {
   return pathway.steps.map((step, index) => ({
@@ -88,7 +88,6 @@ function PathwayCostBody({ pathway }: { pathway: Pathway }) {
 /** Every pathway open to you, with what each costs, and "Make this my plan" (web.md §5). */
 export function PathwaysView() {
   const router = useRouter();
-  const toast = useToast();
   const pathways = useAllPathways();
   const plan = usePlan();
   const choose = useChoosePlan();
@@ -100,7 +99,7 @@ export function PathwaysView() {
     setError(null);
     choose.mutate(pathway.codes, {
       onSuccess: () => {
-        toast({ message: `Your plan is now ${pathway.title}.` });
+        toast(`Your plan is now ${pathway.title}.`);
         router.push("/ai/plan");
       },
       onError: (err) =>

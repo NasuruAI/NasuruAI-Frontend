@@ -31,9 +31,9 @@ import { TaskProgress, type ProgressStep } from "../evidence/Progress";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { ContextPanel } from "../shell/ContextPanel";
-import { useToast } from "../Toast";
 import { PackAnswerRow } from "./PackAnswerRow";
 import { SourcePanel } from "./SourcePanel";
+import { toast } from "sonner";
 
 const ATS: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
 
@@ -154,7 +154,6 @@ function Failed({ pack }: { pack: Pack }) {
 
 /** Copy all as text, and Mark as applied (moves the card, schedules the follow-up). */
 function Finish({ pack }: { pack: Pack }) {
-  const toast = useToast();
   const { announce } = useAnnouncer();
   const card = useJobCard(pack.job);
   const mark = useMarkApplied();
@@ -166,7 +165,7 @@ function Finish({ pack }: { pack: Pack }) {
     try {
       await navigator.clipboard.writeText(packAsText(pack));
       announce(`Copied ${allAnswers(pack).length} answers as text`);
-      toast({ message: "Copied all answers as a numbered list" });
+      toast("Copied all answers as a numbered list");
     } catch {
       announce("Couldn't copy. Try again.", true);
     }
@@ -194,9 +193,7 @@ function Finish({ pack }: { pack: Pack }) {
             setError(null);
             mark.mutate(pack.job, {
               onSuccess: () =>
-                toast({
-                  message: "Marked as applied. We'll remind you to follow up in 10 working days.",
-                }),
+                toast("Marked as applied. We'll remind you to follow up in 10 working days."),
               onError: (err) =>
                 setError(err instanceof ApiError ? err.message : "That didn't save. Try again."),
             });

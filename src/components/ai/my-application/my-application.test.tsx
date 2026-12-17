@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ToastProvider } from "../Toast";
 import { DocumentsView } from "../documents/DocumentsView";
 import { ReferralsView } from "../referrals/ReferralsView";
 import { ApplicationDetailView } from "./ApplicationDetailView";
@@ -86,9 +85,7 @@ afterEach(() => vi.resetAllMocks());
 function wrap(children: React.ReactNode) {
   return (
     <QueryClientProvider client={makeQueryClient()}>
-      <AnnouncerProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AnnouncerProvider>
+      <AnnouncerProvider>{children}</AnnouncerProvider>
     </QueryClientProvider>
   );
 }

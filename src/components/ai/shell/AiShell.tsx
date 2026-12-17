@@ -20,7 +20,6 @@ import {
   useCommandPalette,
 } from "@/components/staff/CommandPalette";
 import { Skeleton } from "../feedback";
-import { ToastProvider } from "../Toast";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
@@ -106,7 +105,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ToastProvider>
+    <>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-r-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow-e2"
@@ -191,6 +190,6 @@ export function AiShell({ children }: { children: React.ReactNode }) {
         placeholder="Search pages and actions…"
       />
       <WelcomeTour userId={session.user.id} firstName={session.user.first_name} />
-    </ToastProvider>
+    </>
   );
 }

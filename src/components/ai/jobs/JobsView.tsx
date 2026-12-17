@@ -51,8 +51,8 @@ import { TextField } from "../fields";
 import { COUNTRY_NAMES } from "../Flag";
 import { Select } from "../Select";
 import { ContextPanel, useIsXl } from "../shell/ContextPanel";
-import { useToast } from "../Toast";
 import { FitBreakdown, PrepareButton, SalaryText, SourceCredit } from "./parts";
+import { toast } from "sonner";
 
 const SORTS = [
   { value: "fit", label: "Best fit" },
@@ -130,7 +130,6 @@ function SaveSearchDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const toast = useToast();
   const create = useCreateSearch();
   const chips = filterChips(filters, routeNames);
   const [name, setName] = useState(filters.q.trim() || chips[0]?.label || "My search");
@@ -148,8 +147,7 @@ function SaveSearchDialog({
       {
         onSuccess: () => {
           onClose();
-          toast({
-            message: alerts ? "Search saved. Alerts follow it." : "Search saved",
+          toast(alerts ? "Search saved. Alerts follow it." : "Search saved", {
             action: { label: "Manage", onClick: () => router.push("/ai/jobs/alerts") },
           });
         },

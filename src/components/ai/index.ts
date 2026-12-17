@@ -30,7 +30,6 @@ export { Tabs, TabPanel, type TabItem } from "./Tabs";
 export { Pill, Chip, CountBadge, type Tone } from "./Chip";
 export { Tooltip, Popover } from "./Popover";
 export { Dialog, ConfirmDialog, Sheet } from "./Dialog";
-export { ToastProvider, useToast, TOAST_MS } from "./Toast";
 export {
   InlineAlert,
   Banner,

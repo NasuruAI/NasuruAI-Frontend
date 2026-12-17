@@ -36,7 +36,7 @@ const PROGRAMME_PHOTO =
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextArea } from "../fields";
 import { TabPanel, Tabs } from "../Tabs";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 type Tab = "overview" | "admissibility" | "cost" | "deadlines" | "apply" | "after";
 
@@ -44,7 +44,6 @@ type Tab = "overview" | "admissibility" | "cost" | "deadlines" | "apply" | "afte
 function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose: () => void }) {
   const disclosure = useHandoffDisclosure();
   const request = useRequestHandoff();
-  const toast = useToast();
   const [read, setRead] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +65,7 @@ function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose:
       {
         onSuccess: () => {
           onClose();
-          toast({ message: "Sent. The agency will follow up with you directly." });
+          toast("Sent. The agency will follow up with you directly.");
         },
         onError: (err) =>
           setError(err instanceof ApiError ? err.message : "That didn't send. Try again."),
@@ -124,7 +123,6 @@ export function ProgrammeDetailView({ id }: { id: string }) {
   const programme = useProgramme(id);
   const card = useProgrammeCard(id);
   const addToBoard = useAddToBoard();
-  const toast = useToast();
   const [tab, setTab] = useState<Tab>("overview");
   const [handoffOpen, setHandoffOpen] = useState(false);
 
@@ -154,7 +152,7 @@ export function ProgrammeDetailView({ id }: { id: string }) {
   function addProgrammeToBoard(intakeId?: string) {
     addToBoard.mutate(
       { programmeId: id, intakeId },
-      { onSuccess: () => toast({ message: "Added to your board." }) },
+      { onSuccess: () => toast("Added to your board.") },
     );
   }
 

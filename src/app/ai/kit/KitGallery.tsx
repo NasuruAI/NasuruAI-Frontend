@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { Bell, CircleCheck, FileSearch, Plus, Search } from "lucide-react";
 import { useCallback, useState } from "react";
 import {
@@ -32,10 +33,8 @@ import {
   TextArea,
   TextField,
   TextLink,
-  ToastProvider,
   Tooltip,
   Uploader,
-  useToast,
 } from "@/components/ai";
 import { EvidenceGallery } from "./EvidenceGallery";
 
@@ -55,13 +54,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function ToastDemo() {
-  const toast = useToast();
   return (
     <Button
       variant="secondary"
-      onClick={() =>
-        toast({ message: "To-do ticked", action: { label: "Undo", onClick: () => {} } })
-      }
+      onClick={() => toast("To-do ticked", { action: { label: "Undo", onClick: () => {} } })}
     >
       Show a toast
     </Button>
@@ -87,7 +83,7 @@ export function KitGallery() {
   );
 
   return (
-    <ToastProvider>
+    <>
       <Banner
         tone="warning"
         action={
@@ -393,6 +389,6 @@ export function KitGallery() {
         </Section>
         <EvidenceGallery />
       </main>
-    </ToastProvider>
+    </>
   );
 }

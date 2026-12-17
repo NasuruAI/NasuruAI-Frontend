@@ -3,7 +3,6 @@
 import { Compass, Share2, Shuffle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
 import { resumeStep, stepHref, useOccupation } from "@/lib/ai/onboarding";
 import {
   arrivalMonth,
@@ -17,11 +16,11 @@ import { Button, ButtonLink } from "../Button";
 import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { useToast } from "../Toast";
 import type { ConfirmPayload } from "./ConfirmRequirementDialog";
 import { NextStepHero } from "./NextStepHero";
 import { PlanHero } from "./ReadinessHeader";
 import { AllClear, RequirementCard } from "./RequirementCard";
+import { toast } from "sonner";
 
 // Kept out of the first-visit bundle (the Plan route guards a transfer budget,
 // web.md §15): the confirm and share modals open only on a click, and the
@@ -65,8 +64,6 @@ export function PlanView() {
   const me = useMe();
   const plan = usePlan();
   const confirm = useConfirmRequirement();
-  const toast = useToast();
-  const { toast: errorToast } = useAnnouncer();
   const [sharing, setSharing] = useState(false);
   const [confirming, setConfirming] = useState<Todo | null>(null);
 
@@ -81,12 +78,11 @@ export function PlanView() {
       })
       .then(() => {
         setConfirming(null);
-        toast({ message: `Confirmed: ${todo.title}` });
+        toast(`Confirmed: ${todo.title}`);
       })
       .catch((err: unknown) =>
-        errorToast(
+        toast.error(
           err instanceof Error ? err.message : "That didn't save. Check your connection.",
-          "error",
         ),
       );
   }

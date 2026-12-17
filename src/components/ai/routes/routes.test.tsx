@@ -14,7 +14,6 @@ import {
   slugKey,
   topUnlocks,
 } from "@/lib/ai/routes";
-import { ToastProvider } from "../Toast";
 import { mergeOverrides, thresholdOf } from "./CalculatorView";
 import { type CompareLine, openCount, sortLines } from "./CompareView";
 import { formatValue, humanise, RouteView } from "./RouteView";
@@ -262,9 +261,7 @@ describe("RouteView", () => {
     render(
       <QueryClientProvider client={makeQueryClient()}>
         <AnnouncerProvider>
-          <ToastProvider>
-            <RouteView code="de-blue-card" />
-          </ToastProvider>
+          <RouteView code="de-blue-card" />
         </AnnouncerProvider>
       </QueryClientProvider>,
     );
