@@ -56,8 +56,12 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // always mounted (it must render immediately for no-flash theming, so it cannot
 // be lazy-loaded) and adds ~1.2 KB on every app route. The incremental budget
 // below is the real control and still holds comfortably (~107 KB of 150 KB for
-// the Plan route).
-const TOTAL_CEILING_KB = 285;
+// the Plan route). Re-baselined to 291 when the app moved onto shadcn as its one
+// component system: Sonner replaced the hand-rolled toast and is imported by the
+// shared Announcer (API-error toasts must work on every route), adding ~5 KB.
+// The Radix menus, popovers and sheets in the shell are lazy-loaded after first
+// paint behind same-size placeholders, so they do not count here.
+const TOTAL_CEILING_KB = 291;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);

@@ -30,6 +30,11 @@ import { inboxGroup, type InboxItem, useInbox, useMarkAllRead } from "@/lib/ai/s
 import { Button } from "../Button";
 import { CountBadge } from "../Chip";
 import { cx } from "../cx";
+import {
+  AVATAR_BUTTON_CLASS,
+  AVATAR_INITIALS_CLASS,
+  NOTIFICATIONS_BUTTON_CLASS,
+} from "./lazyPlaceholders";
 
 function relative(createdAt: string): string {
   const minutes = Math.round((Date.now() - new Date(createdAt).getTime()) / 60_000);
@@ -56,7 +61,7 @@ export function NotificationsBell() {
         <button
           type="button"
           aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-          className="relative inline-flex size-11 items-center justify-center rounded-r-md text-ink hover:bg-sunken"
+          className={NOTIFICATIONS_BUTTON_CLASS}
         >
           <Bell aria-hidden className="size-5" />
           {unread > 0 && (
@@ -161,12 +166,8 @@ export function AvatarMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label="Account menu"
-          className="inline-flex size-11 items-center justify-center rounded-full"
-        >
-          <span className="flex size-9 items-center justify-center rounded-full bg-accent-soft font-display text-body-s font-semibold text-accent">
+        <button type="button" aria-label="Account menu" className={AVATAR_BUTTON_CLASS}>
+          <span className={AVATAR_INITIALS_CLASS}>
             {initials(user?.first_name, user?.last_name, user?.email ?? user?.phone_e164)}
           </span>
         </button>

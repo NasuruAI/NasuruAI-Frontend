@@ -9,9 +9,19 @@
  * it appears.
  */
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/shadcn/ui/sheet";
+import dynamic from "next/dynamic";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+
+/*
+ * The shell imports this module on every page (for ContextPanelSlot), so the
+ * below-xl sheet — the whole Radix dialog stack — loads only where a page
+ * actually renders a ContextPanel.
+ */
+const ContextPanelSheet = dynamic(
+  () => import("./ContextPanelSheet").then((m) => m.ContextPanelSheet),
+  { ssr: false },
+);
 
 const XL = "(min-width: 1280px)";
 
@@ -65,22 +75,8 @@ export function ContextPanel({
     );
   }
   return (
-    <Sheet
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-    >
-      <SheetContent
-        side="right"
-        className="w-full gap-0 sm:max-w-[400px]"
-        aria-describedby={undefined}
-      >
-        <SheetHeader className="border-b border-border">
-          <SheetTitle className="font-display text-h3">{title}</SheetTitle>
-        </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
-      </SheetContent>
-    </Sheet>
+    <ContextPanelSheet title={title} open={open} onClose={onClose}>
+      {children}
+    </ContextPanelSheet>
   );
 }

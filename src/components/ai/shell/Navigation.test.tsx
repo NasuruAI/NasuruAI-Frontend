@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { BottomTabs, NavRail } from "./Navigation";
 
 vi.mock("next/navigation", () => ({
@@ -30,6 +30,13 @@ describe("desktop sidebar navigation", () => {
 });
 
 describe("mobile bottom bar", () => {
+  // The "More" sheet is lazy-loaded (next/dynamic). Warm its module here, outside
+  // the test's 5s budget: a cold import of the Radix dialog stack can take seconds
+  // when the whole suite runs in parallel.
+  beforeAll(async () => {
+    await import("./MoreSheet");
+  }, 30_000);
+
   it("marks the active primary tab and reaches the rest through More", async () => {
     const user = userEvent.setup();
     render(<BottomTabs />);
@@ -43,7 +50,8 @@ describe("mobile bottom bar", () => {
     await user.click(more);
 
     expect(more).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: "Saved jobs" })).toHaveAttribute(
+    // The sheet arrives after its lazy chunk resolves, so wait for it.
+    expect(await screen.findByRole("link", { name: "Saved jobs" })).toHaveAttribute(
       "aria-current",
       "page",
     );

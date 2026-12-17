@@ -6,7 +6,8 @@
  * sign-in and come back here afterwards.
  */
 
-import { Search } from "lucide-react";
+import { Bell, Search } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, useEffect } from "react";
@@ -23,10 +24,43 @@ import { Skeleton } from "../feedback";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
-import { DestinationSwitcher } from "./DestinationSwitcher";
 import { GlobalBanners } from "./GlobalBanners";
 import { NAV_MODULES } from "./nav";
-import { AvatarMenu, NotificationsBell } from "./TopBarMenus";
+import {
+  AVATAR_BUTTON_CLASS,
+  AVATAR_INITIALS_CLASS,
+  NOTIFICATIONS_BUTTON_CLASS,
+} from "./lazyPlaceholders";
+
+/*
+ * The top bar's three menus are Radix popper/menu code (~15 KB gzipped) that is
+ * only needed on a tap, so they load right after first paint instead of on the
+ * critical path. Each placeholder is the control's own frame, so nothing moves
+ * when the real one swaps in.
+ */
+const DestinationSwitcher = dynamic(
+  () => import("./DestinationSwitcher").then((m) => m.DestinationSwitcher),
+  {
+    ssr: false,
+    loading: () => <span className="h-9 w-32 animate-pulse rounded-r-md bg-sunken" aria-hidden />,
+  },
+);
+const NotificationsBell = dynamic(() => import("./TopBarMenus").then((m) => m.NotificationsBell), {
+  ssr: false,
+  loading: () => (
+    <span aria-hidden className={NOTIFICATIONS_BUTTON_CLASS}>
+      <Bell className="size-5" />
+    </span>
+  ),
+});
+const AvatarMenu = dynamic(() => import("./TopBarMenus").then((m) => m.AvatarMenu), {
+  ssr: false,
+  loading: () => (
+    <span aria-hidden className={AVATAR_BUTTON_CLASS}>
+      <span className={AVATAR_INITIALS_CLASS} />
+    </span>
+  ),
+});
 
 /** What ⌘K can reach before the per-section searches exist. */
 export const PALETTE_INDEX: PaletteResult[] = [
