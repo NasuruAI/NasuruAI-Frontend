@@ -36,10 +36,11 @@ import {
   type ReviewDecision,
   type ReviewItem,
 } from "@/lib/staff";
+import { toast } from "sonner";
 
 function ReviewQueue() {
   const preselected = useSearchParams().get("item");
-  const { announce, toast } = useAnnouncer();
+  const { announce } = useAnnouncer();
 
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [index, setIndex] = useState(0);
@@ -106,7 +107,7 @@ function ReviewQueue() {
       setBusy(true);
       try {
         await reviewItem(current.id, decision, why);
-        toast(`${current.label} — ${decision.replace("_", " ")}`, "success");
+        toast.success(`${current.label} — ${decision.replace("_", " ")}`);
         // Drop the decided item and stay at the same position, so the next one
         // slides under the cursor. Re-fetching would lose the reviewer's place.
         setItems((list) => list.filter((item) => item.id !== current.id));
@@ -114,15 +115,14 @@ function ReviewQueue() {
         setRejecting(false);
         setReason("");
       } catch (err) {
-        toast(
+        toast.error(
           err instanceof ApiError ? err.message : "That decision didn't save. Try again.",
-          "error",
         );
       } finally {
         setBusy(false);
       }
     },
-    [current, busy, items.length, toast],
+    [current, busy, items.length],
   );
 
   /** J/K/V/R, ignored while the reviewer is typing a reason. */

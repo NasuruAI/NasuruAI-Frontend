@@ -9,9 +9,19 @@
  * it appears.
  */
 
+import dynamic from "next/dynamic";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Sheet } from "../Dialog";
+
+/*
+ * The shell imports this module on every page (for ContextPanelSlot), so the
+ * below-xl sheet — the whole Radix dialog stack — loads only where a page
+ * actually renders a ContextPanel.
+ */
+const ContextPanelSheet = dynamic(
+  () => import("./ContextPanelSheet").then((m) => m.ContextPanelSheet),
+  { ssr: false },
+);
 
 const XL = "(min-width: 1280px)";
 
@@ -65,8 +75,8 @@ export function ContextPanel({
     );
   }
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
+    <ContextPanelSheet title={title} open={open} onClose={onClose}>
       {children}
-    </Sheet>
+    </ContextPanelSheet>
   );
 }

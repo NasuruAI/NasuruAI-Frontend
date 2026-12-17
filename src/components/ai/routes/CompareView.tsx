@@ -2,6 +2,23 @@
 
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Flag as FlagIcon } from "lucide-react";
 import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { ApiError } from "@/lib/api";
 import { type CompareRow, useCompare } from "@/lib/ai/onboarding";
 import { useEligibilityFor } from "@/lib/ai/routes";
@@ -9,14 +26,14 @@ import { useChooseDestination, useDestination, useRuleChanges } from "@/lib/ai/s
 import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { cx } from "../cx";
-import { ConfirmDialog, Sheet } from "../Dialog";
+
 import { RouteCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
-import { useToast } from "../Toast";
 import { routeTopLine } from "./RoutesView";
+import { toast } from "sonner";
 
 const STATUS_RANK: Record<string, number> = {
   eligible: 0,
@@ -103,7 +120,6 @@ function CountrySheet({
   const eligibility = useEligibilityFor(row.country);
   const choose = useChooseDestination();
   const destination = useDestination();
-  const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const results = eligibility.data?.results ?? [];
@@ -114,7 +130,7 @@ function CountrySheet({
     choose.mutate(row.country, {
       onSuccess: () => {
         setConfirming(false);
-        toast({ message: `Your destination is now ${row.name}.` });
+        toast(`Your destination is now ${row.name}.`);
         onClose();
       },
       onError: (err) => {
@@ -128,61 +144,86 @@ function CountrySheet({
     <>
       <Sheet
         open
-        onClose={onClose}
-        title={row.name}
-        description="Your result for every route we check here. Looking never counts as a switch."
-        footer={
-          active ? (
-            <p className="flex items-center gap-1.5 text-body-s font-semibold text-success">
-              <Check aria-hidden className="size-4" /> Your destination
-            </p>
-          ) : (
-            <Button onClick={() => setConfirming(true)}>Switch to {row.name}</Button>
-          )
-        }
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
       >
-        {error && <InlineAlert tone="danger" title={error} className="mb-3" />}
-        {eligibility.isPending ? (
-          <Skeleton className="h-40 w-full" />
-        ) : eligibility.isError ? (
-          <InlineAlert tone="danger" title="We couldn't load this country's routes." />
-        ) : results.length === 0 ? (
-          <p className="text-body text-muted">
-            Our researchers haven&apos;t published these routes yet.
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {results.map((result) => (
-              <li key={result.route.code}>
-                <RouteCard
-                  name={result.route.name}
-                  status={result.status}
-                  topLine={routeTopLine(result)}
-                  months={result.route.typical_months_to_arrival ?? undefined}
-                  href={`/ai/routes/${result.route.code}`}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+        <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="font-display text-h3">{row.name}</SheetTitle>
+            <SheetDescription>
+              Your result for every route we check here. Looking never counts as a switch.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            {error && <InlineAlert tone="danger" title={error} className="mb-3" />}
+            {eligibility.isPending ? (
+              <Skeleton className="h-40 w-full" />
+            ) : eligibility.isError ? (
+              <InlineAlert tone="danger" title="We couldn't load this country's routes." />
+            ) : results.length === 0 ? (
+              <p className="text-body text-muted">
+                Our researchers haven&apos;t published these routes yet.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {results.map((result) => (
+                  <li key={result.route.code}>
+                    <RouteCard
+                      name={result.route.name}
+                      status={result.status}
+                      topLine={routeTopLine(result)}
+                      months={result.route.typical_months_to_arrival ?? undefined}
+                      href={`/ai/routes/${result.route.code}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <SheetFooter className="flex-row border-t border-border">
+            {active ? (
+              <p className="flex items-center gap-1.5 text-body-s font-semibold text-success">
+                <Check aria-hidden className="size-4" /> Your destination
+              </p>
+            ) : (
+              <Button onClick={() => setConfirming(true)}>Switch to {row.name}</Button>
+            )}
+          </SheetFooter>
+        </SheetContent>
       </Sheet>
-      <ConfirmDialog
+      <AlertDialog
         open={confirming}
-        onClose={() => setConfirming(false)}
-        onConfirm={switchTo}
-        loading={choose.isPending}
-        title={`Switch to ${row.name}?`}
-        confirmLabel={`Switch to ${row.name}`}
+        onOpenChange={(next) => {
+          if (!next) setConfirming(false);
+        }}
       >
-        <p className="text-body text-ink">
-          Your current plan is archived, read-only, and everything you see becomes about {row.name}.
-        </p>
-        <p className="mt-2 text-body text-muted">
-          {graceDay
-            ? "You chose your first destination less than 24 hours ago, so this switch is free."
-            : "After this, you can switch again in 30 days."}
-        </p>
-      </ConfirmDialog>
+        <AlertDialogContent aria-describedby={undefined}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{`Switch to ${row.name}?`}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <p className="text-body text-ink">
+            Your current plan is archived, read-only, and everything you see becomes about{" "}
+            {row.name}.
+          </p>
+          <p className="mt-2 text-body text-muted">
+            {graceDay
+              ? "You chose your first destination less than 24 hours ago, so this switch is free."
+              : "After this, you can switch again in 30 days."}
+          </p>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={choose.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={choose.isPending}
+              aria-busy={choose.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                switchTo();
+              }}
+            >{`Switch to ${row.name}`}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

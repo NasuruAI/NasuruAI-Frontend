@@ -1,5 +1,26 @@
 "use client";
 
+import { toast } from "sonner";
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
+import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shadcn/ui/tooltip";
 import { Bell, CircleCheck, FileSearch, Plus, Search } from "lucide-react";
 import { useCallback, useState } from "react";
 import {
@@ -9,7 +30,6 @@ import {
   Chip,
   Combobox,
   type ComboboxOption,
-  ConfirmDialog,
   CountBadge,
   EmptyState,
   IconButton,
@@ -18,24 +38,18 @@ import {
   PhoneField,
   type PhoneValue,
   Pill,
-  Popover,
   ProgressBar,
   RadioGroup,
   SegmentedControl,
   Select,
-  Sheet,
   Skeleton,
   SkeletonText,
   Stepper,
   Switch,
-  Tabs,
   TextArea,
   TextField,
   TextLink,
-  ToastProvider,
-  Tooltip,
   Uploader,
-  useToast,
 } from "@/components/ai";
 import { EvidenceGallery } from "./EvidenceGallery";
 
@@ -55,13 +69,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function ToastDemo() {
-  const toast = useToast();
   return (
     <Button
       variant="secondary"
-      onClick={() =>
-        toast({ message: "To-do ticked", action: { label: "Undo", onClick: () => {} } })
-      }
+      onClick={() => toast("To-do ticked", { action: { label: "Undo", onClick: () => {} } })}
     >
       Show a toast
     </Button>
@@ -87,7 +98,7 @@ export function KitGallery() {
   );
 
   return (
-    <ToastProvider>
+    <>
       <Banner
         tone="warning"
         action={
@@ -215,15 +226,21 @@ export function KitGallery() {
 
         <Section title="Tabs, chips and pills">
           <Tabs
-            label="Route detail"
             value={tab}
-            onChange={setTab}
-            tabs={[
-              { value: "requirements", label: "Requirements" },
-              { value: "gaps", label: "Gaps", count: 3 },
-              { value: "guide", label: "Guide" },
-            ]}
-          />
+            onValueChange={(value) => setTab(value as "requirements" | "gaps" | "guide")}
+          >
+            <TabsList variant="line" aria-label="Route detail">
+              <TabsTrigger value="requirements" className="flex-none px-3">
+                Requirements
+              </TabsTrigger>
+              <TabsTrigger value="gaps" className="flex-none px-3">
+                Gaps
+              </TabsTrigger>
+              <TabsTrigger value="guide" className="flex-none px-3">
+                Guide
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
           <div className="flex flex-wrap items-center gap-2">
             <Chip selected>Berlin</Chip>
             <Chip>Munich</Chip>
@@ -242,27 +259,20 @@ export function KitGallery() {
 
         <Section title="Overlays">
           <div className="flex flex-wrap items-center gap-3">
-            <Tooltip content="Trust 92 out of 100, high trust">
-              <Button variant="secondary">Hover or focus me</Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="secondary">Hover or focus me</Button>
+              </TooltipTrigger>
+              <TooltipContent>Trust 92 out of 100, high trust</TooltipContent>
             </Tooltip>
-            <Popover
-              label="Destination"
-              trigger={(props) => (
-                <Button variant="secondary" {...props}>
-                  Germany ▾
-                </Button>
-              )}
-            >
-              {(close) => (
-                <div className="flex flex-col">
-                  <Button variant="tertiary" onClick={close}>
-                    Compare all 7
-                  </Button>
-                  <Button variant="tertiary" onClick={close}>
-                    Switch destination…
-                  </Button>
-                </div>
-              )}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="secondary">Germany ▾</Button>
+              </PopoverTrigger>
+              <PopoverContent aria-label="Destination" className="flex w-56 flex-col p-2">
+                <Button variant="tertiary">Compare all 7</Button>
+                <Button variant="tertiary">Switch destination…</Button>
+              </PopoverContent>
             </Popover>
             <Button variant="secondary" onClick={() => setDialog(true)}>
               Open dialog
@@ -272,23 +282,59 @@ export function KitGallery() {
             </Button>
             <ToastDemo />
           </div>
-          <ConfirmDialog
+          <AlertDialog
             open={dialog}
-            onClose={() => setDialog(false)}
-            onConfirm={() => setDialog(false)}
-            title="Archive your Canada pipeline?"
-            description="You can switch back after 30 days and restore it."
-            confirmLabel="Archive and switch"
-            destructive
-          />
+            onOpenChange={(next) => {
+              if (!next) setDialog(false);
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Archive your Canada pipeline?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  You can switch back after 30 days and restore it.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setDialog(false);
+                  }}
+                >
+                  Archive and switch
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Sheet
             open={sheet}
-            onClose={() => setSheet(false)}
-            title="Filters"
-            footer={<Button onClick={() => setSheet(false)}>Show 1,284 jobs</Button>}
+            onOpenChange={(next) => {
+              if (!next) setSheet(false);
+            }}
           >
-            <Switch label="Salary meets the visa threshold" checked onChange={() => {}} />
-            <Switch label="Show caution jobs (trust 40–59)" checked={false} onChange={() => {}} />
+            <SheetContent
+              side="right"
+              className="w-full gap-0 sm:max-w-[400px]"
+              aria-describedby={undefined}
+            >
+              <SheetHeader className="border-b border-border">
+                <SheetTitle className="font-display text-h3">Filters</SheetTitle>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto px-4 py-4">
+                <Switch label="Salary meets the visa threshold" checked onChange={() => {}} />
+                <Switch
+                  label="Show caution jobs (trust 40–59)"
+                  checked={false}
+                  onChange={() => {}}
+                />
+              </div>
+              <SheetFooter className="flex-row border-t border-border">
+                <Button onClick={() => setSheet(false)}>Show 1,284 jobs</Button>
+              </SheetFooter>
+            </SheetContent>
           </Sheet>
         </Section>
 
@@ -393,6 +439,6 @@ export function KitGallery() {
         </Section>
         <EvidenceGallery />
       </main>
-    </ToastProvider>
+    </>
   );
 }

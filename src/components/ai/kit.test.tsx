@@ -1,6 +1,18 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
+import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import {
@@ -8,19 +20,13 @@ import {
   Checkbox,
   Combobox,
   type ComboboxOption,
-  ConfirmDialog,
   counterTone,
   OTPInput,
   phoneToE164Input,
-  Popover,
   Stepper,
   Switch,
-  Tabs,
   TextArea,
-  TOAST_MS,
-  ToastProvider,
   Uploader,
-  useToast,
 } from ".";
 
 afterEach(() => {
@@ -156,16 +162,19 @@ describe("Combobox", () => {
 function TabsHarness() {
   const [tab, setTab] = useState<"req" | "gaps" | "guide">("req");
   return (
-    <Tabs
-      label="Route detail"
-      value={tab}
-      onChange={setTab}
-      tabs={[
-        { value: "req", label: "Requirements" },
-        { value: "gaps", label: "Gaps", count: 3 },
-        { value: "guide", label: "Guide" },
-      ]}
-    />
+    <Tabs value={tab} onValueChange={(value) => setTab(value as "req" | "gaps" | "guide")}>
+      <TabsList variant="line" aria-label="Route detail">
+        <TabsTrigger value="req" className="flex-none px-3">
+          Requirements
+        </TabsTrigger>
+        <TabsTrigger value="gaps" className="flex-none px-3">
+          Gaps
+        </TabsTrigger>
+        <TabsTrigger value="guide" className="flex-none px-3">
+          Guide
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
   );
 }
 
@@ -194,28 +203,34 @@ function DialogHarness({ onConfirm }: { onConfirm: () => void }) {
       <button type="button" onClick={() => setOpen(true)}>
         Switch destination
       </button>
-      <ConfirmDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={onConfirm}
-        title="Archive your Canada pipeline?"
-        confirmLabel="Archive and switch"
-        destructive
-      />
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent aria-describedby={undefined}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive your Canada pipeline?</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={onConfirm}>
+              Archive and switch
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
 
-describe("ConfirmDialog", () => {
+describe("AlertDialog (confirm)", () => {
   it("opens as a modal, closes on Escape, and returns focus to the trigger", async () => {
     const user = userEvent.setup();
     render(<DialogHarness onConfirm={() => {}} />);
     const trigger = screen.getByRole("button", { name: "Switch destination" });
     await user.click(trigger);
-    const dialog = screen.getByRole("dialog", { name: "Archive your Canada pipeline?" });
-    expect(dialog).toHaveAttribute("open");
-    fireEvent(dialog, new Event("cancel", { cancelable: true }));
-    await waitFor(() => expect(dialog).not.toHaveAttribute("open"));
+    expect(
+      screen.getByRole("alertdialog", { name: "Archive your Canada pipeline?" }),
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
   });
 
@@ -233,15 +248,13 @@ describe("Popover", () => {
   it("closes on Escape and gives focus back to its trigger", async () => {
     const user = userEvent.setup();
     render(
-      <Popover
-        label="Destination"
-        trigger={(props) => (
-          <button type="button" {...props}>
-            Germany
-          </button>
-        )}
-      >
-        <button type="button">Compare all 7</button>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button type="button">Germany</button>
+        </PopoverTrigger>
+        <PopoverContent aria-label="Destination">
+          <button type="button">Compare all 7</button>
+        </PopoverContent>
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Germany" });
@@ -255,46 +268,44 @@ describe("Popover", () => {
 });
 
 function ToastButton({ onUndo }: { onUndo: () => void }) {
-  const toast = useToast();
   return (
     <button
       type="button"
-      onClick={() => toast({ message: "To-do ticked", action: { label: "Undo", onClick: onUndo } })}
+      onClick={() => toast("To-do ticked", { action: { label: "Undo", onClick: onUndo } })}
     >
       Tick
     </button>
   );
 }
 
-describe("Toast", () => {
+describe("Toast (Sonner)", () => {
   const renderToast = (onUndo = vi.fn()) =>
     render(
       <AnnouncerProvider>
-        <ToastProvider>
-          <ToastButton onUndo={onUndo} />
-        </ToastProvider>
+        <ToastButton onUndo={onUndo} />
       </AnnouncerProvider>,
     );
 
-  it("offers Undo and runs it", () => {
+  it("offers Undo and runs it", async () => {
     const onUndo = vi.fn();
     renderToast(onUndo);
     fireEvent.click(screen.getByRole("button", { name: "Tick" }));
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
     expect(onUndo).toHaveBeenCalled();
-    expect(screen.queryByText("To-do ticked")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("To-do ticked")).not.toBeInTheDocument());
   });
 
   it("leaves after 5 seconds, but not while hovered", () => {
     vi.useFakeTimers();
     renderToast();
     fireEvent.click(screen.getByRole("button", { name: "Tick" }));
-    const toast = screen.getByText("To-do ticked").closest("[role=status]") as HTMLElement;
-    fireEvent.mouseEnter(toast);
-    act(() => vi.advanceTimersByTime(TOAST_MS * 2));
+    act(() => vi.advanceTimersByTime(1)); // Sonner renders on the next tick
+    const item = screen.getByText("To-do ticked").closest("li") as HTMLElement;
+    fireEvent.mouseEnter(item);
+    act(() => vi.advanceTimersByTime(10_000));
     expect(screen.getByText("To-do ticked")).toBeInTheDocument();
-    fireEvent.mouseLeave(toast);
-    act(() => vi.advanceTimersByTime(TOAST_MS));
+    fireEvent.mouseLeave(item);
+    act(() => vi.advanceTimersByTime(6_000));
     expect(screen.queryByText("To-do ticked")).not.toBeInTheDocument();
   });
 });

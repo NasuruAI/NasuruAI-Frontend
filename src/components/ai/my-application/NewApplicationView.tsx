@@ -7,15 +7,14 @@ import { ApiError } from "@/lib/api";
 import { useCreateMyApplication } from "@/lib/ai/my-application";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
 import { PageHeader } from "../PageHeader";
-import { useToast } from "../Toast";
 import { ApplyBoardCatalogueCard } from "./ApplyBoardCatalogueCard";
+import { toast } from "sonner";
 
 /** /ai/my-application/new: browse the full programme catalogue (same search and
  * pagination as /ai/programs) and start an application from a programme card. */
 export function NewApplicationView() {
   const router = useRouter();
   const create = useCreateMyApplication();
-  const toast = useToast();
 
   function createApplication(schoolId: string, programmeId: string, intake: string) {
     create.mutate(
@@ -23,12 +22,11 @@ export function NewApplicationView() {
       {
         onSuccess: (application) => router.push(`/ai/my-application/${application.id}`),
         onError: (err) =>
-          toast({
-            message:
-              err instanceof ApiError
-                ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
-                : "We couldn't start this application. Try again.",
-          }),
+          toast.error(
+            err instanceof ApiError
+              ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
+              : "We couldn't start this application. Try again.",
+          ),
       },
     );
   }

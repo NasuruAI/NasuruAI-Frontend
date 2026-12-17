@@ -15,7 +15,6 @@ import {
   upcomingDeadlines,
 } from "@/lib/ai/plan";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ToastProvider } from "../Toast";
 import { ConfirmRequirementDialog } from "./ConfirmRequirementDialog";
 import { RequirementCard } from "./RequirementCard";
 import { shareUrl } from "./ShareDialog";
@@ -68,9 +67,7 @@ function wrap(ui: React.ReactNode, client = makeQueryClient()) {
     client,
     ...render(
       <QueryClientProvider client={client}>
-        <AnnouncerProvider>
-          <ToastProvider>{ui}</ToastProvider>
-        </AnnouncerProvider>
+        <AnnouncerProvider>{ui}</AnnouncerProvider>
       </QueryClientProvider>,
     ),
   };

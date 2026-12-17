@@ -6,6 +6,7 @@ import { Alert, ProgressBar, StatusBadge } from "@/components/ui";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { formatBytes, uploadWithProgress } from "@/lib/upload";
 import type { Checklist, ChecklistItem } from "@/types";
+import { toast } from "sonner";
 
 /**
  * The checklist, grouped by category — the same shape as the spreadsheet
@@ -83,7 +84,7 @@ function ChecklistRow({ item, onChange }: { item: ChecklistItem; onChange: () =>
   const [retrying, setRetrying] = useState("");
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
-  const { announce, toast } = useAnnouncer();
+  const { announce } = useAnnouncer();
 
   const isTask = item.evidence_type === "task";
   const canUpload = !isTask && item.status !== "verified" && item.status !== "waived";
@@ -126,7 +127,7 @@ function ChecklistRow({ item, onChange }: { item: ChecklistItem; onChange: () =>
 
     try {
       await handle.promise;
-      toast(`${item.label} uploaded`, "success");
+      toast.success(`${item.label} uploaded`);
       onChange();
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {

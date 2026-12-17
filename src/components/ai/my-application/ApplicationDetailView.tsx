@@ -15,6 +15,20 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/shadcn/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { ApiError } from "@/lib/api";
 import {
@@ -26,9 +40,8 @@ import type { ChecklistItem, ChecklistItemStatus } from "@/types";
 import { Button } from "../Button";
 import { Chip, Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
+
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
-import { Popover } from "../Popover";
 
 const STATUS_TONE: Record<ChecklistItemStatus, Tone> = {
   verified: "success",
@@ -174,88 +187,95 @@ function UploadDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title={item.label}
-      description="Upload the file this requirement asks for. Our team checks it before it counts as verified."
-      footer={
-        <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{item.label}</DialogTitle>
+          <DialogDescription>
+            Upload the file this requirement asks for. Our team checks it before it counts as
+            verified.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 pb-2">
+          {item.help_text && (
+            <p className="rounded-r-md border border-line bg-sunken p-3 text-body-s text-muted">
+              {item.help_text}
+            </p>
+          )}
+
+          {item.status === "rejected" && item.rejection_reason && (
+            <InlineAlert tone="warning" title="Needs another look">
+              {item.rejection_reason}
+            </InlineAlert>
+          )}
+
+          <label
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              choose(event.dataTransfer.files?.[0]);
+            }}
+            className={cx(
+              "flex cursor-pointer flex-col items-center gap-2 rounded-r-lg border-2 border-dashed px-6 py-8 text-center transition-colors duration-m-fast ease-m",
+              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+              dragging ? "border-accent bg-accent-soft" : "border-field-line hover:bg-sunken",
+            )}
+          >
+            <UploadCloud aria-hidden className="size-8 text-muted" />
+            <span className="font-semibold text-ink">Drag and drop, or choose a file</span>
+            <span className="text-caption text-subtle">
+              {item.accepted_file_types?.length
+                ? `${item.accepted_file_types.join(", ")} · up to ${item.max_file_size_mb}MB`
+                : `Up to ${item.max_file_size_mb}MB`}
+            </span>
+            <input
+              type="file"
+              accept={accept}
+              className="sr-only"
+              onChange={(event) => {
+                choose(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </label>
+
+          {file && (
+            <div className="flex items-center gap-3 rounded-r-md border border-line bg-surface p-3">
+              <FileText aria-hidden className="size-5 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1 truncate font-semibold text-ink">{file.name}</span>
+              <button
+                type="button"
+                onClick={() => setFile(null)}
+                className="text-body-s font-semibold text-accent hover:underline"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="text-body-s text-danger">
+              {error}
+            </p>
+          )}
+        </div>
+        <DialogFooter>
           <Button variant="secondary" onClick={onClose} disabled={upload.isPending}>
             Cancel
           </Button>
           <Button onClick={submit} loading={upload.isPending} disabled={!file}>
             Submit
           </Button>
-        </>
-      }
-    >
-      <div className="space-y-4 pb-2">
-        {item.help_text && (
-          <p className="rounded-r-md border border-line bg-sunken p-3 text-body-s text-muted">
-            {item.help_text}
-          </p>
-        )}
-
-        {item.status === "rejected" && item.rejection_reason && (
-          <InlineAlert tone="warning" title="Needs another look">
-            {item.rejection_reason}
-          </InlineAlert>
-        )}
-
-        <label
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setDragging(false);
-            choose(event.dataTransfer.files?.[0]);
-          }}
-          className={cx(
-            "flex cursor-pointer flex-col items-center gap-2 rounded-r-lg border-2 border-dashed px-6 py-8 text-center transition-colors duration-m-fast ease-m",
-            "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
-            dragging ? "border-accent bg-accent-soft" : "border-field-line hover:bg-sunken",
-          )}
-        >
-          <UploadCloud aria-hidden className="size-8 text-muted" />
-          <span className="font-semibold text-ink">Drag and drop, or choose a file</span>
-          <span className="text-caption text-subtle">
-            {item.accepted_file_types?.length
-              ? `${item.accepted_file_types.join(", ")} · up to ${item.max_file_size_mb}MB`
-              : `Up to ${item.max_file_size_mb}MB`}
-          </span>
-          <input
-            type="file"
-            accept={accept}
-            className="sr-only"
-            onChange={(event) => {
-              choose(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </label>
-
-        {file && (
-          <div className="flex items-center gap-3 rounded-r-md border border-line bg-surface p-3">
-            <FileText aria-hidden className="size-5 shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate font-semibold text-ink">{file.name}</span>
-            <button
-              type="button"
-              onClick={() => setFile(null)}
-              className="text-body-s font-semibold text-accent hover:underline"
-            >
-              Remove
-            </button>
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="text-body-s text-danger">
-            {error}
-          </p>
-        )}
-      </div>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -307,29 +327,24 @@ function ChecklistRow({ item, applicationId }: { item: ChecklistItem; applicatio
           </Button>
         )}
         {download && (
-          <Popover
-            label={`Actions for ${item.label}`}
-            align="end"
-            trigger={({ ref, ...props }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
-                ref={ref}
-                {...props}
+                type="button"
+                aria-label={`Actions for ${item.label}`}
                 className="flex size-9 items-center justify-center rounded-r-sm text-muted hover:bg-sunken"
               >
                 <MoreVertical aria-hidden className="size-4" />
-                <span className="sr-only">Actions for {item.label}</span>
               </button>
-            )}
-          >
-            <a
-              href={download}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-r-sm px-3 py-2 text-body-s font-semibold text-ink hover:bg-sunken"
-            >
-              <Download aria-hidden className="size-4 text-muted" /> View upload
-            </a>
-          </Popover>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <a href={download} target="_blank" rel="noopener noreferrer">
+                  <Download aria-hidden className="text-muted" /> View upload
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 

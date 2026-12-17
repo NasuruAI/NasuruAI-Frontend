@@ -6,14 +6,31 @@
  */
 
 import { Menu, Smartphone } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { quotaLabel, useEntitlements } from "@/lib/ai/shell";
 import { cx } from "../cx";
-import { Sheet } from "../Dialog";
-import { Popover } from "../Popover";
+
+import { GET_THE_APP_CLASS } from "./lazyPlaceholders";
 import { isActive, type NavItem, NAV_MODULES, PRIMARY_MOBILE_ITEMS } from "./nav";
+
+/*
+ * The rail's popover and the "More" sheet load after first paint: the Radix
+ * popper and dialog stacks are ~15 KB gzipped and neither is needed until a tap.
+ * The placeholder is the same button, inert for the moment before it hydrates.
+ */
+const GetTheApp = dynamic(() => import("./GetTheApp").then((m) => m.GetTheApp), {
+  ssr: false,
+  loading: () => (
+    <span aria-hidden className={GET_THE_APP_CLASS}>
+      <Smartphone className="size-5 shrink-0" />
+      <span className="min-w-0 truncate md:sr-only lg:not-sr-only">Get the app</span>
+    </span>
+  ),
+});
+const MoreSheet = dynamic(() => import("./MoreSheet").then((m) => m.MoreSheet), { ssr: false });
 
 /**
  * One destination in the rail. The active page lifts off the tinted rail as a
@@ -73,30 +90,6 @@ export function PlanChip() {
         </span>
       )}
     </Link>
-  );
-}
-
-function GetTheApp() {
-  return (
-    <Popover
-      label="Get the app"
-      trigger={(props) => (
-        <button
-          type="button"
-          {...props}
-          title="Get the app"
-          className="flex h-10 w-full min-w-0 items-center gap-2 rounded-r-md px-2.5 text-body-s font-semibold whitespace-nowrap text-muted hover:bg-surface/70 hover:text-ink md:justify-center lg:justify-start"
-        >
-          <Smartphone aria-hidden className="size-5 shrink-0" />
-          <span className="min-w-0 truncate md:sr-only lg:not-sr-only">Get the app</span>
-        </button>
-      )}
-    >
-      <p className="w-60 p-2 text-body-s text-muted">
-        The Android app is on its way: lighter on data, with offline answer packs. We&apos;ll let
-        you know here when it&apos;s ready.
-      </p>
-    </Popover>
   );
 }
 
@@ -266,14 +259,9 @@ export function BottomTabs() {
         </ul>
       </nav>
 
-      <Sheet
-        open={moreOpen}
-        onClose={() => setMoreOpen(false)}
-        title="Menu"
-        description="Everything in Nasuru AI, in one tap."
-      >
+      <MoreSheet open={moreOpen} onOpenChange={setMoreOpen}>
         <AllSections pathname={pathname} onNavigate={() => setMoreOpen(false)} />
-      </Sheet>
+      </MoreSheet>
     </>
   );
 }

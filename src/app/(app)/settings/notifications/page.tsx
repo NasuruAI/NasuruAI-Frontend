@@ -38,6 +38,7 @@ import {
   type NotificationChannel,
   type PreferenceCentre,
 } from "@/lib/notifications";
+import { toast } from "sonner";
 
 const CHANNEL_HELP: Record<NotificationChannel, string> = {
   email: "Always available. Goes to the address on your account.",
@@ -47,7 +48,7 @@ const CHANNEL_HELP: Record<NotificationChannel, string> = {
 
 export default function NotificationSettingsPage() {
   const { loading, session, handleApiError } = useSession();
-  const { announce, toast } = useAnnouncer();
+  const { announce } = useAnnouncer();
 
   const [data, setData] = useState<PreferenceCentre | null>(null);
   const [error, setError] = useState("");
@@ -103,7 +104,7 @@ export default function NotificationSettingsPage() {
       announce(`${category.label} on ${channel}: ${next ? "on" : "off"}`);
     } catch (err) {
       await reload();
-      toast(err instanceof ApiError ? err.message : "That change didn't save. Try again.", "error");
+      toast.error(err instanceof ApiError ? err.message : "That change didn't save. Try again.");
     } finally {
       setSaving(null);
     }
@@ -268,17 +269,16 @@ function WhatsAppCard({
   data: PreferenceCentre;
   onChanged: () => Promise<void>;
 }) {
-  const { toast } = useAnnouncer();
   const [busy, setBusy] = useState(false);
 
   async function act() {
     setBusy(true);
     try {
       const response = data.whatsapp.opted_in ? await optOutOfWhatsApp() : await optInToWhatsApp();
-      toast(response.detail, "success");
+      toast.success(response.detail);
       await onChanged();
     } catch (err) {
-      toast(err instanceof ApiError ? err.message : "That didn't work. Try again.", "error");
+      toast.error(err instanceof ApiError ? err.message : "That didn't work. Try again.");
     } finally {
       setBusy(false);
     }
@@ -324,7 +324,6 @@ function TelegramCard({
   data: PreferenceCentre;
   onChanged: () => Promise<void>;
 }) {
-  const { toast } = useAnnouncer();
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState("");
 
@@ -337,7 +336,7 @@ function TelegramCard({
       // the explanation of what is about to happen.
       window.open(response.url, "_blank", "noopener,noreferrer");
     } catch (err) {
-      toast(err instanceof ApiError ? err.message : "Couldn't start the connection.", "error");
+      toast.error(err instanceof ApiError ? err.message : "Couldn't start the connection.");
     } finally {
       setBusy(false);
     }
@@ -348,10 +347,10 @@ function TelegramCard({
     try {
       await disconnectTelegram();
       setLink("");
-      toast("Telegram is disconnected.", "success");
+      toast.success("Telegram is disconnected.");
       await onChanged();
     } catch {
-      toast("That didn't work. Try again.", "error");
+      toast.error("That didn't work. Try again.");
     } finally {
       setBusy(false);
     }
@@ -425,7 +424,6 @@ function QuietHours({
   data: PreferenceCentre;
   onChanged: () => Promise<void>;
 }) {
-  const { toast } = useAnnouncer();
   const [start, setStart] = useState(data.quiet_hours.start?.slice(0, 5) ?? "");
   const [end, setEnd] = useState(data.quiet_hours.end?.slice(0, 5) ?? "");
   const [busy, setBusy] = useState(false);
@@ -434,10 +432,10 @@ function QuietHours({
     setBusy(true);
     try {
       await setQuietHours(nextStart || null, nextEnd || null);
-      toast(nextStart && nextEnd ? "Quiet hours saved." : "Quiet hours turned off.", "success");
+      toast.success(nextStart && nextEnd ? "Quiet hours saved." : "Quiet hours turned off.");
       await onChanged();
     } catch {
-      toast("That didn't save. Try again.", "error");
+      toast.error("That didn't save. Try again.");
     } finally {
       setBusy(false);
     }

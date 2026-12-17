@@ -8,10 +8,18 @@
  */
 
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import type { ConfirmedVia, Todo } from "@/lib/ai/plan";
 import { Button } from "../Button";
 import { RadioGroup } from "../choice";
-import { Dialog } from "../Dialog";
+
 import { TextArea } from "../fields";
 import { InlineAlert } from "../feedback";
 import { EvidencePicker } from "./EvidencePicker";
@@ -55,74 +63,78 @@ export function ConfirmRequirementDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title="Confirm you have this"
-      description={todo.title}
-      footer={
-        <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Confirm you have this</DialogTitle>
+          <DialogDescription>{todo.title}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <InlineAlert tone="info" title="This is your own record">
+            Nasuru doesn&apos;t review it. Confirming says you genuinely have this — it&apos;s what
+            your plan and your family&apos;s view will show.
+          </InlineAlert>
+
+          <RadioGroup
+            legend="How can you back this?"
+            value={via}
+            onChange={(value) => {
+              setVia(value);
+              setTouched(false);
+            }}
+            options={[
+              {
+                value: "document",
+                label: "Attach a document",
+                description: "Point to a file in your vault — the strongest proof.",
+              },
+              {
+                value: "self",
+                label: "I confirm I have this",
+                description: "No file to hand — your explicit confirmation, kept with the date.",
+              },
+            ]}
+          />
+
+          {via === "document" && (
+            <EvidencePicker
+              value={documentId}
+              onChange={(id) => {
+                setDocumentId(id);
+                setTouched(false);
+              }}
+            />
+          )}
+
+          {touched && needsDocument && (
+            <InlineAlert
+              tone="warning"
+              title="Choose a document to attach, or switch to confirming it yourself."
+            />
+          )}
+
+          <TextArea
+            label="Add a note"
+            optional
+            rows={2}
+            maxChars={300}
+            value={note}
+            onChange={(event) => setNote(event.target.value.slice(0, 300))}
+            helper='e.g. "Offer from Siemens, starts March 2027".'
+          />
+        </div>
+        <DialogFooter>
           <Button variant="tertiary" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={pending} onClick={submit}>
             {via === "document" ? "Attach and confirm" : "Confirm I have this"}
           </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        <InlineAlert tone="info" title="This is your own record">
-          Nasuru doesn&apos;t review it. Confirming says you genuinely have this — it&apos;s what
-          your plan and your family&apos;s view will show.
-        </InlineAlert>
-
-        <RadioGroup
-          legend="How can you back this?"
-          value={via}
-          onChange={(value) => {
-            setVia(value);
-            setTouched(false);
-          }}
-          options={[
-            {
-              value: "document",
-              label: "Attach a document",
-              description: "Point to a file in your vault — the strongest proof.",
-            },
-            {
-              value: "self",
-              label: "I confirm I have this",
-              description: "No file to hand — your explicit confirmation, kept with the date.",
-            },
-          ]}
-        />
-
-        {via === "document" && (
-          <EvidencePicker
-            value={documentId}
-            onChange={(id) => {
-              setDocumentId(id);
-              setTouched(false);
-            }}
-          />
-        )}
-
-        {touched && needsDocument && (
-          <InlineAlert
-            tone="warning"
-            title="Choose a document to attach, or switch to confirming it yourself."
-          />
-        )}
-
-        <TextArea
-          label="Add a note"
-          optional
-          rows={2}
-          maxChars={300}
-          value={note}
-          onChange={(event) => setNote(event.target.value.slice(0, 300))}
-          helper='e.g. "Offer from Siemens, starts March 2027".'
-        />
-      </div>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

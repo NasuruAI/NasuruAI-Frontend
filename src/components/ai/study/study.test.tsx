@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
@@ -12,7 +13,6 @@ import {
   type ProgrammeResult,
   scholarshipValueText,
 } from "@/lib/ai/study";
-import { ToastProvider } from "../Toast";
 import { DeadlinesView } from "./DeadlinesView";
 import { FeaturedScholarshipPopup } from "./FeaturedScholarshipPopup";
 import { ProgrammeDetailView } from "./ProgrammeDetailView";
@@ -48,9 +48,7 @@ afterEach(() => vi.resetAllMocks());
 function wrap(children: React.ReactNode) {
   return (
     <QueryClientProvider client={makeQueryClient()}>
-      <AnnouncerProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AnnouncerProvider>
+      <AnnouncerProvider>{children}</AnnouncerProvider>
     </QueryClientProvider>
   );
 }
@@ -278,7 +276,7 @@ describe("ProgrammeSearchView", () => {
     render(wrap(<ProgrammeSearchView />));
 
     // The catalogue lives under its own tab, not stacked below the ranked results.
-    fireEvent.click(screen.getByRole("tab", { name: "All programmes" }));
+    await userEvent.click(screen.getByRole("tab", { name: "All programmes" }));
     expect(await screen.findByRole("heading", { name: "Catalogue-only programme" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "All programmes" })).toBeVisible();
   });
@@ -349,7 +347,7 @@ describe("ProgrammeDetailView", () => {
     render(wrap(<ProgrammeDetailView id="p1" />));
     expect(await screen.findByText("MSc Data Science p1")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Can I get in?" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Can I get in?" }));
     expect(await screen.findByText("UK class: Upper second or equivalent")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Add to board" }));
@@ -369,7 +367,7 @@ describe("ProgrammeDetailView", () => {
     const send = screen.getByRole("button", { name: "Send to the agency" });
     fireEvent.click(send);
     expect(api.POST).not.toHaveBeenCalled();
-    expect(screen.getByText("Read and agree to the disclosure first.")).toBeInTheDocument();
+    expect(await screen.findByText("Read and agree to the disclosure first.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(send);

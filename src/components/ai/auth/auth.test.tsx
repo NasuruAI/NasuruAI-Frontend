@@ -169,7 +169,10 @@ describe("PhoneFlow", () => {
       fireEvent.click(screen.getByRole("button", { name: "Send code" }));
     });
     expect(
-      await screen.findByText(/Try again in 2:05/, { selector: '[aria-hidden="true"]' }),
+      // The site-wide toast (Sonner) carries the wait, not just the form.
+      await screen.findByText(/Try again in 2:05/, {
+        selector: "[data-sonner-toast] [data-title]",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send code" })).toBeDisabled();
   });

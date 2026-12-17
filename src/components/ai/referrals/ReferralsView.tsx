@@ -2,16 +2,23 @@
 
 import { Check, Copy, Gift } from "lucide-react";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { ApiError } from "@/lib/api";
 import { useReferrals, useRequestPayout } from "@/lib/ai/referrals";
 import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
+
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TextField } from "../fields";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 const REWARD_TONE: Record<string, Tone> = {
   pending: "info",
@@ -35,7 +42,6 @@ const EVENT_LABEL: Record<string, string> = {
 
 function PayoutDialog({ onClose }: { onClose: () => void }) {
   const payout = useRequestPayout();
-  const toast = useToast();
   const [form, setForm] = useState({ bank_name: "", account_number: "", account_name: "" });
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +50,7 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
     payout.mutate(form, {
       onSuccess: () => {
         onClose();
-        toast({ message: "Payout requested." });
+        toast("Payout requested.");
       },
       onError: (err) =>
         setError(
@@ -58,49 +64,53 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       open
-      onClose={onClose}
-      title="Payout details"
-      footer={
-        <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>Payout details</DialogTitle>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
+          }}
+          className="space-y-4 pb-2"
+        >
+          {error && <InlineAlert tone="danger" title={error} />}
+          <TextField
+            label="Bank"
+            required
+            value={form.bank_name}
+            onChange={(event) => setForm({ ...form, bank_name: event.target.value })}
+          />
+          <TextField
+            label="Account number"
+            required
+            inputMode="numeric"
+            pattern="\d{10}"
+            helper="10 digits."
+            value={form.account_number}
+            onChange={(event) => setForm({ ...form, account_number: event.target.value })}
+          />
+          <TextField
+            label="Account name"
+            required
+            value={form.account_name}
+            onChange={(event) => setForm({ ...form, account_name: event.target.value })}
+          />
+        </form>
+        <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={payout.isPending} onClick={submit}>
             Request payout
           </Button>
-        </>
-      }
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="space-y-4 pb-2"
-      >
-        {error && <InlineAlert tone="danger" title={error} />}
-        <TextField
-          label="Bank"
-          required
-          value={form.bank_name}
-          onChange={(event) => setForm({ ...form, bank_name: event.target.value })}
-        />
-        <TextField
-          label="Account number"
-          required
-          inputMode="numeric"
-          pattern="\d{10}"
-          helper="10 digits."
-          value={form.account_number}
-          onChange={(event) => setForm({ ...form, account_number: event.target.value })}
-        />
-        <TextField
-          label="Account name"
-          required
-          value={form.account_name}
-          onChange={(event) => setForm({ ...form, account_name: event.target.value })}
-        />
-      </form>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
