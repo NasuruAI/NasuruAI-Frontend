@@ -186,8 +186,15 @@
  * shadcn/ui token bridge. These map shadcn's semantic variables onto the
  * Nasuru tokens declared above. Because each points at a token that already
  * flips between light and dark, the whole shadcn surface follows the theme
- * with no second definition needed. Conflicting names (`muted`, `accent`) are
- * intentionally left to the existing kit; the sidebar runs on `--sidebar-*`.
+ * with no second definition needed.
+ *
+ * Two names collide and keep their Nasuru meaning: `accent` is the brand red and
+ * `muted` is a text colour. shadcn's "subtle hover/fill" role, which upstream
+ * spells `bg-accent` / `bg-muted`, is `bg-secondary` (our sunken surface) here.
+ * Components in src/components/shadcn/ui must also never use `dark:` — the
+ * tokens flip underneath. tokens.test.ts there enforces both rules on every
+ * component, including ones added later with `npx shadcn add`. The sidebar runs
+ * on `--sidebar-*`.
  */
 :root {
   /* Larger radius to match the travel brand's soft, rounded cards and controls.
