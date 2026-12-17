@@ -1,7 +1,9 @@
 "use client";
 
 import { toast } from "sonner";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shadcn/ui/tooltip";
 import { Bell, CircleCheck, FileSearch, Plus, Search } from "lucide-react";
 import { useCallback, useState } from "react";
 import {
@@ -20,7 +22,6 @@ import {
   PhoneField,
   type PhoneValue,
   Pill,
-  Popover,
   ProgressBar,
   RadioGroup,
   SegmentedControl,
@@ -33,7 +34,6 @@ import {
   TextArea,
   TextField,
   TextLink,
-  Tooltip,
   Uploader,
 } from "@/components/ai";
 import { EvidenceGallery } from "./EvidenceGallery";
@@ -244,27 +244,20 @@ export function KitGallery() {
 
         <Section title="Overlays">
           <div className="flex flex-wrap items-center gap-3">
-            <Tooltip content="Trust 92 out of 100, high trust">
-              <Button variant="secondary">Hover or focus me</Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="secondary">Hover or focus me</Button>
+              </TooltipTrigger>
+              <TooltipContent>Trust 92 out of 100, high trust</TooltipContent>
             </Tooltip>
-            <Popover
-              label="Destination"
-              trigger={(props) => (
-                <Button variant="secondary" {...props}>
-                  Germany ▾
-                </Button>
-              )}
-            >
-              {(close) => (
-                <div className="flex flex-col">
-                  <Button variant="tertiary" onClick={close}>
-                    Compare all 7
-                  </Button>
-                  <Button variant="tertiary" onClick={close}>
-                    Switch destination…
-                  </Button>
-                </div>
-              )}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="secondary">Germany ▾</Button>
+              </PopoverTrigger>
+              <PopoverContent aria-label="Destination" className="flex w-56 flex-col p-2">
+                <Button variant="tertiary">Compare all 7</Button>
+                <Button variant="tertiary">Switch destination…</Button>
+              </PopoverContent>
             </Popover>
             <Button variant="secondary" onClick={() => setDialog(true)}>
               Open dialog

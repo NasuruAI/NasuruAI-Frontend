@@ -24,6 +24,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/shadcn/ui/sonner";
+import { TooltipProvider } from "@/components/shadcn/ui/tooltip";
 import { API_ERROR_TOAST_EVENT } from "@/lib/api";
 
 type Tone = "info" | "success" | "error";
@@ -64,7 +65,8 @@ export function AnnouncerProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AnnouncerContext.Provider value={value}>
-      {children}
+      {/* One provider for every shadcn Tooltip, so tooltips share open delays. */}
+      <TooltipProvider>{children}</TooltipProvider>
 
       {/* Always mounted, never conditionally rendered. */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">

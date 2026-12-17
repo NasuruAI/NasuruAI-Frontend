@@ -10,13 +10,19 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/shadcn/ui/dropdown-menu";
 import { ApiError } from "@/lib/api";
 import { DESTINATIONS, useChooseDestination, useDestination } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
 import { Dialog } from "../Dialog";
 import { COUNTRY_NAMES, Flag } from "../Flag";
 import { InlineAlert } from "../feedback";
-import { Popover } from "../Popover";
 import { RadioGroup } from "../choice";
 import { cx } from "../cx";
 
@@ -45,12 +51,10 @@ export function DestinationSwitcher({ compact = false }: { compact?: boolean }) 
 
   return (
     <>
-      <Popover
-        label="Destination"
-        trigger={(props) => (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
           <button
             type="button"
-            {...props}
             className="inline-flex h-10 items-center gap-2 rounded-r-md px-2 text-body font-semibold text-ink hover:bg-sunken"
           >
             <Flag country={active} />
@@ -58,37 +62,25 @@ export function DestinationSwitcher({ compact = false }: { compact?: boolean }) 
             <span className="sr-only">: change destination</span>
             <ChevronDown aria-hidden className="size-4 text-muted" />
           </button>
-        )}
-      >
-        {(close) => (
-          <div className="w-64">
-            <p className="px-2 pt-1 pb-2 text-caption text-muted">
-              Your destination is <strong className="text-ink">{COUNTRY_NAMES[active]}</strong>.
-              Everything you see is about it.
-            </p>
-            <Link
-              href="/ai/compare"
-              onClick={close}
-              className="block rounded-r-sm px-2 py-2 text-body font-semibold text-ink hover:bg-sunken"
-            >
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuLabel className="text-caption font-normal text-muted">
+            Your destination is <strong className="text-ink">{COUNTRY_NAMES[active]}</strong>.
+            Everything you see is about it.
+          </DropdownMenuLabel>
+          <DropdownMenuItem asChild>
+            <Link href="/ai/compare" className="flex-col items-start gap-0 font-semibold">
               Compare all 7
-              <span className="block text-caption font-normal text-muted">
+              <span className="text-caption font-normal text-muted">
                 Free. Doesn&apos;t switch anything.
               </span>
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                close();
-                setSwitching(true);
-              }}
-              className="block w-full rounded-r-sm px-2 py-2 text-left text-body font-semibold text-ink hover:bg-sunken"
-            >
-              Switch destination…
-            </button>
-          </div>
-        )}
-      </Popover>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="font-semibold" onSelect={() => setSwitching(true)}>
+            Switch destination…
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <SwitchDialog
         open={switching}
         onClose={() => setSwitching(false)}

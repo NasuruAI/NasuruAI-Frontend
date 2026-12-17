@@ -15,11 +15,20 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/shadcn/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { inboxGroup, type InboxItem, useInbox, useMarkAllRead } from "@/lib/ai/shell";
 import { Button } from "../Button";
 import { CountBadge } from "../Chip";
-import { Popover } from "../Popover";
 import { cx } from "../cx";
 
 function relative(createdAt: string): string {
@@ -32,6 +41,7 @@ function relative(createdAt: string): string {
 }
 
 export function NotificationsBell() {
+  const [open, setOpen] = useState(false);
   const { data } = useInbox();
   const markAll = useMarkAllRead();
   const unread = data?.unread ?? 0;
@@ -41,13 +51,10 @@ export function NotificationsBell() {
     .filter((group) => group.items.length > 0);
 
   return (
-    <Popover
-      label="Notifications"
-      align="end"
-      trigger={(props) => (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
         <button
           type="button"
-          {...props}
           aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
           className="relative inline-flex size-11 items-center justify-center rounded-r-md text-ink hover:bg-sunken"
         >
@@ -58,9 +65,8 @@ export function NotificationsBell() {
             </span>
           )}
         </button>
-      )}
-    >
-      {(close) => (
+      </PopoverTrigger>
+      <PopoverContent align="end" aria-label="Notifications" className="w-auto p-2">
         <div className="w-80 max-w-[calc(100vw-2rem)]">
           <div className="flex items-center justify-between px-2 pb-2">
             <h2 className="font-display text-h4">Notifications</h2>
@@ -89,7 +95,7 @@ export function NotificationsBell() {
                   <ul>
                     {group.items.map((item) => (
                       <li key={item.id}>
-                        <NotificationRow item={item} onOpen={close} />
+                        <NotificationRow item={item} onOpen={() => setOpen(false)} />
                       </li>
                     ))}
                   </ul>
@@ -98,7 +104,7 @@ export function NotificationsBell() {
             </div>
           )}
         </div>
-      )}
+      </PopoverContent>
     </Popover>
   );
 }
@@ -153,13 +159,10 @@ export function AvatarMenu() {
   const { session, signOut } = useSession();
   const user = session?.user;
   return (
-    <Popover
-      label="Account"
-      align="end"
-      trigger={(props) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <button
           type="button"
-          {...props}
           aria-label="Account menu"
           className="inline-flex size-11 items-center justify-center rounded-full"
         >
@@ -167,45 +170,33 @@ export function AvatarMenu() {
             {initials(user?.first_name, user?.last_name, user?.email ?? user?.phone_e164)}
           </span>
         </button>
-      )}
-    >
-      {(close) => (
-        <div className="w-60">
-          {user && (
-            <p className="border-b border-line px-2 pb-2 text-body-s">
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        {user && (
+          <>
+            <DropdownMenuLabel className="text-body-s font-normal">
               <span className="block font-semibold text-ink">
                 {user.full_name || "Your account"}
               </span>
               <span className="block truncate text-muted">{user.email ?? user.phone_e164}</span>
-            </p>
-          )}
-          <ul className="py-1">
-            {MENU.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={close}
-                  className="flex items-center gap-3 rounded-r-sm px-2 py-2 text-body text-ink hover:bg-sunken"
-                >
-                  <Icon aria-hidden className="size-4 text-muted" />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            onClick={() => {
-              close();
-              signOut();
-            }}
-            className="flex w-full items-center gap-3 rounded-r-sm border-t border-line px-2 py-2 text-left text-body text-ink hover:bg-sunken"
-          >
-            <LogOut aria-hidden className="size-4 text-muted" />
-            Sign out
-          </button>
-        </div>
-      )}
-    </Popover>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        {MENU.map(({ href, label, icon: Icon }) => (
+          <DropdownMenuItem key={href} asChild>
+            <Link href={href} className="text-body">
+              <Icon aria-hidden className="text-muted" />
+              {label}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="text-body" onSelect={() => signOut()}>
+          <LogOut aria-hidden className="text-muted" />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

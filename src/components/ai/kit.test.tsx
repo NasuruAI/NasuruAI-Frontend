@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
@@ -14,7 +15,6 @@ import {
   counterTone,
   OTPInput,
   phoneToE164Input,
-  Popover,
   Stepper,
   Switch,
   TextArea,
@@ -234,15 +234,13 @@ describe("Popover", () => {
   it("closes on Escape and gives focus back to its trigger", async () => {
     const user = userEvent.setup();
     render(
-      <Popover
-        label="Destination"
-        trigger={(props) => (
-          <button type="button" {...props}>
-            Germany
-          </button>
-        )}
-      >
-        <button type="button">Compare all 7</button>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button type="button">Germany</button>
+        </PopoverTrigger>
+        <PopoverContent aria-label="Destination">
+          <button type="button">Compare all 7</button>
+        </PopoverContent>
       </Popover>,
     );
     const trigger = screen.getByRole("button", { name: "Germany" });

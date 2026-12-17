@@ -15,6 +15,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/shadcn/ui/dropdown-menu";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { ApiError } from "@/lib/api";
 import {
@@ -28,7 +34,6 @@ import { Chip, Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
 import { Dialog } from "../Dialog";
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
-import { Popover } from "../Popover";
 
 const STATUS_TONE: Record<ChecklistItemStatus, Tone> = {
   verified: "success",
@@ -307,29 +312,24 @@ function ChecklistRow({ item, applicationId }: { item: ChecklistItem; applicatio
           </Button>
         )}
         {download && (
-          <Popover
-            label={`Actions for ${item.label}`}
-            align="end"
-            trigger={({ ref, ...props }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
-                ref={ref}
-                {...props}
+                type="button"
+                aria-label={`Actions for ${item.label}`}
                 className="flex size-9 items-center justify-center rounded-r-sm text-muted hover:bg-sunken"
               >
                 <MoreVertical aria-hidden className="size-4" />
-                <span className="sr-only">Actions for {item.label}</span>
               </button>
-            )}
-          >
-            <a
-              href={download}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-r-sm px-3 py-2 text-body-s font-semibold text-ink hover:bg-sunken"
-            >
-              <Download aria-hidden className="size-4 text-muted" /> View upload
-            </a>
-          </Popover>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <a href={download} target="_blank" rel="noopener noreferrer">
+                  <Download aria-hidden className="text-muted" /> View upload
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
