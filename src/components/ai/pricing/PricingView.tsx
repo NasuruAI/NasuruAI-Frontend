@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/shadcn/ui/toggle-group";
 import { type BillingPeriod, type Plan, usePlans } from "@/lib/ai/account";
 import { ButtonLink } from "../Button";
 import { formatNaira } from "../evidence/format";
@@ -82,27 +83,25 @@ export function PricingView() {
         {/* Period toggle */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <span className="text-sm font-semibold text-muted">Billing period</span>
-          <div
-            role="tablist"
+          <ToggleGroup
+            type="single"
             aria-label="Billing period"
-            className="inline-flex rounded-full border border-line bg-sunken p-1"
+            value={period}
+            // A single-select group can be emptied by clicking the active item;
+            // a billing period must always be chosen, so ignore that.
+            onValueChange={(value) => value && setPeriod(value as BillingPeriod)}
+            className="rounded-full border border-line bg-sunken p-1"
           >
             {PERIODS.map((p) => (
-              <button
+              <ToggleGroupItem
                 key={p.value}
-                role="tab"
-                aria-selected={period === p.value}
-                onClick={() => setPeriod(p.value)}
-                className={
-                  period === p.value
-                    ? "rounded-full bg-accent px-4 py-2 text-body-s font-semibold text-on-accent shadow-e1"
-                    : "rounded-full px-4 py-2 text-body-s font-semibold text-muted transition hover:text-ink"
-                }
+                value={p.value}
+                className="h-9 rounded-full px-4 text-body-s font-semibold data-[state=on]:shadow-e1"
               >
                 {p.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </div>
 
         {plans.isError ? (

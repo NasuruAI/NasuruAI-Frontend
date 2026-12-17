@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
+import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { Bell, CircleCheck, FileSearch, Plus, Search } from "lucide-react";
 import { useCallback, useState } from "react";
 import {
@@ -29,7 +30,6 @@ import {
   SkeletonText,
   Stepper,
   Switch,
-  Tabs,
   TextArea,
   TextField,
   TextLink,
@@ -211,15 +211,21 @@ export function KitGallery() {
 
         <Section title="Tabs, chips and pills">
           <Tabs
-            label="Route detail"
             value={tab}
-            onChange={setTab}
-            tabs={[
-              { value: "requirements", label: "Requirements" },
-              { value: "gaps", label: "Gaps", count: 3 },
-              { value: "guide", label: "Guide" },
-            ]}
-          />
+            onValueChange={(value) => setTab(value as "requirements" | "gaps" | "guide")}
+          >
+            <TabsList variant="line" aria-label="Route detail">
+              <TabsTrigger value="requirements" className="flex-none px-3">
+                Requirements
+              </TabsTrigger>
+              <TabsTrigger value="gaps" className="flex-none px-3">
+                Gaps
+              </TabsTrigger>
+              <TabsTrigger value="guide" className="flex-none px-3">
+                Guide
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
           <div className="flex flex-wrap items-center gap-2">
             <Chip selected>Berlin</Chip>
             <Chip>Munich</Chip>

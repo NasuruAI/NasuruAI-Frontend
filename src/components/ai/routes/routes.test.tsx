@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import { ai } from "@/lib/ai/client";
@@ -309,7 +310,7 @@ describe("RouteView", () => {
     api.GET.mockImplementation((path: string, options: unknown) =>
       path.includes("/guide/answers/") ? ok(answered) : base(path, options),
     );
-    fireEvent.click(await screen.findByRole("tab", { name: "Guide" }));
+    await userEvent.click(await screen.findByRole("tab", { name: "Guide" }));
     // The Q&A now lives in a sheet opened by a persistent trigger.
     fireEvent.click(screen.getByRole("button", { name: "Ask about this route" }));
     fireEvent.change(screen.getByLabelText("Your question"), {
@@ -335,7 +336,7 @@ describe("RouteView", () => {
   it("adds a gap to the plan under its route's key", async () => {
     api.POST.mockImplementation(() => ok({ id: "t1", key: "added:de-blue-card:offer" }, 201));
     renderRoute();
-    fireEvent.click(await screen.findByRole("tab", { name: /Gaps/ }));
+    await userEvent.click(await screen.findByRole("tab", { name: /Gaps/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Add to plan" }));
     await waitFor(() => expect(api.POST).toHaveBeenCalled());
     const [path, options] = api.POST.mock.calls[0];

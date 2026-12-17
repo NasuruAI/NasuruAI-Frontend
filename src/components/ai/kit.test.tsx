@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
 import {
@@ -16,7 +17,6 @@ import {
   Popover,
   Stepper,
   Switch,
-  Tabs,
   TextArea,
   Uploader,
 } from ".";
@@ -154,16 +154,19 @@ describe("Combobox", () => {
 function TabsHarness() {
   const [tab, setTab] = useState<"req" | "gaps" | "guide">("req");
   return (
-    <Tabs
-      label="Route detail"
-      value={tab}
-      onChange={setTab}
-      tabs={[
-        { value: "req", label: "Requirements" },
-        { value: "gaps", label: "Gaps", count: 3 },
-        { value: "guide", label: "Guide" },
-      ]}
-    />
+    <Tabs value={tab} onValueChange={(value) => setTab(value as "req" | "gaps" | "guide")}>
+      <TabsList variant="line" aria-label="Route detail">
+        <TabsTrigger value="req" className="flex-none px-3">
+          Requirements
+        </TabsTrigger>
+        <TabsTrigger value="gaps" className="flex-none px-3">
+          Gaps
+        </TabsTrigger>
+        <TabsTrigger value="guide" className="flex-none px-3">
+          Guide
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
   );
 }
 

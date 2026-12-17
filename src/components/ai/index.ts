@@ -26,7 +26,6 @@ export {
 export { Checkbox, RadioGroup, Switch, SegmentedControl, type RadioOption } from "./choice";
 export { Select, Combobox, type ComboboxOption } from "./Select";
 export { OTPInput } from "./OTPInput";
-export { Tabs, TabPanel, type TabItem } from "./Tabs";
 export { Pill, Chip, CountBadge, type Tone } from "./Chip";
 export { Tooltip, Popover } from "./Popover";
 export { Dialog, ConfirmDialog, Sheet } from "./Dialog";

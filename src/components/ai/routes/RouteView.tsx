@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { ApiError } from "@/lib/api";
 import { usePlan } from "@/lib/ai/plan";
 import {
@@ -31,7 +32,6 @@ import { formatDate } from "../evidence/format";
 import { DiffView, SourceLine } from "../evidence/Source";
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TabPanel, Tabs } from "../Tabs";
 import { toast } from "sonner";
 
 type Tab = "requirements" | "gaps" | "checklist" | "guide" | "changes";
@@ -442,33 +442,48 @@ export function RouteView({ code }: { code: string }) {
         )}
       </header>
 
-      <Tabs
-        id="route"
-        label="Route details"
-        tabs={tabs}
-        value={tab}
-        onChange={setTab}
-        className="mb-6"
-      />
-      <TabPanel tabsId="route" value={tab}>
-        {tab === "requirements" && (
+      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-6">
+        <TabsList
+          variant="line"
+          aria-label="Route details"
+          className="w-full justify-start overflow-x-auto border-b border-border"
+        >
+          {tabs.map((item) => (
+            <TabsTrigger key={item.value} value={item.value} className="flex-none px-3">
+              {item.label}
+              {item.count !== undefined && (
+                <span className="rounded-full bg-secondary px-2 text-caption font-semibold text-muted tabular-nums">
+                  {item.count}
+                </span>
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="requirements">
           <Requirements
             trace={trace}
             rules={(info.requirements ?? []) as unknown as PublicRule[]}
           />
-        )}
-        {tab === "gaps" &&
-          (result ? (
+        </TabsContent>
+        <TabsContent value="gaps">
+          {result ? (
             <Gaps code={code} gaps={gaps} status={result.status} />
           ) : (
             <p className="text-body text-muted">
               Gaps are worked out for routes in your destination.
             </p>
-          ))}
-        {tab === "checklist" && <ChecklistPanel code={code} />}
-        {tab === "guide" && <GuideQA code={code} summary={info.summary} />}
-        {tab === "changes" && <Changes code={code} />}
-      </TabPanel>
+          )}
+        </TabsContent>
+        <TabsContent value="checklist">
+          <ChecklistPanel code={code} />
+        </TabsContent>
+        <TabsContent value="guide">
+          <GuideQA code={code} summary={info.summary} />
+        </TabsContent>
+        <TabsContent value="changes">
+          <Changes code={code} />
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
