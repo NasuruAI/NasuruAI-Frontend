@@ -1,6 +1,23 @@
 "use client";
 
 import { toast } from "sonner";
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shadcn/ui/tooltip";
@@ -13,7 +30,6 @@ import {
   Chip,
   Combobox,
   type ComboboxOption,
-  ConfirmDialog,
   CountBadge,
   EmptyState,
   IconButton,
@@ -26,7 +42,6 @@ import {
   RadioGroup,
   SegmentedControl,
   Select,
-  Sheet,
   Skeleton,
   SkeletonText,
   Stepper,
@@ -267,23 +282,59 @@ export function KitGallery() {
             </Button>
             <ToastDemo />
           </div>
-          <ConfirmDialog
+          <AlertDialog
             open={dialog}
-            onClose={() => setDialog(false)}
-            onConfirm={() => setDialog(false)}
-            title="Archive your Canada pipeline?"
-            description="You can switch back after 30 days and restore it."
-            confirmLabel="Archive and switch"
-            destructive
-          />
+            onOpenChange={(next) => {
+              if (!next) setDialog(false);
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Archive your Canada pipeline?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  You can switch back after 30 days and restore it.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setDialog(false);
+                  }}
+                >
+                  Archive and switch
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Sheet
             open={sheet}
-            onClose={() => setSheet(false)}
-            title="Filters"
-            footer={<Button onClick={() => setSheet(false)}>Show 1,284 jobs</Button>}
+            onOpenChange={(next) => {
+              if (!next) setSheet(false);
+            }}
           >
-            <Switch label="Salary meets the visa threshold" checked onChange={() => {}} />
-            <Switch label="Show caution jobs (trust 40–59)" checked={false} onChange={() => {}} />
+            <SheetContent
+              side="right"
+              className="w-full gap-0 sm:max-w-[400px]"
+              aria-describedby={undefined}
+            >
+              <SheetHeader className="border-b border-border">
+                <SheetTitle className="font-display text-h3">Filters</SheetTitle>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto px-4 py-4">
+                <Switch label="Salary meets the visa threshold" checked onChange={() => {}} />
+                <Switch
+                  label="Show caution jobs (trust 40–59)"
+                  checked={false}
+                  onChange={() => {}}
+                />
+              </div>
+              <SheetFooter className="flex-row border-t border-border">
+                <Button onClick={() => setSheet(false)}>Show 1,284 jobs</Button>
+              </SheetFooter>
+            </SheetContent>
           </Sheet>
         </Section>
 

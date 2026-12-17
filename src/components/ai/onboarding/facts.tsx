@@ -7,12 +7,20 @@
  */
 
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { ApiError } from "@/lib/api";
 import { countries } from "@/lib/ai/countries";
 import { type FactKind, type ProfileFact, useAddFact, useFactAction } from "@/lib/ai/onboarding";
 import { Button } from "../Button";
 import { Checkbox } from "../choice";
-import { Dialog } from "../Dialog";
+
 import { InlineAlert } from "../feedback";
 import { TextField } from "../fields";
 import { Select } from "../Select";
@@ -265,95 +273,102 @@ export function FactEditor({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title={fact ? `Edit: ${KIND_LABEL[kind].toLowerCase()}` : "Add something we missed"}
-      description={
-        fact ? "Saving an edit confirms it." : "What you add here is used straight away."
-      }
-      footer={
-        <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {fact ? `Edit: ${KIND_LABEL[kind].toLowerCase()}` : "Add something we missed"}
+          </DialogTitle>
+          <DialogDescription>
+            {fact ? "Saving an edit confirms it." : "What you add here is used straight away."}
+          </DialogDescription>
+        </DialogHeader>
+        <form id="fact-editor" noValidate onSubmit={save} className="space-y-4">
+          {error && <InlineAlert tone="danger" title={error} />}
+          {!fact && (
+            <Select
+              label="What is it?"
+              options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))}
+              value={kind}
+              onChange={(event) => {
+                setKind(event.target.value as FactKind);
+                setData({});
+                setMissing([]);
+              }}
+            />
+          )}
+          {fields.map((field) => {
+            const value = data[field.key];
+            const set = (next: unknown) =>
+              setData((current) => ({ ...current, [field.key]: next }));
+            const fieldError = missing.includes(field.key)
+              ? `Enter the ${field.label.toLowerCase()}.`
+              : undefined;
+            if (field.kind === "check") {
+              return (
+                <Checkbox
+                  key={field.key}
+                  label={field.label}
+                  checked={Boolean(value)}
+                  onChange={set}
+                />
+              );
+            }
+            if (field.kind === "country") {
+              return (
+                <Select
+                  key={field.key}
+                  label={field.label}
+                  optional
+                  options={[
+                    { value: "", label: "Not given" },
+                    ...list.map((c) => ({ value: c.code, label: c.name })),
+                  ]}
+                  value={str(value) ?? ""}
+                  onChange={(event) => set(event.target.value)}
+                />
+              );
+            }
+            if (field.kind === "select") {
+              return (
+                <Select
+                  key={field.key}
+                  label={field.label}
+                  placeholder="Choose"
+                  options={field.options}
+                  value={str(value) ?? ""}
+                  error={fieldError}
+                  onChange={(event) => set(event.target.value)}
+                />
+              );
+            }
+            if (field.key === "end" && data.current) return null;
+            return (
+              <TextField
+                key={field.key}
+                label={field.label}
+                type={field.kind === "month" ? "month" : "text"}
+                optional={!field.required}
+                helper={field.helper ?? (field.kind === "month" ? "Month and year" : undefined)}
+                value={str(value) ?? ""}
+                error={fieldError}
+                onChange={(event) => set(event.target.value)}
+              />
+            );
+          })}
+        </form>
+        <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" form="fact-editor" loading={busy}>
             Save
           </Button>
-        </>
-      }
-    >
-      <form id="fact-editor" noValidate onSubmit={save} className="space-y-4">
-        {error && <InlineAlert tone="danger" title={error} />}
-        {!fact && (
-          <Select
-            label="What is it?"
-            options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))}
-            value={kind}
-            onChange={(event) => {
-              setKind(event.target.value as FactKind);
-              setData({});
-              setMissing([]);
-            }}
-          />
-        )}
-        {fields.map((field) => {
-          const value = data[field.key];
-          const set = (next: unknown) => setData((current) => ({ ...current, [field.key]: next }));
-          const fieldError = missing.includes(field.key)
-            ? `Enter the ${field.label.toLowerCase()}.`
-            : undefined;
-          if (field.kind === "check") {
-            return (
-              <Checkbox
-                key={field.key}
-                label={field.label}
-                checked={Boolean(value)}
-                onChange={set}
-              />
-            );
-          }
-          if (field.kind === "country") {
-            return (
-              <Select
-                key={field.key}
-                label={field.label}
-                optional
-                options={[
-                  { value: "", label: "Not given" },
-                  ...list.map((c) => ({ value: c.code, label: c.name })),
-                ]}
-                value={str(value) ?? ""}
-                onChange={(event) => set(event.target.value)}
-              />
-            );
-          }
-          if (field.kind === "select") {
-            return (
-              <Select
-                key={field.key}
-                label={field.label}
-                placeholder="Choose"
-                options={field.options}
-                value={str(value) ?? ""}
-                error={fieldError}
-                onChange={(event) => set(event.target.value)}
-              />
-            );
-          }
-          if (field.key === "end" && data.current) return null;
-          return (
-            <TextField
-              key={field.key}
-              label={field.label}
-              type={field.kind === "month" ? "month" : "text"}
-              optional={!field.required}
-              helper={field.helper ?? (field.kind === "month" ? "Month and year" : undefined)}
-              value={str(value) ?? ""}
-              error={fieldError}
-              onChange={(event) => set(event.target.value)}
-            />
-          );
-        })}
-      </form>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -15,6 +15,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
@@ -43,7 +51,7 @@ import { Button, ButtonLink } from "../Button";
 import { Chip } from "../Chip";
 import { Switch } from "../choice";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
+
 import { JobCard } from "../evidence/cards";
 import { CheckList, TrustMeter } from "../evidence/Trust";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
@@ -160,39 +168,43 @@ function SaveSearchDialog({
   return (
     <Dialog
       open
-      onClose={onClose}
-      title="Save this search"
-      description={
-        chips.length
-          ? `Filters: ${chips.map((chip) => chip.label).join(" · ")}`
-          : "Every verified job in your destination."
-      }
-      footer={
-        <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Save this search</DialogTitle>
+          <DialogDescription>
+            {chips.length
+              ? `Filters: ${chips.map((chip) => chip.label).join(" · ")}`
+              : "Every verified job in your destination."}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 pb-2">
+          {error && <InlineAlert tone="danger" title={error} />}
+          <TextField
+            label="Name"
+            maxLength={80}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <Switch
+            label="Send me alerts for new jobs like these"
+            description="In your daily job digest. With any search alerting, the digest follows only those."
+            checked={alerts}
+            onChange={setAlerts}
+          />
+        </div>
+        <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={create.isPending} onClick={save}>
             Save search
           </Button>
-        </>
-      }
-    >
-      <div className="space-y-3 pb-2">
-        {error && <InlineAlert tone="danger" title={error} />}
-        <TextField
-          label="Name"
-          maxLength={80}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Switch
-          label="Send me alerts for new jobs like these"
-          description="In your daily job digest. With any search alerting, the digest follows only those."
-          checked={alerts}
-          onChange={setAlerts}
-        />
-      </div>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

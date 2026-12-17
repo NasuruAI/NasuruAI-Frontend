@@ -9,9 +9,9 @@
  * it appears.
  */
 
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/shadcn/ui/sheet";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Sheet } from "../Dialog";
 
 const XL = "(min-width: 1280px)";
 
@@ -65,8 +65,22 @@ export function ContextPanel({
     );
   }
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
-      {children}
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <SheetContent
+        side="right"
+        className="w-full gap-0 sm:max-w-[400px]"
+        aria-describedby={undefined}
+      >
+        <SheetHeader className="border-b border-border">
+          <SheetTitle className="font-display text-h3">{title}</SheetTitle>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+      </SheetContent>
     </Sheet>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * Nasuru AI component kit (design-system §8). Import from here:
  *
- *     import { Button, TextField, Dialog } from "@/components/ai";
+ *     import { Button, TextField } from "@/components/ai";
  */
 export {
   Button,
@@ -27,7 +27,6 @@ export { Checkbox, RadioGroup, Switch, SegmentedControl, type RadioOption } from
 export { Select, Combobox, type ComboboxOption } from "./Select";
 export { OTPInput } from "./OTPInput";
 export { Pill, Chip, CountBadge, type Tone } from "./Chip";
-export { Dialog, ConfirmDialog, Sheet } from "./Dialog";
 export {
   InlineAlert,
   Banner,

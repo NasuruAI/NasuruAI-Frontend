@@ -4,11 +4,18 @@ import { ArrowLeft, Compass, Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
 import { ApiError } from "@/lib/api";
 import type { Pathway } from "@/lib/ai/onboarding";
 import { costLines, useAllPathways, useChoosePlan, usePlan } from "@/lib/ai/plan";
 import { PageHeader } from "../PageHeader";
-import { Sheet } from "../Dialog";
+
 import { PathwayCard } from "../evidence/cards";
 import { CostBreakdown } from "../evidence/Money";
 import type { TimelineStep } from "../evidence/Progress";
@@ -167,11 +174,19 @@ export function PathwaysView() {
           </ol>
           <Sheet
             open={costFor !== null}
-            onClose={() => setCostFor(null)}
-            title="What it costs"
-            description={costFor?.title}
+            onOpenChange={(next) => {
+              if (!next) setCostFor(null);
+            }}
           >
-            {costFor && <PathwayCostBody pathway={costFor} />}
+            <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
+              <SheetHeader className="border-b border-border">
+                <SheetTitle className="font-display text-h3">What it costs</SheetTitle>
+                <SheetDescription>{costFor?.title}</SheetDescription>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto px-4 py-4">
+                {costFor && <PathwayCostBody pathway={costFor} />}
+              </div>
+            </SheetContent>
           </Sheet>
         </>
       )}

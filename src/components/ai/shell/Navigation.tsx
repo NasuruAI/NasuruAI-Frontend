@@ -9,10 +9,17 @@ import { Menu, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { quotaLabel, useEntitlements } from "@/lib/ai/shell";
 import { cx } from "../cx";
-import { Sheet } from "../Dialog";
+
 import { isActive, type NavItem, NAV_MODULES, PRIMARY_MOBILE_ITEMS } from "./nav";
 
 /**
@@ -265,11 +272,19 @@ export function BottomTabs() {
 
       <Sheet
         open={moreOpen}
-        onClose={() => setMoreOpen(false)}
-        title="Menu"
-        description="Everything in Nasuru AI, in one tap."
+        onOpenChange={(next) => {
+          if (!next) setMoreOpen(false);
+        }}
       >
-        <AllSections pathname={pathname} onNavigate={() => setMoreOpen(false)} />
+        <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="font-display text-h3">Menu</SheetTitle>
+            <SheetDescription>Everything in Nasuru AI, in one tap.</SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            <AllSections pathname={pathname} onNavigate={() => setMoreOpen(false)} />
+          </div>
+        </SheetContent>
       </Sheet>
     </>
   );

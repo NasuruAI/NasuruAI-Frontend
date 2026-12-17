@@ -4,6 +4,14 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { ApiError } from "@/lib/api";
 import {
   creditedSources,
@@ -16,7 +24,7 @@ import {
 import { Button, type ButtonProps } from "../Button";
 import { Checkbox } from "../choice";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
+
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { FitScore, WhyRankPanel } from "../evidence/Trust";
 import { InlineAlert } from "../feedback";
@@ -200,65 +208,71 @@ export function ReportDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title={done ? "Thank you" : `Report ${what}`}
-      description={
-        done
-          ? undefined
-          : "Our team reviews every report. After three independent reports, a job is hidden while we check."
-      }
-      footer={
-        done ? (
-          <Button onClick={onClose}>Close</Button>
-        ) : (
-          <>
-            <Button variant="secondary" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              loading={pending}
-              onClick={() =>
-                onSubmit({ details: details.trim(), anonymous, consent_to_publish: publish })
-              }
-            >
-              Send report
-            </Button>
-          </>
-        )
-      }
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
     >
-      {done ? (
-        <p className="text-body text-ink">
-          We&apos;ve got your report. Don&apos;t pay anything or send documents to them while we
-          look into it.
-        </p>
-      ) : (
-        <div className="space-y-4">
-          {error && <InlineAlert tone="danger" title={error} />}
-          <TextArea
-            label="What happened?"
-            optional
-            rows={3}
-            maxLength={5000}
-            helper="For example: they asked for a fee, or the email doesn't match the company."
-            value={details}
-            onChange={(event) => setDetails(event.target.value)}
-          />
-          <Checkbox
-            label="Report anonymously"
-            description="Staff see the report, not who sent it."
-            checked={anonymous}
-            onChange={setAnonymous}
-          />
-          <Checkbox
-            label="Add it to the public scam list once confirmed"
-            description="Only the company's details are published, never yours."
-            checked={publish}
-            onChange={setPublish}
-          />
-        </div>
-      )}
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{done ? "Thank you" : `Report ${what}`}</DialogTitle>
+          <DialogDescription>
+            {done
+              ? undefined
+              : "Our team reviews every report. After three independent reports, a job is hidden while we check."}
+          </DialogDescription>
+        </DialogHeader>
+        {done ? (
+          <p className="text-body text-ink">
+            We&apos;ve got your report. Don&apos;t pay anything or send documents to them while we
+            look into it.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {error && <InlineAlert tone="danger" title={error} />}
+            <TextArea
+              label="What happened?"
+              optional
+              rows={3}
+              maxLength={5000}
+              helper="For example: they asked for a fee, or the email doesn't match the company."
+              value={details}
+              onChange={(event) => setDetails(event.target.value)}
+            />
+            <Checkbox
+              label="Report anonymously"
+              description="Staff see the report, not who sent it."
+              checked={anonymous}
+              onChange={setAnonymous}
+            />
+            <Checkbox
+              label="Add it to the public scam list once confirmed"
+              description="Only the company's details are published, never yours."
+              checked={publish}
+              onChange={setPublish}
+            />
+          </div>
+        )}
+        <DialogFooter>
+          {done ? (
+            <Button onClick={onClose}>Close</Button>
+          ) : (
+            <>
+              <Button variant="secondary" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                loading={pending}
+                onClick={() =>
+                  onSubmit({ details: details.trim(), anonymous, consent_to_publish: publish })
+                }
+              >
+                Send report
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

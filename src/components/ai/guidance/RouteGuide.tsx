@@ -16,11 +16,18 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
 import { ApiError } from "@/lib/api";
 import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
 import { Button } from "../Button";
 import { cx } from "../cx";
-import { Sheet } from "../Dialog";
+
 import { SourceLine } from "../evidence/Source";
 import { InlineAlert, ProgressBar, Skeleton } from "../feedback";
 import { TextArea } from "../fields";
@@ -166,88 +173,102 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
 
       <Sheet
         open={open}
-        onClose={() => setOpen(false)}
-        title="Ask about this route"
-        description="Answers come only from the official pages for this route, with the exact words they quote."
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
       >
-        <div className="space-y-6">
-          <form noValidate onSubmit={submit} className="space-y-3">
-            <TextArea
-              label="Your question"
-              rows={3}
-              maxLength={500}
-              value={question}
-              error={error ?? undefined}
-              onChange={(event) => setQuestion(event.target.value)}
-            />
-            <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
-              Ask
-            </Button>
-          </form>
-
-          {data && (
-            <section
-              aria-live="polite"
-              aria-labelledby="answer-heading"
-              className="rounded-r-md border border-line p-4"
-            >
-              <h3 id="answer-heading" className="text-h4 text-ink">
-                {data.question}
-              </h3>
-              {data.status === "answering" ? (
-                <p className="mt-2 text-body text-muted">Reading the official pages…</p>
-              ) : data.status === "not_in_sources" ? (
-                <p className="mt-2 text-body text-ink">
-                  The official pages for this route don&apos;t answer that. Check with the embassy
-                  or a regulated adviser before you rely on anything else you read.
-                </p>
-              ) : data.status === "failed" ? (
-                <InlineAlert
-                  tone="danger"
-                  title="We couldn't answer that just now. Try again in a minute."
+        <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="font-display text-h3">Ask about this route</SheetTitle>
+            <SheetDescription>
+              Answers come only from the official pages for this route, with the exact words they
+              quote.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="space-y-6">
+              <form noValidate onSubmit={submit} className="space-y-3">
+                <TextArea
+                  label="Your question"
+                  rows={3}
+                  maxLength={500}
+                  value={question}
+                  error={error ?? undefined}
+                  onChange={(event) => setQuestion(event.target.value)}
                 />
-              ) : (
-                <>
-                  <p className="mt-2 text-body text-ink whitespace-pre-line">{data.answer}</p>
-                  {data.partial && (
-                    <p className="mt-2 text-body-s text-warning">
-                      Part of the answer couldn&apos;t be checked against the pages, so it was left
-                      out.
+                <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
+                  Ask
+                </Button>
+              </form>
+
+              {data && (
+                <section
+                  aria-live="polite"
+                  aria-labelledby="answer-heading"
+                  className="rounded-r-md border border-line p-4"
+                >
+                  <h3 id="answer-heading" className="text-h4 text-ink">
+                    {data.question}
+                  </h3>
+                  {data.status === "answering" ? (
+                    <p className="mt-2 text-body text-muted">Reading the official pages…</p>
+                  ) : data.status === "not_in_sources" ? (
+                    <p className="mt-2 text-body text-ink">
+                      The official pages for this route don&apos;t answer that. Check with the
+                      embassy or a regulated adviser before you rely on anything else you read.
                     </p>
+                  ) : data.status === "failed" ? (
+                    <InlineAlert
+                      tone="danger"
+                      title="We couldn't answer that just now. Try again in a minute."
+                    />
+                  ) : (
+                    <>
+                      <p className="mt-2 text-body text-ink whitespace-pre-line">{data.answer}</p>
+                      {data.partial && (
+                        <p className="mt-2 text-body-s text-warning">
+                          Part of the answer couldn&apos;t be checked against the pages, so it was
+                          left out.
+                        </p>
+                      )}
+                      {citations.length > 0 && (
+                        <ul className="mt-4 space-y-3">
+                          {citations.map((citation, index) => (
+                            <li
+                              key={`${citation.url}-${index}`}
+                              className="rounded-r-sm bg-sunken p-3"
+                            >
+                              <blockquote className="flex gap-2 text-body-s text-ink">
+                                <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
+                                {citation.quote}
+                              </blockquote>
+                              <a
+                                href={citation.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1 inline-flex items-center gap-1 text-caption text-accent underline underline-offset-3"
+                              >
+                                {citation.name}
+                                <ExternalLink aria-hidden className="size-3" />
+                                <span className="sr-only"> (opens in a new tab)</span>
+                              </a>
+                              {citation.page_changed && (
+                                <span className="ml-2 text-caption text-warning">
+                                  The page has changed since.
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
                   )}
-                  {citations.length > 0 && (
-                    <ul className="mt-4 space-y-3">
-                      {citations.map((citation, index) => (
-                        <li key={`${citation.url}-${index}`} className="rounded-r-sm bg-sunken p-3">
-                          <blockquote className="flex gap-2 text-body-s text-ink">
-                            <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
-                            {citation.quote}
-                          </blockquote>
-                          <a
-                            href={citation.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 text-caption text-accent underline underline-offset-3"
-                          >
-                            {citation.name}
-                            <ExternalLink aria-hidden className="size-3" />
-                            <span className="sr-only"> (opens in a new tab)</span>
-                          </a>
-                          {citation.page_changed && (
-                            <span className="ml-2 text-caption text-warning">
-                              The page has changed since.
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
+                  {disclaimer && <p className="mt-4 text-caption text-subtle">{disclaimer}</p>}
+                </section>
               )}
-              {disclaimer && <p className="mt-4 text-caption text-subtle">{disclaimer}</p>}
-            </section>
-          )}
-        </div>
+            </div>
+          </div>
+        </SheetContent>
       </Sheet>
     </div>
   );

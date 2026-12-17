@@ -17,10 +17,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/shadcn/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { ApiError } from "@/lib/api";
 import { DESTINATIONS, useChooseDestination, useDestination } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
-import { Dialog } from "../Dialog";
+
 import { COUNTRY_NAMES, Flag } from "../Flag";
 import { InlineAlert } from "../feedback";
 import { RadioGroup } from "../choice";
@@ -119,70 +127,76 @@ export function SwitchDialog({
   return (
     <Dialog
       open={open}
-      onClose={close}
-      title="Switch destination?"
-      description={
-        inGrace
-          ? "You chose this destination less than a day ago, so you can change it freely."
-          : `Your ${COUNTRY_NAMES[current]} pipeline is archived, read-only. You can switch back after 30 days and restore it.`
-      }
-      footer={
-        locked ? (
-          <Button variant="secondary" onClick={close}>
-            Got it
-          </Button>
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Switch destination?</DialogTitle>
+          <DialogDescription>
+            {inGrace
+              ? "You chose this destination less than a day ago, so you can change it freely."
+              : `Your ${COUNTRY_NAMES[current]} pipeline is archived, read-only. You can switch back after 30 days and restore it.`}
+          </DialogDescription>
+        </DialogHeader>
+        {locked ? (
+          <InlineAlert
+            tone="info"
+            title={`You can switch again on ${formatDate(nextAllowedAt as string)}`}
+          >
+            One switch every 30 days keeps your plan and applications consistent. Compare all 7 is
+            free in the meantime.
+          </InlineAlert>
         ) : (
           <>
-            <Button variant="secondary" onClick={close} disabled={choose.isPending}>
-              Cancel
-            </Button>
-            <Button
-              disabled={!target}
-              loading={choose.isPending}
-              onClick={() => target && choose.mutate(target, { onSuccess: close })}
-            >
-              {target ? `Switch to ${COUNTRY_NAMES[target]}` : "Switch"}
-            </Button>
+            <RadioGroup
+              legend="New destination"
+              value={target}
+              onChange={setTarget}
+              options={DESTINATIONS.filter((code) => code !== current).map((code) => ({
+                value: code,
+                label: (
+                  <span className="inline-flex items-center gap-2">
+                    <Flag country={code} />
+                    {COUNTRY_NAMES[code]}
+                  </span>
+                ),
+              }))}
+            />
+            {choose.error && (
+              <InlineAlert
+                tone="danger"
+                title={conflict ? "Not yet" : "The switch didn't go through"}
+                code={choose.error instanceof ApiError ? choose.error.code : undefined}
+                className="mt-3"
+              >
+                {choose.error.message}
+              </InlineAlert>
+            )}
           </>
-        )
-      }
-    >
-      {locked ? (
-        <InlineAlert
-          tone="info"
-          title={`You can switch again on ${formatDate(nextAllowedAt as string)}`}
-        >
-          One switch every 30 days keeps your plan and applications consistent. Compare all 7 is
-          free in the meantime.
-        </InlineAlert>
-      ) : (
-        <>
-          <RadioGroup
-            legend="New destination"
-            value={target}
-            onChange={setTarget}
-            options={DESTINATIONS.filter((code) => code !== current).map((code) => ({
-              value: code,
-              label: (
-                <span className="inline-flex items-center gap-2">
-                  <Flag country={code} />
-                  {COUNTRY_NAMES[code]}
-                </span>
-              ),
-            }))}
-          />
-          {choose.error && (
-            <InlineAlert
-              tone="danger"
-              title={conflict ? "Not yet" : "The switch didn't go through"}
-              code={choose.error instanceof ApiError ? choose.error.code : undefined}
-              className="mt-3"
-            >
-              {choose.error.message}
-            </InlineAlert>
+        )}
+        <DialogFooter>
+          {locked ? (
+            <Button variant="secondary" onClick={close}>
+              Got it
+            </Button>
+          ) : (
+            <>
+              <Button variant="secondary" onClick={close} disabled={choose.isPending}>
+                Cancel
+              </Button>
+              <Button
+                disabled={!target}
+                loading={choose.isPending}
+                onClick={() => target && choose.mutate(target, { onSuccess: close })}
+              >
+                {target ? `Switch to ${COUNTRY_NAMES[target]}` : "Switch"}
+              </Button>
+            </>
           )}
-        </>
-      )}
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -8,6 +8,16 @@
 
 import { Download, ShieldAlert } from "lucide-react";
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { ApiError } from "@/lib/api";
 import {
   downloadExport,
@@ -16,7 +26,6 @@ import {
   useRequestExport,
 } from "@/lib/ai/account";
 import { Button } from "../../Button";
-import { ConfirmDialog } from "../../Dialog";
 import { formatBytes } from "../../Uploader";
 import { formatDate } from "../../evidence/format";
 import { InlineAlert, Skeleton } from "../../feedback";
@@ -49,43 +58,80 @@ function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }
 
   if (done) {
     return (
-      <ConfirmDialog
+      <AlertDialog
         open={open}
-        onClose={onClose}
-        onConfirm={onClose}
-        title="Your data is being erased"
-        description="Your files are now unreadable. Everything is deleted within minutes."
-        confirmLabel="Done"
-      />
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Your data is being erased</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your files are now unreadable. Everything is deleted within minutes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                onClose();
+              }}
+            >
+              Done
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     );
   }
 
   return (
-    <ConfirmDialog
+    <AlertDialog
       open={open}
-      onClose={onClose}
-      onConfirm={submit}
-      title="Erase your Nasuru AI data"
-      description="This can't be undone. Your profile, documents, applications and everything else built from them are deleted."
-      confirmLabel="Erase everything"
-      destructive
-      loading={erase.isPending}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
     >
-      <div className="space-y-3">
-        <TextField
-          label="Your password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <TextField
-          label='Type "DELETE MY DATA" to confirm'
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-        />
-        {error && <InlineAlert tone="danger" title={error} />}
-      </div>
-    </ConfirmDialog>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Erase your Nasuru AI data</AlertDialogTitle>
+          <AlertDialogDescription>
+            This can&apos;t be undone. Your profile, documents, applications and everything else
+            built from them are deleted.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="space-y-3">
+          <TextField
+            label="Your password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <TextField
+            label='Type "DELETE MY DATA" to confirm'
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+          />
+          {error && <InlineAlert tone="danger" title={error} />}
+        </div>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={erase.isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={erase.isPending}
+            aria-busy={erase.isPending}
+            onClick={(event) => {
+              event.preventDefault();
+              submit();
+            }}
+          >
+            Erase everything
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

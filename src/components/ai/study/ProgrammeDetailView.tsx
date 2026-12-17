@@ -11,6 +11,14 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
 import { ApiError } from "@/lib/api";
 import {
   ADMISSIBILITY_STATUS,
@@ -25,7 +33,7 @@ import {
 import { Button } from "../Button";
 import { Checkbox } from "../choice";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
+
 import { CostBreakdown } from "../evidence/Money";
 import { CountdownChip, StatusPill } from "../evidence/Status";
 import { CheckList } from "../evidence/Trust";
@@ -76,44 +84,50 @@ function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose:
   return (
     <Dialog
       open
-      onClose={onClose}
-      title="Want a person to handle this?"
-      description="The agency only sees what you choose to share, only after you agree below."
-      footer={
-        <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Want a person to handle this?</DialogTitle>
+          <DialogDescription>
+            The agency only sees what you choose to share, only after you agree below.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 pb-2">
+          {error && <InlineAlert tone="danger" title={error} />}
+          {disclosure.isPending ? (
+            <Skeleton className="h-24 w-full" />
+          ) : (
+            <>
+              <div className="max-h-48 overflow-y-auto rounded-r-md border border-line bg-sunken p-3 text-body-s whitespace-pre-line text-ink">
+                {disclosure.data?.text}
+              </div>
+              <Checkbox
+                label="I've read this and agree to share my details with the agency for this programme."
+                checked={read}
+                onChange={setRead}
+              />
+              <TextArea
+                label="Anything you want them to know"
+                optional
+                rows={3}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+              />
+            </>
+          )}
+        </div>
+        <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={request.isPending} disabled={disclosure.isPending} onClick={send}>
             Send to the agency
           </Button>
-        </>
-      }
-    >
-      <div className="space-y-3 pb-2">
-        {error && <InlineAlert tone="danger" title={error} />}
-        {disclosure.isPending ? (
-          <Skeleton className="h-24 w-full" />
-        ) : (
-          <>
-            <div className="max-h-48 overflow-y-auto rounded-r-md border border-line bg-sunken p-3 text-body-s whitespace-pre-line text-ink">
-              {disclosure.data?.text}
-            </div>
-            <Checkbox
-              label="I've read this and agree to share my details with the agency for this programme."
-              checked={read}
-              onChange={setRead}
-            />
-            <TextArea
-              label="Anything you want them to know"
-              optional
-              rows={3}
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-            />
-          </>
-        )}
-      </div>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

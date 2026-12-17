@@ -14,12 +14,23 @@ import { describe, expect, it } from "vitest";
  *   the brand red and `muted` is a text colour, so upstream `hover:bg-accent`
  *   hovers red and `bg-muted` paints text-grey. Use `secondary` (our sunken
  *   surface) for those roles instead.
+ * - raw `black`/`white` colours, which skip both the theme flip and the gate.
  *
  * `text-muted`, `text-muted-foreground` and `bg-accent-soft`/`-hover` are fine:
  * they mean the same thing in both vocabularies.
  */
 const dir = dirname(fileURLToPath(import.meta.url));
-const FORBIDDEN_BASES = new Set(["bg-accent", "bg-muted", "text-accent-foreground"]);
+// bg-black/white and text-black/white are raw colours: they skip the theme flip
+// and the contrast gate. Use a token (bg-scrim, text-destructive-foreground…).
+const FORBIDDEN_BASES = new Set([
+  "bg-accent",
+  "bg-muted",
+  "text-accent-foreground",
+  "bg-black",
+  "bg-white",
+  "text-black",
+  "text-white",
+]);
 
 function violations(source: string): string[] {
   const found: string[] = [];

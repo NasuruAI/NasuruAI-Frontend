@@ -7,12 +7,22 @@
  */
 
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { ApiError } from "@/lib/api";
 import { useCancelSubscription, useCheckout, usePayments, usePlans } from "@/lib/ai/account";
 import { useEntitlements } from "@/lib/ai/shell";
 import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
-import { ConfirmDialog } from "../Dialog";
+
 import { formatNaira } from "../evidence/format";
 import { QuotaMeter } from "../evidence/Status";
 import { InlineAlert, Skeleton } from "../feedback";
@@ -180,17 +190,36 @@ export function BillingView() {
         )}
       </section>
 
-      <ConfirmDialog
+      <AlertDialog
         open={cancelling}
-        onClose={() => setCancelling(false)}
-        onConfirm={confirmCancel}
-        title="Cancel your subscription?"
-        description="You'll keep access until the end of the current period. No refund for time already used."
-        confirmLabel="Cancel subscription"
-        cancelLabel="Keep it"
-        destructive
-        loading={cancel.isPending}
-      />
+        onOpenChange={(next) => {
+          if (!next) setCancelling(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel your subscription?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You&apos;ll keep access until the end of the current period. No refund for time
+              already used.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={cancel.isPending}>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={cancel.isPending}
+              aria-busy={cancel.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                confirmCancel();
+              }}
+            >
+              Cancel subscription
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -2,6 +2,15 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +20,6 @@ import {
   Checkbox,
   Combobox,
   type ComboboxOption,
-  ConfirmDialog,
   counterTone,
   OTPInput,
   phoneToE164Input,
@@ -195,28 +203,34 @@ function DialogHarness({ onConfirm }: { onConfirm: () => void }) {
       <button type="button" onClick={() => setOpen(true)}>
         Switch destination
       </button>
-      <ConfirmDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={onConfirm}
-        title="Archive your Canada pipeline?"
-        confirmLabel="Archive and switch"
-        destructive
-      />
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent aria-describedby={undefined}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive your Canada pipeline?</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={onConfirm}>
+              Archive and switch
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
 
-describe("ConfirmDialog", () => {
+describe("AlertDialog (confirm)", () => {
   it("opens as a modal, closes on Escape, and returns focus to the trigger", async () => {
     const user = userEvent.setup();
     render(<DialogHarness onConfirm={() => {}} />);
     const trigger = screen.getByRole("button", { name: "Switch destination" });
     await user.click(trigger);
-    const dialog = screen.getByRole("dialog", { name: "Archive your Canada pipeline?" });
-    expect(dialog).toHaveAttribute("open");
-    fireEvent(dialog, new Event("cancel", { cancelable: true }));
-    await waitFor(() => expect(dialog).not.toHaveAttribute("open"));
+    expect(
+      screen.getByRole("alertdialog", { name: "Archive your Canada pipeline?" }),
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
   });
 

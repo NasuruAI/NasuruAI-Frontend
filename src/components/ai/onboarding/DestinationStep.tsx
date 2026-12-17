@@ -3,12 +3,21 @@
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { ApiError } from "@/lib/api";
 import { type CompareRow, stepHref, useCompare } from "@/lib/ai/onboarding";
 import { useChooseDestination, useDestination } from "@/lib/ai/shell";
 import { ButtonLink } from "../Button";
 import { cx } from "../cx";
-import { ConfirmDialog } from "../Dialog";
+
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
@@ -128,26 +137,42 @@ export function DestinationStep() {
           <span className="text-body-s text-muted">Choose a country to continue.</span>
         )}
       </StepActions>
-      <ConfirmDialog
+      <AlertDialog
         open={pending !== null}
-        onClose={() => setPending(null)}
-        onConfirm={confirm}
-        loading={choose.isPending}
-        title={pending ? `Focus on ${pending.name}?` : ""}
-        confirmLabel={pending ? `Choose ${pending.name}` : "Choose"}
+        onOpenChange={(next) => {
+          if (!next) setPending(null);
+        }}
       >
-        <p className="text-body text-ink">
-          You work on one country at a time, so your plan, jobs and deadlines are all about it.
-        </p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-body text-muted">
-          <li>You can compare all seven countries for free whenever you like.</li>
-          <li>
-            {active
-              ? "Switching archives your current plan. You can switch again after 30 days."
-              : "If you change your mind within 24 hours, you can switch once without waiting."}
-          </li>
-        </ul>
-      </ConfirmDialog>
+        <AlertDialogContent aria-describedby={undefined}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{pending ? `Focus on ${pending.name}?` : ""}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <p className="text-body text-ink">
+            You work on one country at a time, so your plan, jobs and deadlines are all about it.
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-body text-muted">
+            <li>You can compare all seven countries for free whenever you like.</li>
+            <li>
+              {active
+                ? "Switching archives your current plan. You can switch again after 30 days."
+                : "If you change your mind within 24 hours, you can switch once without waiting."}
+            </li>
+          </ul>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={choose.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={choose.isPending}
+              aria-busy={choose.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                confirm();
+              }}
+            >
+              {pending ? `Choose ${pending.name}` : "Choose"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
