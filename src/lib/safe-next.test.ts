@@ -16,7 +16,7 @@ describe("safeNext", () => {
     "",
     null,
   ])("refuses %s", (raw) => {
-    expect(safeNext(raw)).toBe("/dashboard");
+    expect(safeNext(raw)).toBe("/ai");
   });
 });
 

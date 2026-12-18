@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import {
   applyLabel,

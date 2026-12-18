@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
-import { BrandLockup } from "@/components/ui/Brand";
+import { BrandLockup } from "@/components/ai/Brand";
 import { isStep, minutesLeft, STEPS, stepIndex } from "@/lib/ai/onboarding";
 import { cx } from "../cx";
 

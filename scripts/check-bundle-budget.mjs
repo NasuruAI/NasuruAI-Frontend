@@ -15,7 +15,7 @@
  *   well above 150 KB, so the total is guarded against regression rather than
  *   against the spec's absolute figure.
  * - **Incremental** is what the route adds over a lightweight baseline page
- *   (`--baseline`, default `/privacy`). That is the part the route can control,
+ *   (`--baseline`, default `/ai/privacy`). That is the part the route can control,
  *   and it is the number held to the 150 KB budget.
  *
  * The `noModule` polyfill script is excluded: modern browsers never fetch it.
@@ -38,7 +38,7 @@ const arg = (name, fallback) => {
 };
 
 const route = arg("route", "/ai/plan");
-const baselineRoute = arg("baseline", "/privacy");
+const baselineRoute = arg("baseline", "/ai/privacy");
 
 const BUDGET_KB = 150;
 const BUDGET_BYTES = BUDGET_KB * 1024;
@@ -67,7 +67,10 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // cannot be split per route). Their JavaScript is not on this route's critical
 // path: the Field context lives in its own dependency-free module, so the
 // always-mounted sidebar's Input does not pull the Field parts in (+0.4 KB).
-const TOTAL_CEILING_KB = 294;
+// Lowered to 282 once the legacy kit and every route outside /ai were deleted:
+// the display components dropped a duplicate kit (293 -> 287 KB) and the dead
+// pages' utilities left the global stylesheet (-> 277 KB). 5 KB of headroom.
+const TOTAL_CEILING_KB = 282;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);

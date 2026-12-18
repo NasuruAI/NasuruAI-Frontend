@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GraduationCap, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
+import { buttonVariants } from "@/components/shadcn/ui/button";
 import { DatePicker } from "@/components/shadcn/ui/date-picker";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/ui/input-group";
 import { Input } from "@/components/shadcn/ui/input";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
-import { buttonClasses } from "@/components/ui/buttonStyles";
 import { ApiError } from "@/lib/api";
 import {
   DEFAULT_PUBLIC_PROGRAMME_FILTERS,
@@ -397,7 +397,11 @@ export function ProgrammeCatalogue({
           <p className="text-sm text-muted" role="status">
             Filters apply automatically as you change them.
           </p>
-          <button type="button" onClick={clearFilters} className={buttonClasses("tertiary", "md")}>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className={buttonVariants({ variant: "tertiary" })}
+          >
             Clear all
           </button>
           <Field orientation="horizontal" className="ml-auto w-auto gap-2">
@@ -453,7 +457,7 @@ export function ProgrammeCatalogue({
             <button
               type="button"
               onClick={() => setRetry((current) => current + 1)}
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <RefreshCw aria-hidden className="size-4" /> Try again
             </button>
@@ -484,7 +488,7 @@ export function ProgrammeCatalogue({
             <button
               type="button"
               onClick={clearFilters}
-              className={buttonClasses("secondary", "sm", "mt-5")}
+              className={buttonVariants({ variant: "outline", size: "sm", className: "mt-5" })}
             >
               Clear filters
             </button>
@@ -500,7 +504,7 @@ export function ProgrammeCatalogue({
               type="button"
               disabled={filters.page <= 1 || loading}
               onClick={() => navigate({ ...filters, page: filters.page - 1 })}
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Previous
             </button>
@@ -511,7 +515,7 @@ export function ProgrammeCatalogue({
               type="button"
               disabled={filters.page >= totalPages || loading}
               onClick={() => navigate({ ...filters, page: filters.page + 1 })}
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Next
             </button>

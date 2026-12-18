@@ -1,66 +1,45 @@
 import type { MetadataRoute } from "next";
-import { getSitemapEntries } from "@/lib/blog";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
- * The sitemap.
- *
- * Static pages are listed here; blog URLs come from the API, with the database's
- * own `updated_at` as `lastModified` — a build timestamp would tell a crawler
- * every page changed on every deploy, which teaches it to ignore the field.
- *
- * Two deliberate omissions. Authenticated routes (`/dashboard`, `/staff`, the
- * auth screens) are not here: a sitemap is a list of pages worth indexing, and
- * a sign-in wall is not one. Tag pages are not here either — they are
- * `noindex, follow` by default, so listing them would be contradicting
- * ourselves.
+ * The sitemap: the public /ai pages. Everything outside /ai 308-redirects into
+ * it (middleware.ts), so only /ai URLs are listed. Signed-in pages and the auth
+ * screens are left out: a sitemap is a list of pages worth indexing, and a
+ * sign-in wall is not one.
  */
-
-export const revalidate = 3600;
 
 const STATIC_PAGES: {
   path: string;
   priority: number;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
 }[] = [
-  { path: "/", priority: 1, changeFrequency: "weekly" },
-  { path: "/blog", priority: 0.9, changeFrequency: "daily" },
-  { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
-  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
-  { path: "/refund-policy", priority: 0.4, changeFrequency: "yearly" },
+  { path: "/ai", priority: 1, changeFrequency: "weekly" },
+  { path: "/ai/how-it-works", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/ai/how-ranking-works", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/ai/pricing", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/ai/programs", priority: 0.8, changeFrequency: "daily" },
+  { path: "/ai/changes", priority: 0.6, changeFrequency: "daily" },
+  { path: "/ai/scams", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/ai/trust", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/ai/tools", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/ai/tools/eligibility", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ai/tools/crs", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ai/tools/uk-points", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ai/tools/opportunity-card", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ai/tools/grade-converter", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ai/tools/offer-checker", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ai/contact", priority: 0.6, changeFrequency: "yearly" },
+  { path: "/ai/privacy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/ai/terms", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/ai/refund-policy", priority: 0.4, changeFrequency: "yearly" },
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { posts, categories, authors } = await getSitemapEntries();
+export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-
-  return [
-    ...STATIC_PAGES.map((page) => ({
-      url: absoluteUrl(page.path),
-      lastModified: now,
-      changeFrequency: page.changeFrequency,
-      priority: page.priority,
-    })),
-    ...categories.map((category) => ({
-      url: absoluteUrl(`/blog/category/${category.slug}`),
-      lastModified: new Date(category.last_modified),
-      changeFrequency: "weekly" as const,
-      priority: 0.6,
-    })),
-    ...posts.map((post) => ({
-      url: absoluteUrl(`/blog/${post.slug}`),
-      lastModified: new Date(post.last_modified),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-    // Author pages, when the settings publish them. The API already filters to
-    // profiles that opted in and have live posts, so nothing thin gets listed.
-    ...authors.map((author) => ({
-      url: absoluteUrl(`/blog/author/${author.slug}`),
-      lastModified: new Date(author.last_modified),
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    })),
-  ];
+  return STATIC_PAGES.map((page) => ({
+    url: absoluteUrl(page.path),
+    lastModified: now,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
+  }));
 }

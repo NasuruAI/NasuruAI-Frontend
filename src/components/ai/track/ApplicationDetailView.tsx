@@ -16,7 +16,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { Textarea } from "@/components/shadcn/ui/textarea";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import { STAGES, STATE_LABEL, useCard, useEditNotes } from "@/lib/ai/track";
 import { daysBetween, formatDate, relativeDays } from "../evidence/format";

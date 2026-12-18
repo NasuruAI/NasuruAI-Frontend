@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Poppins } from "next/font/google";
 import { SessionProvider } from "@/lib/auth/SessionProvider";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -44,7 +44,7 @@ const jetbrainsMono = JetBrains_Mono({
  * crawlers treat as no canonical at all.
  *
  * The title template is a bare `%s` on purpose: pages build their own full
- * titles through `pageMetadata`, where the brand suffix sits alongside the
+ * titles (see each page's `metadata` export), where the brand suffix sits alongside the
  * description and canonical rather than being bolted on here. `default` covers
  * the routes that set no title of their own.
  */
@@ -57,8 +57,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: "Nasuru",
   alternates: {
-    canonical: "/",
-    types: { "application/rss+xml": "/blog/rss.xml" },
+    canonical: "/ai",
   },
   formatDetection: { telephone: false },
 };

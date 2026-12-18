@@ -19,7 +19,7 @@ import { DIAL_CODES, phoneToE164Input, type PhoneValue } from "@/lib/ai/phone";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   type Channel,
@@ -263,8 +263,8 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
             <Checkbox checked={terms} onCheckedChange={(checked) => setTerms(checked === true)} />
             <FieldLabel className="text-body font-normal">
-              I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
-              <TextLink href="/privacy">privacy policy</TextLink>
+              I agree to the <TextLink href="/ai/terms">terms</TextLink> and the{" "}
+              <TextLink href="/ai/privacy">privacy policy</TextLink>
             </FieldLabel>
           </Field>
           {errors.terms && (

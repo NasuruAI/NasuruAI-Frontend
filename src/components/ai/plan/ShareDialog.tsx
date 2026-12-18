@@ -14,7 +14,7 @@ import {
 } from "@/components/shadcn/ui/dialog";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { type PlanResponse, useShareLink } from "@/lib/ai/plan";
 
 /** The public page a parent or sponsor opens (web.md §13, web-build F15). */

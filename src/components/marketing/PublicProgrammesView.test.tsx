@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import type { PublicProgrammeFilterOptions, PublicProgrammePage } from "@/lib/public-programmes";
 import { PublicProgrammesView } from "./PublicProgrammesView";
 

@@ -3,8 +3,8 @@
 import { Button } from "@/components/shadcn/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BrandLockup } from "@/components/ui/Brand";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLockup } from "@/components/ai/Brand";
+import { ThemeToggle } from "@/components/ai/ThemeToggle";
 import { SkipLink } from "../SkipLink";
 
 const PUBLIC_PREFIXES = [

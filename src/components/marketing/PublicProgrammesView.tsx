@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, ExternalLink, MapPin } from "lucide-react";
-import { buttonClasses } from "@/components/ui/buttonStyles";
 
 /** A bright campus / graduation moment for the programmes hero. */
 const PROGRAMS_PHOTO =
   "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=70";
+import { buttonVariants } from "@/components/shadcn/ui/button";
 import { ProgrammeCatalogue } from "./ProgrammeCatalogue";
 import { type PublicProgramme } from "@/lib/public-programmes";
 
@@ -216,7 +216,10 @@ export function ProgrammeCard({ programme }: { programme: PublicProgramme }) {
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
-          <Link href="/ai/my-application/new" className={buttonClasses("primary", "sm", "flex-1")}>
+          <Link
+            href="/ai/my-application/new"
+            className={buttonVariants({ size: "sm", className: "flex-1" })}
+          >
             Start an application <ArrowRight aria-hidden className="size-4" />
           </Link>
           {school.website && (
@@ -224,7 +227,7 @@ export function ProgrammeCard({ programme }: { programme: PublicProgramme }) {
               href={school.website}
               target="_blank"
               rel="noreferrer"
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               School website <ExternalLink aria-hidden className="size-3.5" />
             </a>
