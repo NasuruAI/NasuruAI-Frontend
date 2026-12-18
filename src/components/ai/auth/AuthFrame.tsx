@@ -10,7 +10,7 @@
 import { Check, Lock, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BrandLockup } from "@/components/ui/Brand";
+import { BrandLockup } from "@/components/ai/Brand";
 
 /** A calm, on-brand travel image for the auth split — a journey, not a product shot. */
 const AUTH_PHOTO =

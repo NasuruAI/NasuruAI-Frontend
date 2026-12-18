@@ -10,7 +10,7 @@ import Link from "next/link";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { Switch } from "@/components/shadcn/ui/switch";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import {
   filterChips,
   filtersFromSearch,

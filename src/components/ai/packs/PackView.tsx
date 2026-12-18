@@ -23,7 +23,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   allAnswers,

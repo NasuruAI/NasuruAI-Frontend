@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/shadcn/ui/toggle-group";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import {
   type ApplicationState,
   type Card,

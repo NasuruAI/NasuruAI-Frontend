@@ -40,7 +40,7 @@ import { Input } from "@/components/shadcn/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/ui/input-group";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { Switch } from "@/components/shadcn/ui/switch";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import {

@@ -24,7 +24,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FeaturedScholarshipPopup } from "@/components/ai/study/FeaturedScholarshipPopup";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
-import { BrandLockup } from "@/components/ui/Brand";
+import { BrandLockup } from "@/components/ai/Brand";
 
 export const metadata = {
   title: "Nasuru AI — know your real route abroad",

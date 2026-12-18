@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import * as auth from "@/lib/ai/auth";
 import { displayPhone, formatWait, retryAt } from "@/lib/ai/auth";

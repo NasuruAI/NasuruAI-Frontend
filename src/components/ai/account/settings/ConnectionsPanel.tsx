@@ -12,7 +12,7 @@ import { Button } from "@/components/shadcn/ui/button";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Mail, RefreshCcw } from "lucide-react";
 import { useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import {
   useConnectInbox,
   useDisconnectInbox,

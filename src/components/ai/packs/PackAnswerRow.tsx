@@ -18,7 +18,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import { counterTone, Field, FieldCounter, FieldLabel } from "@/components/shadcn/ui/field";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   downloadDocument,
