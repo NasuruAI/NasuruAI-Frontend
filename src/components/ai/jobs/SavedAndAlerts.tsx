@@ -1,8 +1,16 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Bell, Bookmark, Search } from "lucide-react";
 import Link from "next/link";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { Switch } from "@/components/shadcn/ui/switch";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import {
   filterChips,
   filtersFromSearch,
@@ -18,13 +26,8 @@ import {
   useWorkRoutes,
 } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
-import { Pill } from "../Chip";
-import { Switch } from "../choice";
 import { JobCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
 import { SalaryText, SourceCredit } from "./parts";
 
 function Back() {
@@ -49,11 +52,17 @@ export function SavedJobsView() {
       {saved.isPending ? (
         <Skeleton className="h-44 w-full" />
       ) : saved.isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your saved jobs." />
+        <ErrorToast title="We couldn't load your saved jobs." />
       ) : !saved.data.length ? (
-        <EmptyState icon={<Bookmark />} title="Nothing saved yet">
-          Save a job from the list (or press s) and it waits for you here.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Bookmark />
+          </EmptyMedia>
+          <EmptyTitle>Nothing saved yet</EmptyTitle>
+          <EmptyDescription>
+            Save a job from the list (or press s) and it waits for you here.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <h2 className="sr-only">Your saved jobs</h2>
@@ -61,9 +70,9 @@ export function SavedJobsView() {
             {saved.data.map((job) => (
               <li key={job.id}>
                 {!job.available && (
-                  <Pill tone="warning" className="mb-2">
+                  <Badge variant="warning" className="mb-2">
                     {job.closed ? "Closed" : "No longer listed"}
-                  </Pill>
+                  </Badge>
                 )}
                 <JobCard
                   title={job.title}
@@ -136,11 +145,17 @@ function SavedSearches({ enabled }: { enabled: boolean }) {
       {searches.isPending ? (
         <Skeleton className="h-24 w-full" />
       ) : searches.isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your saved searches." />
+        <ErrorToast title="We couldn't load your saved searches." />
       ) : !list.length ? (
-        <EmptyState icon={<Search />} title="No saved searches">
-          On the jobs page, set your filters and choose Save this search.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Search />
+          </EmptyMedia>
+          <EmptyTitle>No saved searches</EmptyTitle>
+          <EmptyDescription>
+            On the jobs page, set your filters and choose Save this search.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <ul className="divide-y divide-line rounded-r-md border border-line">
           {list.map((search) => (
@@ -149,15 +164,15 @@ function SavedSearches({ enabled }: { enabled: boolean }) {
                 <p className="font-semibold text-ink">{search.name}</p>
                 <p className="text-body-s text-muted">{summary(search)}</p>
               </div>
-              <Switch
-                label={
-                  <>
-                    <span className="sr-only">{search.name}: </span>Alerts
-                  </>
-                }
-                checked={Boolean(search.alerts)}
-                onChange={(alerts) => update.mutate({ id: search.id, alerts })}
-              />
+              <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+                <FieldLabel className="text-body font-normal">
+                  <span className="sr-only">{search.name}: </span>Alerts
+                </FieldLabel>
+                <Switch
+                  checked={Boolean(search.alerts)}
+                  onCheckedChange={(alerts) => update.mutate({ id: search.id, alerts })}
+                />
+              </Field>
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={`/ai/jobs?search=${search.id}`}
@@ -182,9 +197,7 @@ function SavedSearches({ enabled }: { enabled: boolean }) {
           ))}
         </ul>
       )}
-      {(update.isError || remove.isError) && (
-        <InlineAlert tone="danger" title="That didn't save. Try again." className="mt-3" />
-      )}
+      {(update.isError || remove.isError) && <ErrorToast title="That didn't save. Try again." />}
     </section>
   );
 }
@@ -207,7 +220,7 @@ export function JobAlertsView() {
       {settings.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : settings.isError || !data ? (
-        <InlineAlert tone="danger" title="We couldn't load your alert settings." />
+        <ErrorToast title="We couldn't load your alert settings." />
       ) : (
         <section
           aria-labelledby="alert-settings"
@@ -216,25 +229,41 @@ export function JobAlertsView() {
           <h2 id="alert-settings" className="sr-only">
             Settings
           </h2>
-          <Switch
-            label="Send me job alerts"
-            checked={Boolean(data.enabled)}
-            onChange={(enabled) => update.mutate({ enabled })}
-          />
-          <Select
-            label="Only jobs with a fit of"
-            options={MIN_FIT}
-            value={String(data.min_fit ?? 70)}
-            disabled={!data.enabled}
-            onChange={(event) => update.mutate({ min_fit: Number(event.target.value) })}
-          />
-          <Select
-            label="At most, per digest"
-            options={MAX_JOBS}
-            value={String(data.max_jobs ?? 5)}
-            disabled={!data.enabled}
-            onChange={(event) => update.mutate({ max_jobs: Number(event.target.value) })}
-          />
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldLabel className="text-body font-normal">Send me job alerts</FieldLabel>
+            <Switch
+              checked={Boolean(data.enabled)}
+              onCheckedChange={(enabled) => update.mutate({ enabled })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel>Only jobs with a fit of</FieldLabel>
+            <NativeSelect
+              value={String(data.min_fit ?? 70)}
+              disabled={!data.enabled}
+              onChange={(event) => update.mutate({ min_fit: Number(event.target.value) })}
+            >
+              {MIN_FIT.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field>
+            <FieldLabel>At most, per digest</FieldLabel>
+            <NativeSelect
+              value={String(data.max_jobs ?? 5)}
+              disabled={!data.enabled}
+              onChange={(event) => update.mutate({ max_jobs: Number(event.target.value) })}
+            >
+              {MAX_JOBS.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
           <p className="text-body-s text-muted">
             Choose WhatsApp, push or email in{" "}
             <Link
@@ -248,7 +277,7 @@ export function JobAlertsView() {
           <p role="status" className="min-h-5 text-body-s text-muted">
             {update.isPending ? "Saving…" : update.isError ? "" : update.isSuccess ? "Saved" : ""}
           </p>
-          {update.isError && <InlineAlert tone="danger" title="That didn't save. Try again." />}
+          {update.isError && <ErrorToast title="That didn't save. Try again." />}
         </section>
       )}
 
@@ -261,9 +290,15 @@ export function JobAlertsView() {
         {history.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : !history.data?.length ? (
-          <EmptyState icon={<Bell />} title="No alerts yet">
-            Your first digest arrives when a new job fits you well.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Bell />
+            </EmptyMedia>
+            <EmptyTitle>No alerts yet</EmptyTitle>
+            <EmptyDescription>
+              Your first digest arrives when a new job fits you well.
+            </EmptyDescription>
+          </Empty>
         ) : (
           <ul className="divide-y divide-line rounded-r-md border border-line">
             {history.data.map((sent) => (

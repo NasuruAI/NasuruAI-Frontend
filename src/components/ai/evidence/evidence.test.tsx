@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import {
   AnswerRow,
   COPIED_MS,

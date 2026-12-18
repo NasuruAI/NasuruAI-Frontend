@@ -1,7 +1,21 @@
 "use client";
 
+import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import { Combobox, type ComboboxOption } from "@/components/shadcn/ui/combobox";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/shadcn/ui/field";
 import { Briefcase } from "lucide-react";
 import { useState } from "react";
+import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 import { ApiError } from "@/lib/api";
 import {
   searchOccupations,
@@ -11,10 +25,6 @@ import {
   useOccupationSuggestions,
   useSetOccupation,
 } from "@/lib/ai/onboarding";
-import { ButtonLink } from "../Button";
-import { RadioGroup } from "../choice";
-import { InlineAlert, Skeleton } from "../feedback";
-import { Combobox, type ComboboxOption } from "../Select";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
 export const SYSTEM_LABEL: Record<string, string> = {
@@ -109,15 +119,38 @@ export function OccupationStep() {
         {suggestions.isPending ? (
           <Skeleton className="h-40 w-full" />
         ) : options.length > 0 ? (
-          <RadioGroup
-            legend="Suggested from your CV"
-            value={options.some((option) => option.value === currentKey) ? currentKey : null}
-            options={options}
-            onChange={(value) => {
-              const [system, code] = value.split(":");
-              pick(system, code);
-            }}
-          />
+          <FieldSet>
+            <FieldLegend variant="label">Suggested from your CV</FieldLegend>
+            <RadioGroup
+              value={
+                currentKey && options.some((option) => option.value === currentKey)
+                  ? currentKey
+                  : ""
+              }
+              onValueChange={(value) => {
+                const [system, code] = value.split(":");
+                pick(system, code);
+              }}
+            >
+              {options.map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  {option.description ? (
+                    <FieldContent>
+                      <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                      <FieldDescription>{option.description}</FieldDescription>
+                    </FieldContent>
+                  ) : (
+                    <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                  )}
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
         ) : (
           <p className="flex items-start gap-2 text-body text-muted">
             <Briefcase aria-hidden className="mt-0.5 size-5 shrink-0" />
@@ -127,28 +160,36 @@ export function OccupationStep() {
           </p>
         )}
 
-        <Combobox
-          label={options.length ? "Not one of these? Search" : "Search for your occupation"}
-          placeholder="e.g. data analyst"
-          helper="Search by job title. We show the international code; your destination's codes follow from it."
-          value={searched}
-          onChange={(option) => {
-            setSearched(option);
-            if (option) {
-              const [system, code] = option.value.split(":");
-              pick(system, code);
+        <Field>
+          <FieldLabel>
+            {options.length ? "Not one of these? Search" : "Search for your occupation"}
+          </FieldLabel>
+          <Combobox
+            placeholder="e.g. data analyst"
+            searchPlaceholder="Type your job title"
+            value={searched}
+            onValueChange={(option) => {
+              setSearched(option);
+              if (option) {
+                const [system, code] = option.value.split(":");
+                pick(system, code);
+              }
+            }}
+            search={async (query) =>
+              (await searchOccupations(query)).map((result) => ({
+                value: key(result.system, result.code),
+                label: result.title,
+                code: `${SYSTEM_LABEL[result.system] ?? result.system} ${result.code}`,
+              }))
             }
-          }}
-          search={async (query) =>
-            (await searchOccupations(query)).map((result) => ({
-              value: key(result.system, result.code),
-              label: result.title,
-              code: `${SYSTEM_LABEL[result.system] ?? result.system} ${result.code}`,
-            }))
-          }
-        />
+          />
+          <FieldDescription>
+            Search by job title. We show the international code; your destination&apos;s codes
+            follow from it.
+          </FieldDescription>
+        </Field>
 
-        {error && <InlineAlert tone="danger" title={error} />}
+        {error && <ErrorToast title={error} />}
 
         {current && (
           <section
@@ -167,17 +208,20 @@ export function OccupationStep() {
           </section>
         )}
 
-        <InlineAlert tone="info" title="Why these codes matter">
-          The UK checks your job against its SOC code, Canada against NOC and TEER, Germany against
-          KldB. The wrong code can put you on the wrong salary floor or miss a shortage list. You
-          can change it later in your profile.
-        </InlineAlert>
+        <Alert>
+          <AlertTitle>Why these codes matter</AlertTitle>
+          <AlertDescription>
+            The UK checks your job against its SOC code, Canada against NOC and TEER, Germany
+            against KldB. The wrong code can put you on the wrong salary floor or miss a shortage
+            list. You can change it later in your profile.
+          </AlertDescription>
+        </Alert>
       </div>
       <StepActions back={stepHref("facts")}>
         {current ? (
-          <ButtonLink href={stepHref("destination")} variant="primary" size="lg">
-            Continue
-          </ButtonLink>
+          <Button asChild size="lg">
+            <Link href={stepHref("destination")}>Continue</Link>
+          </Button>
         ) : (
           <span className="text-body-s text-muted">Choose an occupation to continue.</span>
         )}

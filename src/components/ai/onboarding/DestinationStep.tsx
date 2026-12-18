@@ -1,16 +1,27 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { ApiError } from "@/lib/api";
 import { type CompareRow, stepHref, useCompare } from "@/lib/ai/onboarding";
 import { useChooseDestination, useDestination } from "@/lib/ai/shell";
-import { ButtonLink } from "../Button";
 import { cx } from "../cx";
-import { ConfirmDialog } from "../Dialog";
+
 import { StatusPill, type StatusKind } from "../evidence/Status";
-import { InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
@@ -95,7 +106,7 @@ export function DestinationStep() {
         title="Choose your destination"
         lead="Here's the best route for you in each country. Pick one to focus on: everything you see after this is about it."
       />
-      {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
+      {error && <ErrorToast title={error} />}
       {compare.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
@@ -103,10 +114,7 @@ export function DestinationStep() {
           ))}
         </div>
       ) : compare.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load the comparison. Reload the page to try again."
-        />
+        <ErrorToast title="We couldn't load the comparison. Reload the page to try again." />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {(compare.data ?? []).map((row) => (
@@ -121,33 +129,49 @@ export function DestinationStep() {
       </p>
       <StepActions back={stepHref("occupation")}>
         {active ? (
-          <ButtonLink href={stepHref("results")} variant="primary" size="lg">
-            Continue
-          </ButtonLink>
+          <Button asChild size="lg">
+            <Link href={stepHref("results")}>Continue</Link>
+          </Button>
         ) : (
           <span className="text-body-s text-muted">Choose a country to continue.</span>
         )}
       </StepActions>
-      <ConfirmDialog
+      <AlertDialog
         open={pending !== null}
-        onClose={() => setPending(null)}
-        onConfirm={confirm}
-        loading={choose.isPending}
-        title={pending ? `Focus on ${pending.name}?` : ""}
-        confirmLabel={pending ? `Choose ${pending.name}` : "Choose"}
+        onOpenChange={(next) => {
+          if (!next) setPending(null);
+        }}
       >
-        <p className="text-body text-ink">
-          You work on one country at a time, so your plan, jobs and deadlines are all about it.
-        </p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-body text-muted">
-          <li>You can compare all seven countries for free whenever you like.</li>
-          <li>
-            {active
-              ? "Switching archives your current plan. You can switch again after 30 days."
-              : "If you change your mind within 24 hours, you can switch once without waiting."}
-          </li>
-        </ul>
-      </ConfirmDialog>
+        <AlertDialogContent aria-describedby={undefined}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{pending ? `Focus on ${pending.name}?` : ""}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <p className="text-body text-ink">
+            You work on one country at a time, so your plan, jobs and deadlines are all about it.
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-body text-muted">
+            <li>You can compare all seven countries for free whenever you like.</li>
+            <li>
+              {active
+                ? "Switching archives your current plan. You can switch again after 30 days."
+                : "If you change your mind within 24 hours, you can switch once without waiting."}
+            </li>
+          </ul>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={choose.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={choose.isPending}
+              aria-busy={choose.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                confirm();
+              }}
+            >
+              {pending ? `Choose ${pending.name}` : "Choose"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

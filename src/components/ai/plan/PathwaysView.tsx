@@ -1,19 +1,28 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Compass, Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
 import { ApiError } from "@/lib/api";
 import type { Pathway } from "@/lib/ai/onboarding";
 import { costLines, useAllPathways, useChoosePlan, usePlan } from "@/lib/ai/plan";
 import { PageHeader } from "../PageHeader";
-import { Sheet } from "../Dialog";
+
 import { PathwayCard } from "../evidence/cards";
 import { CostBreakdown } from "../evidence/Money";
 import type { TimelineStep } from "../evidence/Progress";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 function steps(pathway: Pathway, chosen: boolean): TimelineStep[] {
   return pathway.steps.map((step, index) => ({
@@ -88,7 +97,6 @@ function PathwayCostBody({ pathway }: { pathway: Pathway }) {
 /** Every pathway open to you, with what each costs, and "Make this my plan" (web.md §5). */
 export function PathwaysView() {
   const router = useRouter();
-  const toast = useToast();
   const pathways = useAllPathways();
   const plan = usePlan();
   const choose = useChoosePlan();
@@ -100,7 +108,7 @@ export function PathwaysView() {
     setError(null);
     choose.mutate(pathway.codes, {
       onSuccess: () => {
-        toast({ message: `Your plan is now ${pathway.title}.` });
+        toast(`Your plan is now ${pathway.title}.`);
         router.push("/ai/plan");
       },
       onError: (err) =>
@@ -121,22 +129,25 @@ export function PathwaysView() {
         title="Your pathways"
         lead="Every route or combination of routes open to you, best first. Costs are in naira at today's rate, with where each figure comes from."
       />
-      {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
+      {error && <ErrorToast title={error} />}
       {pathways.isPending ? (
         <div className="space-y-4">
           <Skeleton className="h-56 w-full" />
           <Skeleton className="h-56 w-full" />
         </div>
       ) : pathways.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your pathways. Reload the page to try again."
-        />
+        <ErrorToast title="We couldn't load your pathways. Reload the page to try again." />
       ) : !pathways.data?.length ? (
-        <EmptyState icon={<Compass />} title="No pathways open yet">
-          Nothing in your destination is open to you right now. Your route pages show what&apos;s
-          missing and how to close it.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Compass />
+          </EmptyMedia>
+          <EmptyTitle>No pathways open yet</EmptyTitle>
+          <EmptyDescription>
+            Nothing in your destination is open to you right now. Your route pages show what&apos;s
+            missing and how to close it.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <h2 className="sr-only">Pathways, best first</h2>
@@ -168,11 +179,19 @@ export function PathwaysView() {
           </ol>
           <Sheet
             open={costFor !== null}
-            onClose={() => setCostFor(null)}
-            title="What it costs"
-            description={costFor?.title}
+            onOpenChange={(next) => {
+              if (!next) setCostFor(null);
+            }}
           >
-            {costFor && <PathwayCostBody pathway={costFor} />}
+            <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
+              <SheetHeader className="border-b border-border">
+                <SheetTitle className="font-display text-h3">What it costs</SheetTitle>
+                <SheetDescription>{costFor?.title}</SheetDescription>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto px-4 py-4">
+                {costFor && <PathwayCostBody pathway={costFor} />}
+              </div>
+            </SheetContent>
           </Sheet>
         </>
       )}

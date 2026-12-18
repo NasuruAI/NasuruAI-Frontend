@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import {
   applyLabel,
@@ -20,7 +20,6 @@ import {
   searchFromFilters,
 } from "@/lib/ai/jobs";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ToastProvider } from "../Toast";
 import { CheckResult, guideCountry, offerChecks, SponsorshipGuide } from "./CheckOfferView";
 import { JobsView } from "./JobsView";
 import { FitBreakdown, ReportDialog, SalaryText, SourceCredit } from "./parts";
@@ -67,9 +66,7 @@ const job = (id: string, patch: Partial<Job> = {}): Job => ({
 function wrap(children: React.ReactNode) {
   return (
     <QueryClientProvider client={makeQueryClient()}>
-      <AnnouncerProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AnnouncerProvider>
+      <AnnouncerProvider>{children}</AnnouncerProvider>
     </QueryClientProvider>
   );
 }
@@ -368,7 +365,7 @@ describe("JobsView", () => {
 });
 
 describe("ReportDialog", () => {
-  it("reports anonymously by default", () => {
+  it("reports anonymously by default", async () => {
     const onSubmit = vi.fn();
     render(
       wrap(
@@ -387,6 +384,7 @@ describe("ReportDialog", () => {
       target: { value: " Asked for a fee " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit).toHaveBeenCalledWith({
       details: "Asked for a fee",
       anonymous: true,

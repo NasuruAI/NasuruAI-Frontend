@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
 import {
   Check,
   Copy,
@@ -13,7 +16,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { Textarea } from "@/components/shadcn/ui/textarea";
+import {
+  counterTone,
+  Field,
+  FieldCounter,
+  FieldError,
+  FieldLabel,
+} from "@/components/shadcn/ui/field";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   downloadDocument,
@@ -23,14 +36,11 @@ import {
   useMakeDocument,
   useRegenerate,
 } from "@/lib/ai/packs";
-import { Button } from "../Button";
-import { Pill, type Tone } from "../Chip";
+import { useZodForm } from "@/lib/forms";
 import { cx } from "../cx";
 import { COPIED_MS } from "../evidence/AnswerRow";
-import { InlineAlert } from "../feedback";
-import { counterTone, TextArea } from "../fields";
 
-export const KIND: Record<PackAnswer["kind"], { label: string; tone: Tone }> = {
+export const KIND: Record<PackAnswer["kind"], { label: string; tone: BadgeVariant }> = {
   filled: { label: "From your profile", tone: "success" },
   written: { label: "Written from your profile", tone: "info" },
   you_answer: { label: "You answer", tone: "warning" },
@@ -100,20 +110,12 @@ function FileActions({
             {document.pages ? `, ${document.pages} page${document.pages === 1 ? "" : "s"}` : ""}.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Download aria-hidden className="size-4" />}
-              onClick={() => void download("pdf")}
-            >
+            <Button size="sm" variant="outline" onClick={() => void download("pdf")}>
+              <Download aria-hidden className="size-4" />
               Download PDF
             </Button>
-            <Button
-              size="sm"
-              variant="tertiary"
-              icon={<Download aria-hidden className="size-4" />}
-              onClick={() => void download("docx")}
-            >
+            <Button size="sm" variant="tertiary" onClick={() => void download("docx")}>
+              <Download aria-hidden className="size-4" />
               Word
             </Button>
             <Link
@@ -134,9 +136,8 @@ function FileActions({
           {failed?.error && <p className="text-body-s text-muted">{failed.error}</p>}
           <Button
             size="sm"
-            variant="secondary"
+            variant="outline"
             loading={make.isPending}
-            icon={<FileText aria-hidden className="size-4" />}
             onClick={() => {
               setError(null);
               make.mutate(
@@ -148,22 +149,26 @@ function FileActions({
               );
             }}
           >
+            <FileText aria-hidden className="size-4" />
             Make a tailored {noun}
           </Button>
         </>
       )}
       {error &&
         (error.status === 402 ? (
-          <InlineAlert tone="warning" title="Your plan doesn't include more of these this month">
-            <Link
-              href="/ai/billing"
-              className="font-semibold text-accent underline underline-offset-3"
-            >
-              See plans
-            </Link>
-          </InlineAlert>
+          <Alert variant="warning">
+            <AlertTitle>{"Your plan doesn't include more of these this month"}</AlertTitle>
+            <AlertDescription>
+              <Link
+                href="/ai/billing"
+                className="font-semibold text-accent underline underline-offset-3"
+              >
+                See plans
+              </Link>
+            </AlertDescription>
+          </Alert>
         ) : (
-          <InlineAlert tone="danger" title={error.message} />
+          <ErrorToast title={error.message} />
         ))}
     </div>
   );
@@ -244,7 +249,7 @@ export function PackAnswerRow({
             </>
           )}
         </h3>
-        <Pill tone={kind.tone}>{kind.label}</Pill>
+        <Badge variant={kind.tone}>{kind.label}</Badge>
         {limit && !editing && value && answer.kind !== "upload" && (
           <span
             className={cx(
@@ -258,42 +263,15 @@ export function PackAnswerRow({
       </header>
 
       {editing ? (
-        <form
-          className="mt-3 space-y-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            save(text);
-          }}
-        >
-          <TextArea
-            label={`Your answer to ${answer.field.label}`}
-            hideLabel
-            rows={limit && limit <= 255 ? 2 : 6}
-            maxChars={limit}
-            value={text}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just chose Edit
-            autoFocus
-            onChange={(event) => setText(event.target.value)}
-          />
-          {error && (
-            <p role="alert" className="text-body-s text-danger">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              loading={edit.isPending}
-              disabled={Boolean(limit && text.length > limit)}
-            >
-              Save
-            </Button>
-            <Button type="button" size="sm" variant="tertiary" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
+        <AnswerEditor
+          label={answer.field.label}
+          limit={limit}
+          initial={text}
+          pending={edit.isPending}
+          error={error}
+          onSave={save}
+          onCancel={() => setEditing(false)}
+        />
       ) : answer.kind === "upload" ? (
         <>
           <p className="mt-2 text-body text-ink">{answer.guidance}</p>
@@ -331,9 +309,10 @@ export function PackAnswerRow({
       )}
 
       {!editing && answer.flagged && !answer.edited && (
-        <InlineAlert tone="warning" title="Check this before you use it" className="mt-3">
-          {flagDetail(answer.guidance)}
-        </InlineAlert>
+        <Alert variant="warning" className="mt-3">
+          <AlertTitle>Check this before you use it</AlertTitle>
+          <AlertDescription>{flagDetail(answer.guidance)}</AlertDescription>
+        </Alert>
       )}
 
       {answer.regenerating && (
@@ -368,10 +347,10 @@ export function PackAnswerRow({
               <Button
                 size="sm"
                 variant="tertiary"
-                icon={<Undo2 aria-hidden className="size-4" />}
                 loading={edit.isPending}
                 onClick={() => save((comparing === "draft" ? answer.draft : answer.previous) ?? "")}
               >
+                <Undo2 aria-hidden className="size-4" />
                 {comparing === "draft" ? "Use our draft" : "Use the previous version"}
               </Button>
             </div>
@@ -444,5 +423,73 @@ export function PackAnswerRow({
         </p>
       )}
     </article>
+  );
+}
+
+/** Editing one answer in place, held to the form field's own length limit. */
+function AnswerEditor({
+  label,
+  limit,
+  initial,
+  pending,
+  error,
+  onSave,
+  onCancel,
+}: {
+  label: string;
+  limit: number | undefined;
+  initial: string;
+  pending: boolean;
+  error: string | null;
+  onSave: (value: string) => void;
+  onCancel: () => void;
+}) {
+  const schema = z.object({
+    value: limit
+      ? z.string().max(limit, { error: `The form allows ${limit} characters at most.` })
+      : z.string(),
+  });
+  const form = useZodForm(schema, { value: initial });
+  const length = useWatch({ control: form.control, name: "value" }).length;
+
+  return (
+    <form
+      noValidate
+      className="mt-3 space-y-2"
+      onSubmit={form.handleSubmit(({ value }) => onSave(value))}
+    >
+      <Controller
+        control={form.control}
+        name="value"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid || Boolean(limit && length > limit)}>
+            <div className="flex items-baseline justify-between gap-3">
+              <FieldLabel className="sr-only">Your answer to {label}</FieldLabel>
+              {limit ? <FieldCounter length={length} max={limit} className="ml-auto" /> : null}
+            </div>
+            <Textarea
+              rows={limit && limit <= 255 ? 2 : 6}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just chose Edit
+              autoFocus
+              {...field}
+            />
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )}
+      />
+      {error && (
+        <p role="alert" className="text-body-s text-danger">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" loading={pending}>
+          Save
+        </Button>
+        <Button type="button" size="sm" variant="tertiary" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }

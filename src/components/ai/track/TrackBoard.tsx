@@ -7,10 +7,17 @@
  * data — list is the accessible default on small screens.
  */
 
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check, KanbanSquare, List, Mail, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { ToggleGroup, ToggleGroupItem } from "@/components/shadcn/ui/toggle-group";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import {
   type ApplicationState,
   type Card,
@@ -20,15 +27,10 @@ import {
   useMoveCard,
   useSuggestionDecision,
 } from "@/lib/ai/track";
-import { Button } from "../Button";
-import { Pill, type Tone } from "../Chip";
-import { SegmentedControl } from "../choice";
 import { cx } from "../cx";
 import { CountdownChip } from "../evidence/Status";
-import { EmptyState, Skeleton } from "../feedback";
-import { Select } from "../Select";
 
-const STAGE_TONE: Record<ApplicationState, Tone> = {
+const STAGE_TONE: Record<ApplicationState, BadgeVariant> = {
   saved: "neutral",
   pack_ready: "info",
   applied: "info",
@@ -75,22 +77,29 @@ function MoveSelect({ card, onMoved }: { card: Card; onMoved: (label: string) =>
   const options = card.next_states.map((s) => ({ value: s.state, label: `Move to ${s.label}` }));
   if (!options.length) return null;
   return (
-    <Select
-      label={`Move ${card.title}`}
-      hideLabel
-      options={options}
-      placeholder="Move to…"
-      value=""
-      disabled={move.isPending}
-      onChange={(event) => {
-        const to = event.target.value as ApplicationState;
-        if (!to) return;
-        const label = STATE_LABEL[to];
-        move.mutate({ card, to }, { onSuccess: () => onMoved(label) });
-        event.target.value = "";
-      }}
-      className="w-auto"
-    />
+    <Field className="w-auto">
+      <FieldLabel className="sr-only">{`Move ${card.title}`}</FieldLabel>
+      <NativeSelect
+        value=""
+        disabled={move.isPending}
+        onChange={(event) => {
+          const to = event.target.value as ApplicationState;
+          if (!to) return;
+          const label = STATE_LABEL[to];
+          move.mutate({ card, to }, { onSuccess: () => onMoved(label) });
+          event.target.value = "";
+        }}
+      >
+        <NativeSelectOption value="" disabled>
+          Move to…
+        </NativeSelectOption>
+        {options.map((option) => (
+          <NativeSelectOption key={option.value} value={option.value}>
+            {option.label}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </Field>
   );
 }
 
@@ -245,9 +254,15 @@ export function TrackBoard() {
 
   if (!cards.length) {
     return (
-      <EmptyState icon={<KanbanSquare aria-hidden />} title="Nothing on your board yet">
-        Save a job or track a study intake and it shows up here, moved along as you apply.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <KanbanSquare aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>Nothing on your board yet</EmptyTitle>
+        <EmptyDescription>
+          Save a job or track a study intake and it shows up here, moved along as you apply.
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -258,31 +273,29 @@ export function TrackBoard() {
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <SegmentedControl
-          label="Board or list view"
+        <ToggleGroup
+          type="single"
+          spacing={1}
+          aria-label="Board or list view"
           value={view}
-          onChange={setView}
-          options={[
-            {
-              value: "board",
-              label: (
-                <>
-                  <span className="sr-only">Board view</span>
-                  <KanbanSquare aria-hidden className="size-4" />
-                </>
-              ),
-            },
-            {
-              value: "list",
-              label: (
-                <>
-                  <span className="sr-only">List view</span>
-                  <List aria-hidden className="size-4" />
-                </>
-              ),
-            },
-          ]}
-        />
+          onValueChange={(value) => value && setView(value as "board" | "list")}
+          className="inline-flex rounded-r-md border border-field-line bg-sunken p-0.5"
+        >
+          <ToggleGroupItem
+            value="board"
+            className="h-9 rounded-r-sm px-3 text-body-s font-semibold text-muted hover:bg-transparent hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-e1"
+          >
+            <span className="sr-only">Board view</span>
+            <KanbanSquare aria-hidden className="size-4" />
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="list"
+            className="h-9 rounded-r-sm px-3 text-body-s font-semibold text-muted hover:bg-transparent hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-e1"
+          >
+            <span className="sr-only">List view</span>
+            <List aria-hidden className="size-4" />
+          </ToggleGroupItem>
+        </ToggleGroup>
         <p className="hidden text-caption text-subtle sm:block">
           <kbd className="rounded border border-line px-1">j</kbd>/
           <kbd className="rounded border border-line px-1">k</kbd> to move between cards,{" "}
@@ -311,7 +324,7 @@ export function TrackBoard() {
                   </Link>
                   <p className="text-body-s text-muted">
                     {card.organisation} ·{" "}
-                    <Pill tone={STAGE_TONE[card.state ?? "saved"]}>{card.state_label}</Pill>
+                    <Badge variant={STAGE_TONE[card.state ?? "saved"]}>{card.state_label}</Badge>
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

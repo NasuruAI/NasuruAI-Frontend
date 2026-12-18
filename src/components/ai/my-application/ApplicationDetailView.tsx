@@ -1,5 +1,12 @@
 "use client";
 
+import { Toggle } from "@/components/shadcn/ui/toggle";
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   ArrowLeft,
   CircleAlert,
@@ -15,7 +22,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/shadcn/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   useMyApplication,
@@ -23,14 +44,9 @@ import {
   useUploadChecklistDocument,
 } from "@/lib/ai/my-application";
 import type { ChecklistItem, ChecklistItemStatus } from "@/types";
-import { Button } from "../Button";
-import { Chip, Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
-import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
-import { Popover } from "../Popover";
 
-const STATUS_TONE: Record<ChecklistItemStatus, Tone> = {
+const STATUS_TONE: Record<ChecklistItemStatus, BadgeVariant> = {
   verified: "success",
   pending_review: "info",
   uploaded: "info",
@@ -71,7 +87,7 @@ function bucketOf(status: ChecklistItemStatus): BucketKey {
 const BUCKETS: {
   key: BucketKey;
   label: string;
-  tone: Tone;
+  tone: BadgeVariant;
   icon: typeof FileText;
   header: string;
 }[] = [
@@ -174,88 +190,96 @@ function UploadDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title={item.label}
-      description="Upload the file this requirement asks for. Our team checks it before it counts as verified."
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={upload.isPending}>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{item.label}</DialogTitle>
+          <DialogDescription>
+            Upload the file this requirement asks for. Our team checks it before it counts as
+            verified.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 pb-2">
+          {item.help_text && (
+            <p className="rounded-r-md border border-line bg-sunken p-3 text-body-s text-muted">
+              {item.help_text}
+            </p>
+          )}
+
+          {item.status === "rejected" && item.rejection_reason && (
+            <Alert variant="warning">
+              <AlertTitle>Needs another look</AlertTitle>
+              <AlertDescription>{item.rejection_reason}</AlertDescription>
+            </Alert>
+          )}
+
+          <label
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              choose(event.dataTransfer.files?.[0]);
+            }}
+            className={cx(
+              "flex cursor-pointer flex-col items-center gap-2 rounded-r-lg border-2 border-dashed px-6 py-8 text-center transition-colors duration-m-fast ease-m",
+              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+              dragging ? "border-accent bg-accent-soft" : "border-field-line hover:bg-sunken",
+            )}
+          >
+            <UploadCloud aria-hidden className="size-8 text-muted" />
+            <span className="font-semibold text-ink">Drag and drop, or choose a file</span>
+            <span className="text-caption text-subtle">
+              {item.accepted_file_types?.length
+                ? `${item.accepted_file_types.join(", ")} · up to ${item.max_file_size_mb}MB`
+                : `Up to ${item.max_file_size_mb}MB`}
+            </span>
+            <input
+              type="file"
+              accept={accept}
+              className="sr-only"
+              onChange={(event) => {
+                choose(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </label>
+
+          {file && (
+            <div className="flex items-center gap-3 rounded-r-md border border-line bg-surface p-3">
+              <FileText aria-hidden className="size-5 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1 truncate font-semibold text-ink">{file.name}</span>
+              <button
+                type="button"
+                onClick={() => setFile(null)}
+                className="text-body-s font-semibold text-accent hover:underline"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="text-body-s text-danger">
+              {error}
+            </p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={upload.isPending}>
             Cancel
           </Button>
           <Button onClick={submit} loading={upload.isPending} disabled={!file}>
             Submit
           </Button>
-        </>
-      }
-    >
-      <div className="space-y-4 pb-2">
-        {item.help_text && (
-          <p className="rounded-r-md border border-line bg-sunken p-3 text-body-s text-muted">
-            {item.help_text}
-          </p>
-        )}
-
-        {item.status === "rejected" && item.rejection_reason && (
-          <InlineAlert tone="warning" title="Needs another look">
-            {item.rejection_reason}
-          </InlineAlert>
-        )}
-
-        <label
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setDragging(false);
-            choose(event.dataTransfer.files?.[0]);
-          }}
-          className={cx(
-            "flex cursor-pointer flex-col items-center gap-2 rounded-r-lg border-2 border-dashed px-6 py-8 text-center transition-colors duration-m-fast ease-m",
-            "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
-            dragging ? "border-accent bg-accent-soft" : "border-field-line hover:bg-sunken",
-          )}
-        >
-          <UploadCloud aria-hidden className="size-8 text-muted" />
-          <span className="font-semibold text-ink">Drag and drop, or choose a file</span>
-          <span className="text-caption text-subtle">
-            {item.accepted_file_types?.length
-              ? `${item.accepted_file_types.join(", ")} · up to ${item.max_file_size_mb}MB`
-              : `Up to ${item.max_file_size_mb}MB`}
-          </span>
-          <input
-            type="file"
-            accept={accept}
-            className="sr-only"
-            onChange={(event) => {
-              choose(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </label>
-
-        {file && (
-          <div className="flex items-center gap-3 rounded-r-md border border-line bg-surface p-3">
-            <FileText aria-hidden className="size-5 shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate font-semibold text-ink">{file.name}</span>
-            <button
-              type="button"
-              onClick={() => setFile(null)}
-              className="text-body-s font-semibold text-accent hover:underline"
-            >
-              Remove
-            </button>
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="text-body-s text-danger">
-            {error}
-          </p>
-        )}
-      </div>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -281,7 +305,7 @@ function ChecklistRow({ item, applicationId }: { item: ChecklistItem; applicatio
           <h3 className="font-semibold text-ink">{item.label}</h3>
           {!item.is_required && <span className="text-caption text-subtle">optional</span>}
           {item.priority === "high" && item.status !== "verified" && (
-            <Pill tone="danger">priority</Pill>
+            <Badge variant="danger">priority</Badge>
           )}
         </div>
         {item.help_text && <p className="mt-0.5 text-body-s text-muted">{item.help_text}</p>}
@@ -292,44 +316,40 @@ function ChecklistRow({ item, applicationId }: { item: ChecklistItem; applicatio
         )}
         {item.status === "rejected" && item.rejection_reason && (
           <div className="mt-2">
-            <InlineAlert tone="warning" title="Needs another look">
-              {item.rejection_reason}
-            </InlineAlert>
+            <Alert variant="warning">
+              <AlertTitle>Needs another look</AlertTitle>
+              <AlertDescription>{item.rejection_reason}</AlertDescription>
+            </Alert>
           </div>
         )}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Pill tone={STATUS_TONE[item.status] ?? "neutral"}>{statusLabel(item)}</Pill>
+        <Badge variant={STATUS_TONE[item.status] ?? "neutral"}>{statusLabel(item)}</Badge>
         {canUpload && (
-          <Button size="sm" variant="secondary" onClick={() => setUploadOpen(true)}>
+          <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)}>
             {actionLabel}
           </Button>
         )}
         {download && (
-          <Popover
-            label={`Actions for ${item.label}`}
-            align="end"
-            trigger={({ ref, ...props }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
-                ref={ref}
-                {...props}
+                type="button"
+                aria-label={`Actions for ${item.label}`}
                 className="flex size-9 items-center justify-center rounded-r-sm text-muted hover:bg-sunken"
               >
                 <MoreVertical aria-hidden className="size-4" />
-                <span className="sr-only">Actions for {item.label}</span>
               </button>
-            )}
-          >
-            <a
-              href={download}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-r-sm px-3 py-2 text-body-s font-semibold text-ink hover:bg-sunken"
-            >
-              <Download aria-hidden className="size-4 text-muted" /> View upload
-            </a>
-          </Popover>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <a href={download} target="_blank" rel="noopener noreferrer">
+                  <Download aria-hidden className="text-muted" /> View upload
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
@@ -459,11 +479,17 @@ export function ApplicationDetailView({ id }: { id: string }) {
   }
   if (application.isError) {
     return (
-      <EmptyState icon={<ArrowLeft />} title="We couldn't find that application">
-        <Link href="/ai/my-application" className="text-accent underline underline-offset-3">
-          Back to my application
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <ArrowLeft />
+        </EmptyMedia>
+        <EmptyTitle>{"We couldn't find that application"}</EmptyTitle>
+        <EmptyDescription>
+          <Link href="/ai/my-application" className="text-accent underline underline-offset-3">
+            Back to my application
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -490,7 +516,7 @@ export function ApplicationDetailView({ id }: { id: string }) {
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-s text-muted">
           {data.intake && <span>{data.intake}</span>}
           <span aria-hidden>·</span>
-          <Pill tone="info">{data.status_display}</Pill>
+          <Badge variant="info">{data.status_display}</Badge>
         </div>
       </header>
 
@@ -499,7 +525,7 @@ export function ApplicationDetailView({ id }: { id: string }) {
       ) : (
         <div className="space-y-6">
           <section className="rounded-r-lg border border-line bg-surface p-5 shadow-e1">
-            <ProgressBar
+            <Progress
               value={list.verified_count}
               max={Math.max(list.required_count, 1)}
               label={`${list.verified_count} of ${list.required_count} required documents verified`}
@@ -518,27 +544,36 @@ export function ApplicationDetailView({ id }: { id: string }) {
           </section>
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter requirements">
-            <Chip selected={filter === "all"} onClick={() => setFilter("all")}>
+            <Toggle
+              variant="chip"
+              pressed={filter === "all"}
+              onPressedChange={() => setFilter("all")}
+            >
               All ({list.items.length})
-            </Chip>
+            </Toggle>
             {BUCKETS.map(
               (bucket) =>
                 counts[bucket.key] > 0 && (
-                  <Chip
+                  <Toggle
                     key={bucket.key}
-                    selected={filter === bucket.key}
-                    onClick={() => setFilter(bucket.key)}
+                    variant="chip"
+                    pressed={filter === bucket.key}
+                    onPressedChange={() => setFilter(bucket.key)}
                   >
                     {bucket.label} ({counts[bucket.key]})
-                  </Chip>
+                  </Toggle>
                 ),
             )}
           </div>
 
           {sections.length === 0 ? (
-            <EmptyState icon={<CircleCheck />} title="Nothing here">
-              No requirements match this filter.
-            </EmptyState>
+            <Empty>
+              <EmptyMedia>
+                <CircleCheck />
+              </EmptyMedia>
+              <EmptyTitle>Nothing here</EmptyTitle>
+              <EmptyDescription>No requirements match this filter.</EmptyDescription>
+            </Empty>
           ) : (
             <div className="space-y-4">
               {sections.map(({ bucket, items }) => (

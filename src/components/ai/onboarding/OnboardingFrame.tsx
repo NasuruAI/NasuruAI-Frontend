@@ -6,14 +6,14 @@
  * the facts step widens for its source panel.
  */
 
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import Link from "next/link";
 import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
-import { BrandLockup } from "@/components/ui/Brand";
+import { BrandLockup } from "@/components/ai/Brand";
 import { isStep, minutesLeft, STEPS, stepIndex } from "@/lib/ai/onboarding";
 import { cx } from "../cx";
-import { Skeleton } from "../feedback";
 
 export function OnboardingFrame({ children }: { children: React.ReactNode }) {
   const { session, loading } = useSession();

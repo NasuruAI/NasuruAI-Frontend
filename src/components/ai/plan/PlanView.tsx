@@ -1,9 +1,25 @@
 "use client";
 
+import Link from "next/link";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Compass, Share2, Shuffle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
 import { resumeStep, stepHref, useOccupation } from "@/lib/ai/onboarding";
 import {
   arrivalMonth,
@@ -13,15 +29,13 @@ import {
   usePlan,
 } from "@/lib/ai/plan";
 import { useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
 import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { useToast } from "../Toast";
 import type { ConfirmPayload } from "./ConfirmRequirementDialog";
 import { NextStepHero } from "./NextStepHero";
 import { PlanHero } from "./ReadinessHeader";
 import { AllClear, RequirementCard } from "./RequirementCard";
+import { toast } from "sonner";
 
 // Kept out of the first-visit bundle (the Plan route guards a transfer budget,
 // web.md §15): the confirm and share modals open only on a click, and the
@@ -46,18 +60,15 @@ function ContinueOnboarding() {
   const step = resumeStep(me.data, Boolean(occupation.data));
   if (step === "done") return null;
   return (
-    <InlineAlert
-      tone="info"
-      title="Continue where you left off"
-      className="mb-6"
-      action={
-        <ButtonLink href={stepHref(step)} variant="primary" size="sm">
-          Continue
-        </ButtonLink>
-      }
-    >
-      A few more minutes and your results and plan are ready.
-    </InlineAlert>
+    <Alert className="mb-6">
+      <AlertTitle>Continue where you left off</AlertTitle>
+      <AlertDescription>A few more minutes and your results and plan are ready.</AlertDescription>
+      <AlertAction>
+        <Button asChild size="sm">
+          <Link href={stepHref(step)}>Continue</Link>
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
 
@@ -65,8 +76,6 @@ export function PlanView() {
   const me = useMe();
   const plan = usePlan();
   const confirm = useConfirmRequirement();
-  const toast = useToast();
-  const { toast: errorToast } = useAnnouncer();
   const [sharing, setSharing] = useState(false);
   const [confirming, setConfirming] = useState<Todo | null>(null);
 
@@ -81,12 +90,11 @@ export function PlanView() {
       })
       .then(() => {
         setConfirming(null);
-        toast({ message: `Confirmed: ${todo.title}` });
+        toast(`Confirmed: ${todo.title}`);
       })
       .catch((err: unknown) =>
-        errorToast(
+        toast.error(
           err instanceof Error ? err.message : "That didn't save. Check your connection.",
-          "error",
         ),
       );
   }
@@ -103,17 +111,20 @@ export function PlanView() {
 
   if (plan.isError) {
     return (
-      <InlineAlert
-        tone="danger"
-        title="We couldn't load your plan."
-        action={
-          <Button size="sm" variant="secondary" onClick={() => void plan.refetch()}>
-            Try again
-          </Button>
-        }
-      >
-        Check your connection. Nothing you saved is lost.
-      </InlineAlert>
+      <>
+        <ErrorToast title="We couldn't load your plan.">
+          Check your connection. Nothing you saved is lost.
+        </ErrorToast>
+        <Alert variant="danger">
+          <AlertTitle>{"We couldn't load your plan."}</AlertTitle>
+          <AlertDescription>Check your connection. Nothing you saved is lost.</AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={() => void plan.refetch()}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     );
   }
 
@@ -125,21 +136,24 @@ export function PlanView() {
     return (
       <>
         <ContinueOnboarding />
-        <EmptyState
-          icon={<Compass />}
-          title="You haven't chosen a pathway yet"
-          action={
-            finished ? (
-              <ButtonLink href="/ai/plan/pathways" variant="primary">
-                Choose a pathway
-              </ButtonLink>
-            ) : undefined
-          }
-        >
-          {finished
-            ? "Pick one of your pathways and we'll turn it into steps with dates."
-            : "Finish getting started and we'll suggest the pathways open to you."}
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Compass />
+          </EmptyMedia>
+          <EmptyTitle>{"You haven't chosen a pathway yet"}</EmptyTitle>
+          <EmptyDescription>
+            {finished
+              ? "Pick one of your pathways and we'll turn it into steps with dates."
+              : "Finish getting started and we'll suggest the pathways open to you."}
+          </EmptyDescription>
+          {finished ? (
+            <EmptyContent>
+              <Button asChild>
+                <Link href="/ai/plan/pathways">Choose a pathway</Link>
+              </Button>
+            </EmptyContent>
+          ) : null}
+        </Empty>
       </>
     );
   }
@@ -178,19 +192,14 @@ export function PlanView() {
         country={me.data?.destination ?? undefined}
         actions={
           <>
-            <ButtonLink
-              href="/ai/plan/pathways"
-              size="sm"
-              icon={<Shuffle aria-hidden className="size-4" />}
-            >
-              Switch plan
-            </ButtonLink>
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Share2 aria-hidden className="size-4" />}
-              onClick={() => setSharing(true)}
-            >
+            <Button asChild variant="outline" size="sm">
+              <Link href="/ai/plan/pathways">
+                <Shuffle aria-hidden className="size-4" />
+                Switch plan
+              </Link>
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setSharing(true)}>
+              <Share2 aria-hidden className="size-4" />
               Share with family
             </Button>
           </>
@@ -198,18 +207,17 @@ export function PlanView() {
       />
 
       {chosen.needs_replanning && (
-        <InlineAlert
-          tone="warning"
-          title="This plan no longer works as it is"
-          className="mb-6"
-          action={
-            <ButtonLink href="/ai/plan/pathways" size="sm" variant="primary">
-              Choose again
-            </ButtonLink>
-          }
-        >
-          A rule or your profile changed, so these routes no longer line up. Your to-dos are kept.
-        </InlineAlert>
+        <Alert variant="warning" className="mb-6">
+          <AlertTitle>This plan no longer works as it is</AlertTitle>
+          <AlertDescription>
+            A rule or your profile changed, so these routes no longer line up. Your to-dos are kept.
+          </AlertDescription>
+          <AlertAction>
+            <Button asChild size="sm">
+              <Link href="/ai/plan/pathways">Choose again</Link>
+            </Button>
+          </AlertAction>
+        </Alert>
       )}
 
       {/* Only show the route map when there's more than one step to show. */}

@@ -1,13 +1,21 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { Check, Copy, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { type PlanResponse, useShareLink } from "@/lib/ai/plan";
-import { Button } from "../Button";
-import { Dialog } from "../Dialog";
-import { InlineAlert } from "../feedback";
-import { TextField } from "../fields";
 
 /** The public page a parent or sponsor opens (web.md §13, web-build F15). */
 export function shareUrl(token: string, origin = window.location.origin): string {
@@ -58,95 +66,96 @@ export function ShareDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title="Share with family"
-      description="A read-only page for a parent or sponsor: your plan, what it costs in naira and how far you've got."
-      footer={
-        share ? (
-          <>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Share with family</DialogTitle>
+          <DialogDescription>
+            A read-only page for a parent or sponsor: your plan, what it costs in naira and how far
+            you&apos;ve got.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          {error && <ErrorToast title={error} />}
+          <ul className="list-disc space-y-1 pl-5 text-body text-muted">
+            <li>
+              They see your pathway, costs, deadlines and which applications are at which stage.
+            </li>
+            <li>They never see your documents, answers or personal details.</li>
+            <li>You can stop sharing at any time; the link then stops working.</li>
+          </ul>
+          {share && (
+            <>
+              <div className="flex items-end gap-2">
+                <Field className="min-w-0 flex-1">
+                  <FieldLabel>Link</FieldLabel>
+                  <Input readOnly value={url} onFocus={(e) => e.target.select()} />
+                </Field>
+                <Button variant="outline" onClick={copy}>
+                  {copied ? (
+                    <Check aria-hidden className="size-4 text-success" />
+                  ) : (
+                    <Copy aria-hidden className="size-4" />
+                  )}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-body font-semibold text-accent underline underline-offset-3"
+              >
+                <MessageCircle aria-hidden className="size-4" />
+                Send on WhatsApp
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              <p className="text-body-s text-muted">
+                Opened {share.views} time{share.views === 1 ? "" : "s"}.
+              </p>
+            </>
+          )}
+        </div>
+        <DialogFooter>
+          {share ? (
+            <>
+              <Button
+                variant="tertiary"
+                loading={revoke.isPending}
+                onClick={() => {
+                  setError(null);
+                  revoke.mutate(undefined, { onError: failed });
+                }}
+              >
+                Stop sharing
+              </Button>
+              <Button
+                variant="outline"
+                loading={create.isPending}
+                onClick={() => {
+                  setError(null);
+                  create.mutate(undefined, { onError: failed });
+                }}
+              >
+                Make a new link
+              </Button>
+            </>
+          ) : (
             <Button
-              variant="tertiary"
-              loading={revoke.isPending}
-              onClick={() => {
-                setError(null);
-                revoke.mutate(undefined, { onError: failed });
-              }}
-            >
-              Stop sharing
-            </Button>
-            <Button
-              variant="secondary"
               loading={create.isPending}
               onClick={() => {
                 setError(null);
                 create.mutate(undefined, { onError: failed });
               }}
             >
-              Make a new link
+              Create link
             </Button>
-          </>
-        ) : (
-          <Button
-            loading={create.isPending}
-            onClick={() => {
-              setError(null);
-              create.mutate(undefined, { onError: failed });
-            }}
-          >
-            Create link
-          </Button>
-        )
-      }
-    >
-      <div className="space-y-4">
-        {error && <InlineAlert tone="danger" title={error} />}
-        <ul className="list-disc space-y-1 pl-5 text-body text-muted">
-          <li>
-            They see your pathway, costs, deadlines and which applications are at which stage.
-          </li>
-          <li>They never see your documents, answers or personal details.</li>
-          <li>You can stop sharing at any time; the link then stops working.</li>
-        </ul>
-        {share && (
-          <>
-            <div className="flex items-end gap-2">
-              <TextField
-                label="Link"
-                readOnly
-                value={url}
-                className="min-w-0 flex-1"
-                onFocus={(e) => e.target.select()}
-              />
-              <Button
-                variant="secondary"
-                onClick={copy}
-                icon={
-                  copied ? (
-                    <Check aria-hidden className="size-4 text-success" />
-                  ) : (
-                    <Copy aria-hidden className="size-4" />
-                  )
-                }
-              >
-                {copied ? "Copied" : "Copy"}
-              </Button>
-            </div>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-body font-semibold text-accent underline underline-offset-3"
-            >
-              <MessageCircle aria-hidden className="size-4" />
-              Send on WhatsApp
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-            <p className="text-body-s text-muted">
-              Opened {share.views} time{share.views === 1 ? "" : "s"}.
-            </p>
-          </>
-        )}
-      </div>
+          )}
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -1,5 +1,17 @@
 "use client";
 
+import Link from "next/link";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   ArrowUpRight,
   Clock,
@@ -18,13 +30,10 @@ import { useJobOfferGuide } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
 import type { ProgrammeResult } from "@/lib/ai/study";
 import { ADMISSIBLE_PILL } from "@/lib/ai/study";
-import { ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
-import { Pill } from "../Chip";
 import { COUNTRY_NAMES } from "../Flag";
 import { ProgrammeCard } from "../evidence/cards";
 import { SourceLine } from "../evidence";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 /** The Make it in Germany vocational-training page, behind every figure here. */
 const MIIG = {
@@ -87,10 +96,13 @@ export function AusbildungView() {
       />
 
       {notGermany && (
-        <InlineAlert tone="info" title="Ausbildung is a route to Germany" className="mb-5">
-          You&apos;re set to {COUNTRY_NAMES[destination!] ?? destination}. These training places are
-          in Germany; switch your destination to plan the rest of the move around them.
-        </InlineAlert>
+        <Alert className="mb-5">
+          <AlertTitle>Ausbildung is a route to Germany</AlertTitle>
+          <AlertDescription>
+            You&apos;re set to {COUNTRY_NAMES[destination!] ?? destination}. These training places
+            are in Germany; switch your destination to plan the rest of the move around them.
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* Why Ausbildung — the hook, in four facts. */}
@@ -141,13 +153,12 @@ export function AusbildungView() {
             </p>
           </div>
         </div>
-        <ButtonLink
-          href="/ai/journey"
-          icon={<Trophy aria-hidden className="size-4" />}
-          className="shrink-0"
-        >
-          Track German in your Journey
-        </ButtonLink>
+        <Button asChild variant="outline" className="shrink-0">
+          <Link href="/ai/journey">
+            <Trophy aria-hidden className="size-4" />
+            Track German in your Journey
+          </Link>
+        </Button>
       </section>
 
       {programmes.isPending ? (
@@ -156,22 +167,29 @@ export function AusbildungView() {
           <Skeleton className="h-44 w-full" />
         </div>
       ) : programmes.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load training places."
-          className="mt-8"
-          action={
-            <ButtonLink href="/ai/jobs/ausbildung" size="sm" variant="secondary">
-              Reload
-            </ButtonLink>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load training places." />
+          <Alert variant="danger" className="mt-8">
+            <AlertTitle>{"We couldn't load training places."}</AlertTitle>
+            <AlertAction>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/ai/jobs/ausbildung">Reload</Link>
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !results.length ? (
         <div className="mt-8">
-          <EmptyState icon={<GraduationCap />} title="No training places loaded yet">
-            Our curated Ausbildung set isn&apos;t in yet. Use the official portals below to search
-            in the meantime.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <GraduationCap />
+            </EmptyMedia>
+            <EmptyTitle>No training places loaded yet</EmptyTitle>
+            <EmptyDescription>
+              Our curated Ausbildung set isn&apos;t in yet. Use the official portals below to search
+              in the meantime.
+            </EmptyDescription>
+          </Empty>
         </div>
       ) : (
         <>
@@ -180,7 +198,7 @@ export function AusbildungView() {
               <div className="mb-3 flex items-center gap-2">
                 <Sparkles aria-hidden className="size-5 text-accent" />
                 <h2 className="font-display text-h3 text-ink">Recommended for Nigerians</h2>
-                <Pill tone="accent">Best shot</Pill>
+                <Badge variant="accent">Best shot</Badge>
               </div>
               <p className="mb-3 max-w-2xl text-body-s text-muted">
                 Nursing (Pflegefachkraft) is in acute shortage, pays the most while you train, and
@@ -244,14 +262,12 @@ export function AusbildungView() {
         )}
         <p className="mt-4 text-caption text-subtle">
           Checked an offer already?{" "}
-          <ButtonLink
-            href="/ai/check-offer"
-            size="sm"
-            variant="tertiary"
-            icon={<ExternalLink aria-hidden className="size-3.5" />}
-          >
-            Run it through the offer checker
-          </ButtonLink>
+          <Button asChild variant="tertiary" size="sm">
+            <Link href="/ai/check-offer">
+              <ExternalLink aria-hidden className="size-3.5" />
+              Run it through the offer checker
+            </Link>
+          </Button>
         </p>
       </section>
     </>

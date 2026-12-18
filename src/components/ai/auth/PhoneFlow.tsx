@@ -9,9 +9,19 @@
  * a stranger whether a number is registered.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { MessageCircle, Smartphone } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useEffect, useId, useRef, useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/shadcn/ui/input-otp";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { DIAL_CODES, phoneToE164Input } from "@/lib/ai/phone";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   type Channel,
@@ -23,11 +33,7 @@ import {
   type SignedIn,
   verifyPhoneCode,
 } from "@/lib/ai/auth";
-import { Button } from "../Button";
-import { Checkbox } from "../choice";
-import { InlineAlert } from "../feedback";
-import { PhoneField, type PhoneValue, phoneToE164Input, TextField } from "../fields";
-import { OTPInput } from "../OTPInput";
+import { rules, useZodForm } from "@/lib/forms";
 import { TextLink } from "../TextLink";
 import { useNow } from "./useNow";
 
@@ -40,22 +46,34 @@ const OFFLINE = "We couldn't reach Nasuru AI. Check your connection and try agai
 
 const CHANNEL_NAME: Record<Channel, string> = { sms: "SMS", whatsapp: "WhatsApp" };
 
+const phoneSchema = z.object({
+  dialCode: z.string(),
+  number: rules.required("Enter your mobile number."),
+});
+const codeSchema = z.object({ code: z.string().length(6, { error: "Enter all 6 digits." }) });
+const detailsSchema = z.object({
+  first_name: rules.required("Enter your first name."),
+  last_name: z.string().trim(),
+  accept_terms: z.boolean().refine(Boolean, {
+    error: "Tick the box to agree before we create your account.",
+  }),
+});
+type Details = z.output<typeof detailsSchema>;
+
 export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => void }) {
+  const dialCodeId = useId();
   const { announce } = useAnnouncer();
   const [step, setStep] = useState<Step>({ kind: "phone" });
-  const [phone, setPhone] = useState<PhoneValue>({ dialCode: "+234", number: "" });
-  const [code, setCode] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [terms, setTerms] = useState(false);
+  const phoneForm = useZodForm(phoneSchema, { dialCode: "+234", number: "" });
+  const codeForm = useZodForm(codeSchema, { code: "" });
+  const detailsForm = useZodForm(detailsSchema, {
+    first_name: "",
+    last_name: "",
+    accept_terms: false,
+  });
   const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<{
-    phone?: string;
-    code?: string;
-    firstName?: string;
-    terms?: string;
-    alert?: string;
-  }>({});
+  // Errors that belong to no field: shown as a toast.
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
 
   const waitUntil =
@@ -76,121 +94,132 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
   }, [step.kind]);
 
   async function send(channel: Channel) {
-    const number = step.kind === "phone" ? phoneToE164Input(phone) : step.phone;
-    if (step.kind === "phone" && !phone.number.trim()) {
-      setErrors({ phone: "Enter your mobile number." });
-      return;
-    }
+    const number = step.kind === "phone" ? phoneToE164Input(phoneForm.getValues()) : step.phone;
     setBusy(true);
-    setErrors({});
+    setAlertMessage(null);
     try {
       const sent = await requestPhoneCode(number, channel);
-      setCode("");
+      codeForm.reset({ code: "" });
       setStep({ kind: "code", phone: number, sent });
       announce(`Code sent by ${CHANNEL_NAME[channel]}`);
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        setErrors({ alert: OFFLINE });
+        setAlertMessage(OFFLINE);
       } else if (error.code === "invalid_phone") {
-        setErrors({ phone: error.message });
+        phoneForm.setError("number", { type: "server", message: error.message });
       } else if (error.code === "whatsapp_not_yet" && step.kind === "code") {
         const at = retryAt(error);
         if (at)
           setStep({ ...step, sent: { ...step.sent, whatsapp_available_at: at.toISOString() } });
-        setErrors({ alert: error.message });
+        setAlertMessage(error.message);
       } else {
         const at = retryAt(error);
         if (error.code === "too_many_codes" && at) setBlockedUntil(at.getTime());
-        setErrors({ alert: error.message });
+        setAlertMessage(error.message);
       }
     } finally {
       setBusy(false);
     }
   }
 
-  async function verify(value: string, details?: { firstName: string; lastName: string }) {
+  async function verify(value: string, details?: Details) {
     if (step.kind === "phone") return;
-    if (value.length < 6) {
-      setErrors({ code: "Enter all 6 digits." });
-      return;
-    }
     setBusy(true);
-    setErrors({});
+    setAlertMessage(null);
     try {
       const result = await verifyPhoneCode({
         phone: step.phone,
         code: value,
         ...(details && {
           accept_terms: true,
-          first_name: details.firstName.trim(),
-          last_name: details.lastName.trim(),
+          first_name: details.first_name,
+          last_name: details.last_name,
         }),
       });
       onSignedIn(result);
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        setErrors({ alert: OFFLINE });
+        setAlertMessage(OFFLINE);
       } else if (error.code === "terms_required") {
         setStep({ kind: "details", phone: step.phone, sent: step.sent, code: value });
       } else if (error.code === "invalid_code") {
-        setCode("");
+        codeForm.reset({ code: "" });
         setStep({ kind: "code", phone: step.phone, sent: step.sent });
-        setErrors({ code: error.message });
+        codeForm.setError("code", { type: "server", message: error.message });
       } else {
-        setErrors({ alert: error.message });
+        setAlertMessage(error.message);
       }
     } finally {
       setBusy(false);
     }
   }
 
-  function createAccount(event: React.FormEvent) {
-    event.preventDefault();
-    if (step.kind !== "details") return;
-    const problems: typeof errors = {};
-    if (!firstName.trim()) problems.firstName = "Enter your first name.";
-    if (!terms) problems.terms = "Tick the box to agree before we create your account.";
-    if (Object.keys(problems).length) {
-      setErrors(problems);
-      return;
-    }
-    void verify(step.code, { firstName, lastName });
-  }
+  const createAccount = detailsForm.handleSubmit(async (details) => {
+    if (step.kind === "details") await verify(step.code, details);
+  });
 
-  const alert = errors.alert && (
-    <InlineAlert
-      tone="danger"
+  const alert = alertMessage && (
+    <ErrorToast
       title={
         blocked
           ? `Too many codes. Try again in ${formatWait((blockedUntil ?? now) - now)}.`
-          : errors.alert
+          : alertMessage
       }
     >
-      {blocked ? errors.alert : undefined}
-    </InlineAlert>
+      {blocked ? alertMessage : undefined}
+    </ErrorToast>
   );
 
   if (step.kind === "phone") {
     return (
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          void send("sms");
-        }}
-        className="space-y-5"
-      >
+      <form noValidate onSubmit={phoneForm.handleSubmit(() => send("sms"))} className="space-y-5">
         <h2 ref={heading} tabIndex={-1} className="sr-only">
           Your phone number
         </h2>
         {alert}
-        <PhoneField
-          label="Mobile number"
-          helper="We'll text you a 6-digit code. Standard SMS rates may apply."
-          error={errors.phone}
-          value={phone}
-          onChange={setPhone}
-          disabled={busy}
+        <Controller
+          control={phoneForm.control}
+          name="number"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Mobile number</FieldLabel>
+              <div className="flex gap-2">
+                <Controller
+                  control={phoneForm.control}
+                  name="dialCode"
+                  render={({ field: dial }) => (
+                    <NativeSelect
+                      {...dial}
+                      id={dialCodeId}
+                      aria-label="Country code"
+                      wrapperClassName="w-28 shrink-0"
+                      className="pr-8"
+                      disabled={busy}
+                    >
+                      {DIAL_CODES.map((option) => (
+                        <NativeSelectOption key={option.code + option.country} value={option.code}>
+                          {option.country} {option.code}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  )}
+                />
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  placeholder="803 123 4567"
+                  className="flex-1"
+                  disabled={busy}
+                  {...field}
+                />
+              </div>
+              <FieldError errors={[fieldState.error]} />
+              <FieldDescription>
+                We&apos;ll text you a 6-digit code. Standard SMS rates may apply.
+              </FieldDescription>
+            </Field>
+          )}
         />
         <Button type="submit" className="w-full" loading={busy} disabled={blocked}>
           Send code
@@ -211,37 +240,53 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           </p>
         </div>
         {alert}
-        <TextField
-          label="First name"
-          autoComplete="given-name"
-          value={firstName}
-          onChange={(event) => setFirstName(event.target.value)}
-          error={errors.firstName}
-        />
-        <TextField
-          label="Last name"
-          optional
-          autoComplete="family-name"
-          value={lastName}
-          onChange={(event) => setLastName(event.target.value)}
-        />
-        <div>
-          <Checkbox
-            checked={terms}
-            onChange={setTerms}
-            label={
-              <>
-                I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
-                <TextLink href="/privacy">privacy policy</TextLink>
-              </>
-            }
-          />
-          {errors.terms && (
-            <p role="alert" className="mt-1 text-body-s text-danger">
-              {errors.terms}
-            </p>
+        <Controller
+          control={detailsForm.control}
+          name="first_name"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>First name</FieldLabel>
+              <Input autoComplete="given-name" {...field} />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
           )}
-        </div>
+        />
+        <Controller
+          control={detailsForm.control}
+          name="last_name"
+          render={({ field }) => (
+            <Field>
+              <FieldLabel>
+                Last name<span className="font-normal text-muted"> (optional)</span>
+              </FieldLabel>
+              <Input autoComplete="family-name" {...field} />
+            </Field>
+          )}
+        />
+        <Controller
+          control={detailsForm.control}
+          name="accept_terms"
+          render={({ field, fieldState }) => (
+            <Field
+              orientation="horizontal"
+              data-invalid={fieldState.invalid}
+              className="min-h-11 flex-wrap items-start py-2.5"
+            >
+              <Checkbox
+                ref={field.ref}
+                name={field.name}
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+                onBlur={field.onBlur}
+              />
+              <FieldLabel className="text-body font-normal">
+                I agree to the <TextLink href="/ai/terms">terms</TextLink> and the{" "}
+                <TextLink href="/ai/privacy">privacy policy</TextLink>
+              </FieldLabel>
+              <FieldError className="basis-full" errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
         <Button type="submit" className="w-full" loading={busy}>
           Create account
         </Button>
@@ -253,10 +298,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
   return (
     <form
       noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void verify(code);
-      }}
+      onSubmit={codeForm.handleSubmit(({ code }) => verify(code))}
       className="space-y-5"
     >
       <div>
@@ -272,7 +314,8 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           <button
             type="button"
             onClick={() => {
-              setErrors({});
+              setAlertMessage(null);
+              codeForm.clearErrors();
               setStep({ kind: "phone" });
             }}
             className="font-semibold text-accent underline underline-offset-3"
@@ -282,12 +325,30 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
         </p>
       </div>
       {alert}
-      <OTPInput
-        value={code}
-        onChange={setCode}
-        onComplete={(value) => void verify(value)}
-        error={errors.code}
-        disabled={busy}
+      <Controller
+        control={codeForm.control}
+        name="code"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>Code</FieldLabel>
+            <InputOTP
+              maxLength={6}
+              name={field.name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              onComplete={(value) => void verify(value)}
+              disabled={busy}
+            >
+              <InputOTPGroup>
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                  <InputOTPSlot key={index} index={index} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )}
       />
       <Button type="submit" className="w-full" loading={busy}>
         Continue
@@ -300,21 +361,21 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
-                icon={<MessageCircle aria-hidden className="size-4" />}
+                variant="outline"
                 onClick={() => void send("whatsapp")}
                 disabled={busy || blocked}
               >
+                <MessageCircle aria-hidden className="size-4" />
                 Send on WhatsApp
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="tertiary"
-                icon={<Smartphone aria-hidden className="size-4" />}
                 onClick={() => void send("sms")}
                 disabled={busy || blocked}
               >
+                <Smartphone aria-hidden className="size-4" />
                 Send a new SMS
               </Button>
             </div>

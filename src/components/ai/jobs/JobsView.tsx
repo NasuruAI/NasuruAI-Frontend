@@ -1,5 +1,16 @@
 "use client";
 
+import { Badge } from "@/components/shadcn/ui/badge";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   Bell,
   BellPlus,
@@ -10,12 +21,26 @@ import {
   GraduationCap,
   Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/ui/input-group";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { Switch } from "@/components/shadcn/ui/switch";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import {
@@ -39,20 +64,17 @@ import {
   useWorkRoutes,
 } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
-import { Chip } from "../Chip";
-import { Switch } from "../choice";
+
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
+
 import { JobCard } from "../evidence/cards";
 import { CheckList, TrustMeter } from "../evidence/Trust";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
+
 import { COUNTRY_NAMES } from "../Flag";
-import { Select } from "../Select";
+
 import { ContextPanel, useIsXl } from "../shell/ContextPanel";
-import { useToast } from "../Toast";
 import { FitBreakdown, PrepareButton, SalaryText, SourceCredit } from "./parts";
+import { toast } from "sonner";
 
 const SORTS = [
   { value: "fit", label: "Best fit" },
@@ -107,13 +129,12 @@ function JobPreview({ id }: { id: string }) {
       <FitBreakdown fit={data.fit} />
       <div className="flex flex-wrap gap-2">
         <PrepareButton jobId={data.id} size="sm" />
-        <ButtonLink
-          href={`/ai/jobs/${data.id}`}
-          size="sm"
-          icon={<ExternalLink aria-hidden className="size-4" />}
-        >
-          Full details
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/ai/jobs/${data.id}`}>
+            <ExternalLink aria-hidden className="size-4" />
+            Full details
+          </Link>
+        </Button>
       </div>
     </div>
   );
@@ -130,7 +151,6 @@ function SaveSearchDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const toast = useToast();
   const create = useCreateSearch();
   const chips = filterChips(filters, routeNames);
   const [name, setName] = useState(filters.q.trim() || chips[0]?.label || "My search");
@@ -148,8 +168,7 @@ function SaveSearchDialog({
       {
         onSuccess: () => {
           onClose();
-          toast({
-            message: alerts ? "Search saved. Alerts follow it." : "Search saved",
+          toast(alerts ? "Search saved. Alerts follow it." : "Search saved", {
             action: { label: "Manage", onClick: () => router.push("/ai/jobs/alerts") },
           });
         },
@@ -162,39 +181,46 @@ function SaveSearchDialog({
   return (
     <Dialog
       open
-      onClose={onClose}
-      title="Save this search"
-      description={
-        chips.length
-          ? `Filters: ${chips.map((chip) => chip.label).join(" · ")}`
-          : "Every verified job in your destination."
-      }
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Save this search</DialogTitle>
+          <DialogDescription>
+            {chips.length
+              ? `Filters: ${chips.map((chip) => chip.label).join(" · ")}`
+              : "Every verified job in your destination."}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 pb-2">
+          {error && <ErrorToast title={error} />}
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <Input maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldContent>
+              <FieldLabel className="text-body font-normal">
+                Send me alerts for new jobs like these
+              </FieldLabel>
+              <FieldDescription>
+                In your daily job digest. With any search alerting, the digest follows only those.
+              </FieldDescription>
+            </FieldContent>
+            <Switch checked={alerts} onCheckedChange={setAlerts} />
+          </Field>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={create.isPending} onClick={save}>
             Save search
           </Button>
-        </>
-      }
-    >
-      <div className="space-y-3 pb-2">
-        {error && <InlineAlert tone="danger" title={error} />}
-        <TextField
-          label="Name"
-          maxLength={80}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Switch
-          label="Send me alerts for new jobs like these"
-          description="In your daily job digest. With any search alerting, the digest follows only those."
-          checked={alerts}
-          onChange={setAlerts}
-        />
-      </div>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -395,30 +421,24 @@ export function JobsView({
       })()}
 
       <div className="mb-5 flex flex-wrap gap-2">
-        <ButtonLink
-          href="/ai/jobs/saved"
-          size="sm"
-          variant="secondary"
-          icon={<Bookmark aria-hidden className="size-4" />}
-        >
-          Saved
-        </ButtonLink>
-        <ButtonLink
-          href="/ai/jobs/alerts"
-          size="sm"
-          variant="secondary"
-          icon={<Bell aria-hidden className="size-4" />}
-        >
-          Alerts
-        </ButtonLink>
-        <ButtonLink
-          href="/ai/packs"
-          size="sm"
-          variant="secondary"
-          icon={<FileText aria-hidden className="size-4" />}
-        >
-          Answer packs
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/ai/jobs/saved">
+            <Bookmark aria-hidden className="size-4" />
+            Saved
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/ai/jobs/alerts">
+            <Bell aria-hidden className="size-4" />
+            Alerts
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/ai/packs">
+            <FileText aria-hidden className="size-4" />
+            Answer packs
+          </Link>
+        </Button>
       </div>
 
       {me.data?.destination === "DE" && (
@@ -450,35 +470,49 @@ export function JobsView({
         }}
         className="space-y-3 rounded-r-md border border-line bg-surface p-4 shadow-e1"
       >
-        <TextField
-          ref={search}
-          label="Search job titles"
-          hideLabel
-          type="search"
-          placeholder="Search job titles, e.g. data analyst  ( / )"
-          leading={<Search aria-hidden className="size-4" />}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
+        <Field>
+          <FieldLabel className="sr-only">Search job titles</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <Search aria-hidden className="size-4" />
+            </InputGroupAddon>
+            <InputGroupInput
+              ref={search}
+              type="search"
+              placeholder="Search job titles, e.g. data analyst  ( / )"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </InputGroup>
+        </Field>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Switch
-            label="Remote only"
-            checked={filters.remote}
-            onChange={(remote) => update({ remote })}
-          />
-          <Switch
-            label="Include caution jobs"
-            description="Trust 40–59, shown with their warnings"
-            checked={filters.include_caution}
-            onChange={(include_caution) => update({ include_caution })}
-          />
-          <Select
-            label="Sort"
-            options={SORTS}
-            value={filters.sort}
-            onChange={(event) => update({ sort: event.target.value as JobFilters["sort"] })}
-            className="w-44"
-          />
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldLabel className="text-body font-normal">Remote only</FieldLabel>
+            <Switch checked={filters.remote} onCheckedChange={(remote) => update({ remote })} />
+          </Field>
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldContent>
+              <FieldLabel className="text-body font-normal">Include caution jobs</FieldLabel>
+              <FieldDescription>Trust 40–59, shown with their warnings</FieldDescription>
+            </FieldContent>
+            <Switch
+              checked={filters.include_caution}
+              onCheckedChange={(include_caution) => update({ include_caution })}
+            />
+          </Field>
+          <Field className="w-44">
+            <FieldLabel>Sort</FieldLabel>
+            <NativeSelect
+              value={filters.sort}
+              onChange={(event) => update({ sort: event.target.value as JobFilters["sort"] })}
+            >
+              {SORTS.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
         </div>
 
         {moreOpen && (
@@ -486,48 +520,82 @@ export function JobsView({
             id={panelId}
             className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2"
           >
-            <TextField
-              label="Places"
-              helper="A city or region. Separate several with commas."
-              value={placesDraft}
-              onChange={(event) => setPlacesDraft(event.target.value)}
-            />
-            <Select
-              label="Visa route"
-              helper="Jobs that meet the route's salary rule, where we check it."
-              options={[
-                { value: "", label: "Any route" },
-                ...(routes.data ?? []).map((route) => ({ value: route.code, label: route.name })),
-              ]}
-              value={filters.route}
-              onChange={(event) => update({ route: event.target.value })}
-            />
-            <Select
-              label="Posted"
-              options={POSTED_OPTIONS}
-              value={filters.posted_within ? String(filters.posted_within) : ""}
-              onChange={(event) =>
-                update({ posted_within: event.target.value ? Number(event.target.value) : null })
-              }
-            />
-            <Select
-              label="Sponsor evidence"
-              options={SPONSOR_OPTIONS}
-              value={filters.sponsor}
-              onChange={(event) => update({ sponsor: event.target.value as SponsorEvidence })}
-            />
-            <Switch
-              label="Meets the visa salary threshold"
-              description="The salary passed our threshold check"
-              checked={filters.meets_salary_threshold}
-              onChange={(meets_salary_threshold) => update({ meets_salary_threshold })}
-            />
-            <Switch
-              label="English-speaking jobs only"
-              description="Leaves out jobs that ask for German"
-              checked={filters.language === "english"}
-              onChange={(english) => update({ language: english ? "english" : "any" })}
-            />
+            <Field>
+              <FieldLabel>Places</FieldLabel>
+              <Input value={placesDraft} onChange={(event) => setPlacesDraft(event.target.value)} />
+              <FieldDescription>A city or region. Separate several with commas.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel>Visa route</FieldLabel>
+              <NativeSelect
+                value={filters.route}
+                onChange={(event) => update({ route: event.target.value })}
+              >
+                {[
+                  { value: "", label: "Any route" },
+                  ...(routes.data ?? []).map((route) => ({ value: route.code, label: route.name })),
+                ].map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <FieldDescription>
+                {"Jobs that meet the route's salary rule, where we check it."}
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel>Posted</FieldLabel>
+              <NativeSelect
+                value={filters.posted_within ? String(filters.posted_within) : ""}
+                onChange={(event) =>
+                  update({ posted_within: event.target.value ? Number(event.target.value) : null })
+                }
+              >
+                {POSTED_OPTIONS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field>
+              <FieldLabel>Sponsor evidence</FieldLabel>
+              <NativeSelect
+                value={filters.sponsor}
+                onChange={(event) => update({ sponsor: event.target.value as SponsorEvidence })}
+              >
+                {SPONSOR_OPTIONS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">
+                  Meets the visa salary threshold
+                </FieldLabel>
+                <FieldDescription>The salary passed our threshold check</FieldDescription>
+              </FieldContent>
+              <Switch
+                checked={filters.meets_salary_threshold}
+                onCheckedChange={(meets_salary_threshold) => update({ meets_salary_threshold })}
+              />
+            </Field>
+            <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">
+                  English-speaking jobs only
+                </FieldLabel>
+                <FieldDescription>Leaves out jobs that ask for German</FieldDescription>
+              </FieldContent>
+              <Switch
+                checked={filters.language === "english"}
+                onCheckedChange={(english) => update({ language: english ? "english" : "any" })}
+              />
+            </Field>
           </div>
         )}
 
@@ -538,19 +606,14 @@ export function JobsView({
             size="sm"
             aria-expanded={moreOpen}
             aria-controls={moreOpen ? panelId : undefined}
-            icon={<SlidersHorizontal aria-hidden className="size-4" />}
             onClick={() => setMoreOpen(!moreOpen)}
           >
+            <SlidersHorizontal aria-hidden className="size-4" />
             {moreOpen ? "Fewer filters" : "More filters"}
             {chips.length > 0 && ` (${chips.length})`}
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            icon={<BellPlus aria-hidden className="size-4" />}
-            onClick={() => setSaving(true)}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => setSaving(true)}>
+            <BellPlus aria-hidden className="size-4" />
             Save this search
           </Button>
         </div>
@@ -560,9 +623,17 @@ export function JobsView({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <h2 className="sr-only">Filters applied</h2>
           {chips.map((chip) => (
-            <Chip key={chip.key} onRemove={() => update(chip.clear)}>
+            <Badge key={chip.key} variant="outline" className="h-9 gap-1.5 pr-0 pl-3 text-body-s">
               {chip.label}
-            </Chip>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Remove ${chip.label}`}
+                onClick={() => update(chip.clear)}
+              >
+                <X aria-hidden />
+              </Button>
+            </Badge>
           ))}
           <button
             type="button"
@@ -584,23 +655,20 @@ export function JobsView({
 
       {packError &&
         (packError.status === 402 ? (
-          <InlineAlert
-            tone="warning"
-            title="You've used this month's free answer packs"
-            className="mt-4"
-            action={
+          <Alert variant="warning" className="mt-4">
+            <AlertTitle>{"You've used this month's free answer packs"}</AlertTitle>
+            <AlertDescription>{packError.message}</AlertDescription>
+            <AlertAction>
               <Link
                 href="/ai/billing"
                 className="font-semibold text-accent underline underline-offset-3"
               >
                 See plans
               </Link>
-            }
-          >
-            {packError.message}
-          </InlineAlert>
+            </AlertAction>
+          </Alert>
         ) : (
-          <InlineAlert tone="danger" title={packError.message} className="mt-4" />
+          <ErrorToast title={packError.message} />
         ))}
 
       <p role="status" className="mt-4 mb-3 text-body-s text-muted">
@@ -624,25 +692,39 @@ export function JobsView({
           <Skeleton className="h-44 w-full" />
         </div>
       ) : jobs.isError ? (
-        <InlineAlert
-          tone="danger"
-          title={
-            jobs.error instanceof ApiError && jobs.error.code === "no_destination"
-              ? "Choose a destination to see its jobs."
-              : "We couldn't load jobs."
-          }
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void jobs.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast
+            title={
+              jobs.error instanceof ApiError && jobs.error.code === "no_destination"
+                ? "Choose a destination to see its jobs."
+                : "We couldn't load jobs."
+            }
+          />
+          <Alert variant="danger">
+            <AlertTitle>
+              {jobs.error instanceof ApiError && jobs.error.code === "no_destination"
+                ? "Choose a destination to see its jobs."
+                : "We couldn't load jobs."}
+            </AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void jobs.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !results.length ? (
-        <EmptyState icon={<BriefcaseBusiness />} title="No verified jobs match">
-          {filters.q || filters.remote || chips.length
-            ? "Try fewer words, or remove a filter."
-            : "New jobs are checked every day. Turn on alerts and we'll tell you when one fits."}
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <BriefcaseBusiness />
+          </EmptyMedia>
+          <EmptyTitle>No verified jobs match</EmptyTitle>
+          <EmptyDescription>
+            {filters.q || filters.remote || chips.length
+              ? "Try fewer words, or remove a filter."
+              : "New jobs are checked every day. Turn on alerts and we'll tell you when one fits."}
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <p className="sr-only">
@@ -680,7 +762,7 @@ export function JobsView({
           {totalPages > 1 && (
             <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 disabled={page <= 1}
                 onClick={() => {
@@ -694,7 +776,7 @@ export function JobsView({
                 Page {page} of {totalPages}
               </span>
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 disabled={page >= totalPages}
                 onClick={() => {

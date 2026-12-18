@@ -1,5 +1,9 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
@@ -7,8 +11,6 @@ import Link from "next/link";
 import { ai, unwrap } from "@/lib/ai/client";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import type { components } from "@/lib/ai/schema";
-import { ButtonLink } from "../Button";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 type RouteSummary = components["schemas"]["RouteSummary"];
 
@@ -97,15 +99,15 @@ export function CountryView({ code }: { code: string }) {
         </p>
 
         <div className="mt-7">
-          <ButtonLink href="/ai/tools/eligibility" size="lg">
-            Check if I qualify — free
-          </ButtonLink>
+          <Button asChild variant="outline" size="lg">
+            <Link href="/ai/tools/eligibility">Check if I qualify — free</Link>
+          </Button>
         </div>
 
         <section className="mt-10" aria-label="Routes">
           <h2 className="font-display text-h3">Routes to {name}</h2>
           {routes.isError ? (
-            <InlineAlert tone="danger" title="We couldn't load the routes." className="mt-3" />
+            <ErrorToast title="We couldn't load the routes." />
           ) : routes.isPending ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Skeleton className="h-28" />
@@ -113,9 +115,15 @@ export function CountryView({ code }: { code: string }) {
             </div>
           ) : rows.length === 0 ? (
             <div className="mt-4">
-              <EmptyState icon={<ArrowRight aria-hidden />} title="No routes listed yet">
-                We haven&rsquo;t published routes for this country yet.
-              </EmptyState>
+              <Empty>
+                <EmptyMedia>
+                  <ArrowRight aria-hidden />
+                </EmptyMedia>
+                <EmptyTitle>No routes listed yet</EmptyTitle>
+                <EmptyDescription>
+                  We haven&rsquo;t published routes for this country yet.
+                </EmptyDescription>
+              </Empty>
             </div>
           ) : (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">

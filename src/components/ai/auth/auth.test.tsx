@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import * as auth from "@/lib/ai/auth";
 import { displayPhone, formatWait, retryAt } from "@/lib/ai/auth";
@@ -57,7 +57,7 @@ async function toCodeStep() {
 
 async function enterCode(code = "123456") {
   await act(async () => {
-    fireEvent.change(screen.getByLabelText("Digit 1 of 6"), { target: { value: code } });
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: code } });
   });
 }
 
@@ -107,7 +107,7 @@ describe("PhoneFlow", () => {
     );
     await enterCode();
     expect(screen.getByText("That code isn't right or has expired.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Digit 1 of 6")).toHaveValue("");
+    expect(screen.getByLabelText("Code")).toHaveValue("");
   });
 
   it("asks a new number for a name and the terms, then creates the account", async () => {
@@ -117,7 +117,10 @@ describe("PhoneFlow", () => {
     await enterCode();
     expect(screen.getByRole("heading", { name: "You're new here" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    // Validation runs through the zod resolver, which settles asynchronously.
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    });
     expect(screen.getByText("Enter your first name.")).toBeInTheDocument();
     expect(screen.getByText(/Tick the box/)).toBeInTheDocument();
     expect(verifyPhoneCode).toHaveBeenCalledTimes(1);
@@ -169,7 +172,10 @@ describe("PhoneFlow", () => {
       fireEvent.click(screen.getByRole("button", { name: "Send code" }));
     });
     expect(
-      await screen.findByText(/Try again in 2:05/, { selector: '[aria-hidden="true"]' }),
+      // The site-wide toast (Sonner) carries the wait, not just the form.
+      await screen.findByText(/Try again in 2:05/, {
+        selector: "[data-sonner-toast] [data-title]",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send code" })).toBeDisabled();
   });
@@ -210,7 +216,9 @@ describe("EmailSignIn", () => {
 
     emailSignIn.mockResolvedValueOnce({ user, created: false });
     await act(async () => {
-      fireEvent.change(screen.getByLabelText("Digit 1 of 6"), { target: { value: "654321" } });
+      fireEvent.change(screen.getByLabelText("Authenticator code"), {
+        target: { value: "654321" },
+      });
     });
     expect(emailSignIn).toHaveBeenLastCalledWith({
       email: "a@b.ng",

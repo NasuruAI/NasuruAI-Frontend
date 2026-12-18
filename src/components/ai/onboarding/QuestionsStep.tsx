@@ -1,8 +1,26 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/shadcn/ui/field";
 import { Check, Loader2, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import { DatePicker } from "@/components/shadcn/ui/date-picker";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import { countries } from "@/lib/ai/countries";
 import {
@@ -19,11 +37,7 @@ import {
   useSaveQuestionnaire,
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
-import { RadioGroup } from "../choice";
-import { InlineAlert, Skeleton } from "../feedback";
-import { TextArea, TextField } from "../fields";
-import { Select } from "../Select";
+import { applyServerErrors, useZodForm } from "@/lib/forms";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
 type Answers = QuestionnaireChanges;
@@ -126,33 +140,29 @@ function CvChip() {
   );
 }
 
+const languageSchema = z.object({
+  language: z.string().trim().min(2, { error: "Enter the language." }),
+  level: z.string().min(1, { error: "Choose your level." }),
+});
+
 function Languages() {
   const facts = useFacts();
   const add = useAddFact();
   const act = useFactAction();
-  const [language, setLanguage] = useState("");
-  const [level, setLevel] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const form = useZodForm(languageSchema, { language: "", level: "" });
   const known = (facts.data ?? []).filter((fact) => fact.kind === "language");
 
-  function submit() {
-    if (language.trim().length < 2 || !level) {
-      setError("Enter the language and choose your level.");
-      return;
-    }
-    setError(null);
-    add.mutate(
-      { kind: "language", data: { language: language.trim(), level } },
-      {
-        onSuccess: () => {
-          setLanguage("");
-          setLevel("");
-        },
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "That didn't save. Try again."),
+  const submit = form.handleSubmit((data) =>
+    add.mutateAsync({ kind: "language", data }).then(
+      () => form.reset(),
+      (err) => {
+        if (!applyServerErrors(form, err) && !(err instanceof ApiError)) {
+          form.setError("root", { message: "That didn't save. Try again." });
+        }
       },
-    );
-  }
+    ),
+  );
+  const rootError = form.formState.errors.root?.message;
 
   return (
     <div className="space-y-4">
@@ -182,35 +192,49 @@ function Languages() {
           })}
         </ul>
       )}
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <TextField
-          label="Language"
-          placeholder="e.g. French"
-          value={language}
-          onChange={(event) => setLanguage(event.target.value)}
+      <form
+        noValidate
+        onSubmit={submit}
+        className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
+      >
+        <Controller
+          control={form.control}
+          name="language"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Language</FieldLabel>
+              <Input placeholder="e.g. French" {...field} />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
         />
-        <Select
-          label="Level"
-          placeholder="Choose"
-          options={LEVELS}
-          value={level}
-          onChange={(event) => setLevel(event.target.value)}
+        <Controller
+          control={form.control}
+          name="level"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Level</FieldLabel>
+              <NativeSelect {...field}>
+                <NativeSelectOption value="" disabled>
+                  Choose
+                </NativeSelectOption>
+                {LEVELS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
         />
-        <Button
-          type="button"
-          variant="secondary"
-          icon={<Plus aria-hidden className="size-4" />}
-          loading={add.isPending}
-          onClick={submit}
-        >
+        {/* Lines the button up with the controls, under the labels. */}
+        <Button type="submit" variant="outline" className="sm:mt-7" loading={add.isPending}>
+          <Plus aria-hidden className="size-4" />
           Add
         </Button>
-      </div>
-      {error && (
-        <p role="alert" className="text-body-s text-danger">
-          {error}
-        </p>
-      )}
+      </form>
+      {rootError && <ErrorToast title={rootError} />}
     </div>
   );
 }
@@ -236,32 +260,47 @@ function Refusals({
           className="grid gap-3 rounded-r-md border border-line p-3 sm:grid-cols-3"
         >
           <legend className="sr-only">Refusal {index + 1}</legend>
-          <Select
-            label="Country"
-            placeholder="Choose"
-            options={list.map((country) => ({ value: country.code, label: country.name }))}
-            value={row.country}
-            onChange={(event) => set(index, { country: event.target.value }, true)}
-          />
-          <TextField
-            label="Year"
-            type="number"
-            inputMode="numeric"
-            min={1980}
-            max={new Date().getFullYear()}
-            value={row.year || ""}
-            onChange={(event) => set(index, { year: Number(event.target.value) }, false)}
-            onBlur={() => onChange(value, true)}
-          />
-          <div className="flex items-end gap-2">
-            <TextField
-              label="Type of visa"
-              optional
-              className="flex-1"
-              value={row.visa_type}
-              onChange={(event) => set(index, { visa_type: event.target.value }, false)}
+          <Field>
+            <FieldLabel>Country</FieldLabel>
+            <NativeSelect
+              value={row.country}
+              onChange={(event) => set(index, { country: event.target.value }, true)}
+            >
+              <NativeSelectOption value="" disabled>
+                Choose
+              </NativeSelectOption>
+              {list
+                .map((country) => ({ value: country.code, label: country.name }))
+                .map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+            </NativeSelect>
+          </Field>
+          <Field>
+            <FieldLabel>Year</FieldLabel>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1980}
+              max={new Date().getFullYear()}
+              value={row.year || ""}
+              onChange={(event) => set(index, { year: Number(event.target.value) }, false)}
               onBlur={() => onChange(value, true)}
             />
+          </Field>
+          <div className="flex items-end gap-2">
+            <Field className="flex-1">
+              <FieldLabel>
+                Type of visa<span className="font-normal text-muted"> (optional)</span>
+              </FieldLabel>
+              <Input
+                value={row.visa_type}
+                onChange={(event) => set(index, { visa_type: event.target.value }, false)}
+                onBlur={() => onChange(value, true)}
+              />
+            </Field>
             <button
               type="button"
               aria-label={`Remove refusal ${index + 1}`}
@@ -281,8 +320,7 @@ function Refusals({
       <Button
         type="button"
         size="sm"
-        variant="secondary"
-        icon={<Plus aria-hidden className="size-4" />}
+        variant="outline"
         onClick={() =>
           onChange(
             [...value, { country: "", year: new Date().getFullYear(), visa_type: "" }],
@@ -290,6 +328,7 @@ function Refusals({
           )
         }
       >
+        <Plus aria-hidden className="size-4" />
         Add a refusal
       </Button>
     </div>
@@ -361,10 +400,7 @@ export function QuestionsStep() {
       <>
         <StepIntro title="A few quick questions" />
         {questionnaire.isError ? (
-          <InlineAlert
-            tone="danger"
-            title="We couldn't load your answers. Reload the page to try again."
-          />
+          <ErrorToast title="We couldn't load your answers. Reload the page to try again." />
         ) : (
           <Skeleton className="h-64 w-full" />
         )}
@@ -394,102 +430,189 @@ export function QuestionsStep() {
       <CvChip />
       <div className="space-y-4">
         <Card id="q-nationality" title="Your nationality">
-          <Select
-            label="Nationality"
-            helper={
-              origin === nationality
+          <Field data-invalid={Boolean(errors.nationality)}>
+            <FieldLabel>Nationality</FieldLabel>
+            <NativeSelect
+              value={nationality}
+              onChange={(event) => answer({ nationality: event.target.value })}
+            >
+              {list
+                .map((country) => ({ value: country.code, label: country.name }))
+                .map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+            </NativeSelect>
+            <FieldError>{errors.nationality}</FieldError>
+            <FieldDescription>
+              {origin === nationality
                 ? "Taken from your phone number. Change it if it's wrong."
-                : undefined
-            }
-            options={list.map((country) => ({ value: country.code, label: country.name }))}
-            value={nationality}
-            error={errors.nationality}
-            onChange={(event) => answer({ nationality: event.target.value })}
-          />
-          <Select
-            label="Another nationality"
-            optional
-            options={[
-              { value: "", label: "None" },
-              ...list.map((country) => ({ value: country.code, label: country.name })),
-            ]}
-            value={answers.second_nationality ?? ""}
-            error={errors.second_nationality}
-            onChange={(event) => answer({ second_nationality: event.target.value })}
-          />
+                : undefined}
+            </FieldDescription>
+          </Field>
+          <Field data-invalid={Boolean(errors.second_nationality)}>
+            <FieldLabel>
+              Another nationality<span className="font-normal text-muted"> (optional)</span>
+            </FieldLabel>
+            <NativeSelect
+              value={answers.second_nationality ?? ""}
+              onChange={(event) => answer({ second_nationality: event.target.value })}
+            >
+              {[
+                { value: "", label: "None" },
+                ...list.map((country) => ({ value: country.code, label: country.name })),
+              ].map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <FieldError>{errors.second_nationality}</FieldError>
+          </Field>
         </Card>
 
         <Card id="q-birth" title="Your date of birth">
-          <TextField
-            label="Date of birth"
-            type="date"
-            helper="Many points systems score age."
-            value={answers.date_of_birth ?? ""}
-            error={errors.date_of_birth}
-            onChange={(event) => answer({ date_of_birth: event.target.value || null }, false)}
-            onBlur={(event) => event.target.value && commit({ date_of_birth: event.target.value })}
-          />
+          <Field data-invalid={Boolean(errors.date_of_birth)}>
+            <FieldLabel>Date of birth</FieldLabel>
+            <DatePicker
+              value={answers.date_of_birth}
+              // Picking a date is a deliberate choice, so it saves at once.
+              onValueChange={(value) => answer({ date_of_birth: value || null }, Boolean(value))}
+              placeholder="Choose your date of birth"
+              fromYear={new Date().getFullYear() - 80}
+              toYear={new Date().getFullYear() - 14}
+            />
+            <FieldError>{errors.date_of_birth}</FieldError>
+            <FieldDescription>Many points systems score age.</FieldDescription>
+          </Field>
         </Card>
 
         <Card id="q-family" title="Your family">
-          <RadioGroup
-            legend="Marital status"
-            value={answers.marital_status || null}
-            options={[...MARITAL]}
-            onChange={(value) => answer({ marital_status: value })}
-          />
-          <Select
-            label="People who depend on you"
-            helper="Children, or anyone else you support who would come with you."
-            placeholder="Choose"
-            options={DEPENDANTS}
-            value={
-              answers.dependants === null || answers.dependants === undefined
-                ? ""
-                : String(answers.dependants)
-            }
-            error={errors.dependants}
-            onChange={(event) => answer({ dependants: Number(event.target.value) })}
-          />
-          {partnered && (
+          <FieldSet>
+            <FieldLegend variant="label">Marital status</FieldLegend>
             <RadioGroup
-              legend="Would your partner come with you?"
-              value={yesNo(answers.partner_accompanying)}
-              options={[...YES_NO]}
-              onChange={(value) => answer({ partner_accompanying: value === "yes" })}
-            />
+              value={answers.marital_status || ""}
+              onValueChange={(value) => answer({ marital_status: value })}
+            >
+              {[...MARITAL].map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
+          <Field data-invalid={Boolean(errors.dependants)}>
+            <FieldLabel>People who depend on you</FieldLabel>
+            <NativeSelect
+              value={
+                answers.dependants === null || answers.dependants === undefined
+                  ? ""
+                  : String(answers.dependants)
+              }
+              onChange={(event) => answer({ dependants: Number(event.target.value) })}
+            >
+              <NativeSelectOption value="" disabled>
+                Choose
+              </NativeSelectOption>
+              {DEPENDANTS.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <FieldError>{errors.dependants}</FieldError>
+            <FieldDescription>
+              Children, or anyone else you support who would come with you.
+            </FieldDescription>
+          </Field>
+          {partnered && (
+            <FieldSet>
+              <FieldLegend variant="label">Would your partner come with you?</FieldLegend>
+              <RadioGroup
+                value={yesNo(answers.partner_accompanying) ?? ""}
+                onValueChange={(value) => answer({ partner_accompanying: value === "yes" })}
+              >
+                {[...YES_NO].map((option) => (
+                  <Field
+                    key={option.value}
+                    orientation="horizontal"
+                    className="min-h-11 items-start py-2.5"
+                  >
+                    <RadioGroupItem value={option.value} />
+                    <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                  </Field>
+                ))}
+              </RadioGroup>
+            </FieldSet>
           )}
         </Card>
 
         <Card id="q-savings" title="Your savings">
-          <RadioGroup
-            legend="Roughly how much could you put towards moving?"
-            value={answers.savings_band || null}
-            options={[...SAVINGS]}
-            onChange={(value) => answer({ savings_band: value })}
-          />
+          <FieldSet>
+            <FieldLegend variant="label">
+              Roughly how much could you put towards moving?
+            </FieldLegend>
+            <RadioGroup
+              value={answers.savings_band || ""}
+              onValueChange={(value) => answer({ savings_band: value })}
+            >
+              {[...SAVINGS].map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
           <p className="text-body-s text-muted">
             Most visas ask for proof of funds. A band is enough: we never ask for your bank login.
           </p>
         </Card>
 
         <Card id="q-refusals" title="Previous visa refusals">
-          <RadioGroup
-            legend="Have you ever been refused a visa, for any country?"
-            value={yesNo(answers.previous_refusals)}
-            options={[...YES_NO]}
-            onChange={(value) =>
-              answer(
-                value === "yes"
-                  ? { previous_refusals: true }
-                  : { previous_refusals: false, refusals: [] },
-              )
-            }
-          />
-          <InlineAlert tone="info" title="Why we ask">
-            Most applications ask this. A refusal you declare is rarely a problem; one you leave out
-            can get you banned for years.
-          </InlineAlert>
+          <FieldSet>
+            <FieldLegend variant="label">
+              Have you ever been refused a visa, for any country?
+            </FieldLegend>
+            <RadioGroup
+              value={yesNo(answers.previous_refusals) ?? ""}
+              onValueChange={(value) =>
+                answer(
+                  value === "yes"
+                    ? { previous_refusals: true }
+                    : { previous_refusals: false, refusals: [] },
+                )
+              }
+            >
+              {[...YES_NO].map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
+          <Alert>
+            <AlertTitle>Why we ask</AlertTitle>
+            <AlertDescription>
+              Most applications ask this. A refusal you declare is rarely a problem; one you leave
+              out can get you banned for years.
+            </AlertDescription>
+          </Alert>
           {answers.previous_refusals && (
             <Refusals
               value={answers.refusals ?? []}
@@ -506,15 +629,22 @@ export function QuestionsStep() {
         </Card>
 
         <Card id="q-gaps" title="Gaps in your history">
-          <TextArea
-            label="Any gaps of six months or more in your work or study since school?"
-            optional
-            helper="Say what you were doing, e.g. “NYSC, 2019 to 2020” or “caring for my mother”. Applications ask you to explain gaps."
-            value={answers.history_gaps ?? ""}
-            onChange={(event) => answer({ history_gaps: event.target.value }, false)}
-            onBlur={(event) => commit({ history_gaps: event.target.value })}
-            rows={3}
-          />
+          <Field>
+            <FieldLabel>
+              Any gaps of six months or more in your work or study since school?
+              <span className="font-normal text-muted"> (optional)</span>
+            </FieldLabel>
+            <Textarea
+              value={answers.history_gaps ?? ""}
+              onChange={(event) => answer({ history_gaps: event.target.value }, false)}
+              onBlur={(event) => commit({ history_gaps: event.target.value })}
+              rows={3}
+            />
+            <FieldDescription>
+              Say what you were doing, e.g. “NYSC, 2019 to 2020” or “caring for my mother”.
+              Applications ask you to explain gaps.
+            </FieldDescription>
+          </Field>
         </Card>
 
         <Card id="q-languages" title="Languages you speak">
@@ -525,38 +655,67 @@ export function QuestionsStep() {
         </Card>
 
         <Card id="q-open" title="Study and retraining">
-          <RadioGroup
-            legend="Would you study abroad first, if it led to work?"
-            value={yesNo(answers.open_to_study)}
-            options={[...YES_NO]}
-            onChange={(value) => answer({ open_to_study: value === "yes" })}
-          />
-          <RadioGroup
-            legend="Would you retrain for a job in demand?"
-            value={yesNo(answers.open_to_retrain)}
-            options={[...YES_NO]}
-            onChange={(value) => answer({ open_to_retrain: value === "yes" })}
-          />
+          <FieldSet>
+            <FieldLegend variant="label">
+              Would you study abroad first, if it led to work?
+            </FieldLegend>
+            <RadioGroup
+              value={yesNo(answers.open_to_study) ?? ""}
+              onValueChange={(value) => answer({ open_to_study: value === "yes" })}
+            >
+              {[...YES_NO].map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
+          <FieldSet>
+            <FieldLegend variant="label">Would you retrain for a job in demand?</FieldLegend>
+            <RadioGroup
+              value={yesNo(answers.open_to_retrain) ?? ""}
+              onValueChange={(value) => answer({ open_to_retrain: value === "yes" })}
+            >
+              {[...YES_NO].map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
         </Card>
       </div>
 
       <p role="status" className="mt-4 min-h-6 text-body-s text-muted">
         {save.isPending ? "Saving…" : errors.form ? "" : save.isSuccess ? "Saved" : ""}
       </p>
-      {errors.form && <InlineAlert tone="danger" title={errors.form} />}
+      {errors.form && <ErrorToast title={errors.form} />}
       {showMissing && missing.length > 0 && (
         <div id="missing" tabIndex={-1} className="mt-4 outline-none">
-          <InlineAlert tone="warning" title="A few answers are still needed">
-            <ul className="mt-1 list-disc pl-5">
-              {missing.map((item) => (
-                <li key={item.field}>
-                  <a href={`#${item.anchor}`} className="underline underline-offset-3">
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </InlineAlert>
+          <Alert variant="warning">
+            <AlertTitle>A few answers are still needed</AlertTitle>
+            <AlertDescription>
+              <ul className="mt-1 list-disc pl-5">
+                {missing.map((item) => (
+                  <li key={item.field}>
+                    <a href={`#${item.anchor}`} className="underline underline-offset-3">
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
         </div>
       )}
       <StepActions back={stepHref("upload")}>

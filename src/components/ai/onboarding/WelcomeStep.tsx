@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/components/shadcn/ui/button";
 import { Lock, ShieldCheck, Send } from "lucide-react";
 import { useMe } from "@/lib/ai/shell";
 import { stepHref } from "@/lib/ai/onboarding";
-import { ButtonLink } from "../Button";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
 const PROMISES = [
@@ -45,9 +46,9 @@ export function WelcomeStep() {
         ))}
       </ul>
       <StepActions>
-        <ButtonLink href={stepHref("upload")} variant="primary" size="lg">
-          Start
-        </ButtonLink>
+        <Button asChild size="lg">
+          <Link href={stepHref("upload")}>Start</Link>
+        </Button>
       </StepActions>
     </>
   );

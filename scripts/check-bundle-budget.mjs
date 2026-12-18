@@ -15,7 +15,7 @@
  *   well above 150 KB, so the total is guarded against regression rather than
  *   against the spec's absolute figure.
  * - **Incremental** is what the route adds over a lightweight baseline page
- *   (`--baseline`, default `/privacy`). That is the part the route can control,
+ *   (`--baseline`, default `/ai/privacy`). That is the part the route can control,
  *   and it is the number held to the 150 KB budget.
  *
  * The `noModule` polyfill script is excluded: modern browsers never fetch it.
@@ -38,7 +38,7 @@ const arg = (name, fallback) => {
 };
 
 const route = arg("route", "/ai/plan");
-const baselineRoute = arg("baseline", "/privacy");
+const baselineRoute = arg("baseline", "/ai/privacy");
 
 const BUDGET_KB = 150;
 const BUDGET_BYTES = BUDGET_KB * 1024;
@@ -56,8 +56,21 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // always mounted (it must render immediately for no-flash theming, so it cannot
 // be lazy-loaded) and adds ~1.2 KB on every app route. The incremental budget
 // below is the real control and still holds comfortably (~107 KB of 150 KB for
-// the Plan route).
-const TOTAL_CEILING_KB = 285;
+// the Plan route). Re-baselined to 291 when the app moved onto shadcn as its one
+// component system: Sonner replaced the hand-rolled toast and is imported by the
+// shared Announcer (API-error toasts must work on every route), adding ~5 KB.
+// The Radix menus, popovers and sheets in the shell are lazy-loaded after first
+// paint behind same-size placeholders, so they do not count here. Re-baselined
+// to 294 when the form controls moved onto shadcn (Field, Input, NativeSelect,
+// Checkbox, RadioGroup, Switch, InputOTP, Combobox, DatePicker, FileUpload): their
+// utilities land in the single global stylesheet (~2.5 KB on every route, which
+// cannot be split per route). Their JavaScript is not on this route's critical
+// path: the Field context lives in its own dependency-free module, so the
+// always-mounted sidebar's Input does not pull the Field parts in (+0.4 KB).
+// Lowered to 282 once the legacy kit and every route outside /ai were deleted:
+// the display components dropped a duplicate kit (293 -> 287 KB) and the dead
+// pages' utilities left the global stylesheet (-> 277 KB). 5 KB of headroom.
+const TOTAL_CEILING_KB = 282;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);

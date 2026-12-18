@@ -6,16 +6,27 @@
  * such as a role's duties and skills read from the CV.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
+import { Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ApiError } from "@/lib/api";
 import { countries } from "@/lib/ai/countries";
 import { type FactKind, type ProfileFact, useAddFact, useFactAction } from "@/lib/ai/onboarding";
-import { Button } from "../Button";
-import { Checkbox } from "../choice";
-import { Dialog } from "../Dialog";
-import { InlineAlert } from "../feedback";
-import { TextField } from "../fields";
-import { Select } from "../Select";
+import { applyServerErrors, useZodForm } from "@/lib/forms";
 
 type Data = Record<string, unknown>;
 
@@ -224,6 +235,20 @@ function clean(data: Data): Data {
   );
 }
 
+/**
+ * The rules for one kind: its required fields must be filled. Every other key
+ * passes through untouched, so an edit keeps what the form doesn't show.
+ */
+function schemaFor(kind: FactKind) {
+  const shape: Record<string, z.ZodType> = {};
+  for (const field of FIELDS[kind]) {
+    if (!("required" in field && field.required)) continue;
+    const message = `Enter the ${field.label.toLowerCase()}.`;
+    shape[field.key] = z.string({ error: message }).trim().min(1, { error: message });
+  }
+  return z.looseObject(shape);
+}
+
 export function FactEditor({
   open,
   onClose,
@@ -237,123 +262,190 @@ export function FactEditor({
   const action = useFactAction();
   const add = useAddFact();
   const [kind, setKind] = useState<FactKind>(fact?.kind ?? "work");
-  const [data, setData] = useState<Data>(() => ({ ...((fact?.data as Data) ?? {}) }));
-  const [error, setError] = useState<string | null>(null);
-  const [missing, setMissing] = useState<string[]>([]);
-  const list = countries();
-  const fields = FIELDS[kind];
   const busy = action.isPending || add.isPending;
 
-  function save(event: React.FormEvent) {
-    event.preventDefault();
-    const gaps = fields
-      .filter((field) => "required" in field && field.required && !str(data[field.key]))
-      .map((field) => field.key);
-    setMissing(gaps);
-    if (gaps.length) return;
+  async function save(data: Data) {
     const payload = clean(kind === "work" && data.current ? { ...data, end: null } : data);
-    const done = {
-      onSuccess: onClose,
-      onError: (err: Error) =>
-        setError(err instanceof ApiError ? err.message : "That didn't save. Try again."),
-    };
-    setError(null);
-    if (fact) action.mutate({ type: "edit", fact, data: payload }, done);
-    else add.mutate({ kind, data: payload }, done);
+    if (fact) await action.mutateAsync({ type: "edit", fact, data: payload });
+    else await add.mutateAsync({ kind, data: payload });
+    onClose();
   }
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      title={fact ? `Edit: ${KIND_LABEL[kind].toLowerCase()}` : "Add something we missed"}
-      description={
-        fact ? "Saving an edit confirms it." : "What you add here is used straight away."
-      }
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {fact ? `Edit: ${KIND_LABEL[kind].toLowerCase()}` : "Add something we missed"}
+          </DialogTitle>
+          <DialogDescription>
+            {fact ? "Saving an edit confirms it." : "What you add here is used straight away."}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          {!fact && (
+            <Field>
+              <FieldLabel>What is it?</FieldLabel>
+              <NativeSelect
+                value={kind}
+                onChange={(event) => setKind(event.target.value as FactKind)}
+              >
+                {Object.entries(KIND_LABEL)
+                  .map(([value, label]) => ({ value, label }))
+                  .map((option) => (
+                    <NativeSelectOption key={option.value} value={option.value}>
+                      {option.label}
+                    </NativeSelectOption>
+                  ))}
+              </NativeSelect>
+            </Field>
+          )}
+          {/* Keyed by kind: a new kind starts a blank form with its own rules. */}
+          <FactForm
+            key={kind}
+            kind={kind}
+            initial={fact?.kind === kind ? ((fact.data as Data) ?? {}) : {}}
+            onSave={save}
+          />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" form="fact-editor" loading={busy}>
             Save
           </Button>
-        </>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FactForm({
+  kind,
+  initial,
+  onSave,
+}: {
+  kind: FactKind;
+  initial: Data;
+  onSave: (data: Data) => Promise<void>;
+}) {
+  const form = useZodForm(schemaFor(kind), { ...initial });
+  const list = countries();
+  const current = Boolean(useWatch({ control: form.control, name: "current" }));
+  const rootError = form.formState.errors.root?.message;
+
+  const submit = form.handleSubmit((data) =>
+    onSave(data).catch((err: unknown) => {
+      if (!applyServerErrors(form, err) && !(err instanceof ApiError)) {
+        form.setError("root", { message: "That didn't save. Try again." });
       }
-    >
-      <form id="fact-editor" noValidate onSubmit={save} className="space-y-4">
-        {error && <InlineAlert tone="danger" title={error} />}
-        {!fact && (
-          <Select
-            label="What is it?"
-            options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))}
-            value={kind}
-            onChange={(event) => {
-              setKind(event.target.value as FactKind);
-              setData({});
-              setMissing([]);
+    }),
+  );
+
+  return (
+    <form id="fact-editor" noValidate onSubmit={submit} className="space-y-4">
+      {rootError && <ErrorToast title={rootError} />}
+      {FIELDS[kind].map((field) => {
+        if (field.key === "end" && current) return null;
+        return (
+          <Controller
+            key={field.key}
+            control={form.control}
+            name={field.key}
+            render={({ field: control, fieldState }) => {
+              const value = str(control.value) ?? "";
+              if (field.kind === "check") {
+                return (
+                  <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+                    <Checkbox
+                      ref={control.ref}
+                      checked={Boolean(control.value)}
+                      onCheckedChange={(checked) => control.onChange(checked === true)}
+                    />
+                    <FieldLabel className="text-body font-normal">{field.label}</FieldLabel>
+                  </Field>
+                );
+              }
+              if (field.kind === "country") {
+                return (
+                  <Field>
+                    <FieldLabel>
+                      {field.label}
+                      <span className="font-normal text-muted"> (optional)</span>
+                    </FieldLabel>
+                    <NativeSelect
+                      ref={control.ref}
+                      name={control.name}
+                      value={value}
+                      onChange={control.onChange}
+                      onBlur={control.onBlur}
+                    >
+                      {[
+                        { value: "", label: "Not given" },
+                        ...list.map((c) => ({ value: c.code, label: c.name })),
+                      ].map((option) => (
+                        <NativeSelectOption key={option.value} value={option.value}>
+                          {option.label}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                );
+              }
+              if (field.kind === "select") {
+                return (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel>{field.label}</FieldLabel>
+                    <NativeSelect
+                      ref={control.ref}
+                      name={control.name}
+                      value={value}
+                      onChange={control.onChange}
+                      onBlur={control.onBlur}
+                    >
+                      <NativeSelectOption value="" disabled>
+                        Choose
+                      </NativeSelectOption>
+                      {field.options.map((option) => (
+                        <NativeSelectOption key={option.value} value={option.value}>
+                          {option.label}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                    <FieldError errors={[fieldState.error]} />
+                  </Field>
+                );
+              }
+              return (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel>
+                    {field.label}
+                    {!field.required && <span className="font-normal text-muted"> (optional)</span>}
+                  </FieldLabel>
+                  <Input
+                    ref={control.ref}
+                    name={control.name}
+                    type={field.kind === "month" ? "month" : "text"}
+                    value={value}
+                    onChange={control.onChange}
+                    onBlur={control.onBlur}
+                  />
+                  <FieldError errors={[fieldState.error]} />
+                  <FieldDescription>
+                    {field.helper ?? (field.kind === "month" ? "Month and year" : undefined)}
+                  </FieldDescription>
+                </Field>
+              );
             }}
           />
-        )}
-        {fields.map((field) => {
-          const value = data[field.key];
-          const set = (next: unknown) => setData((current) => ({ ...current, [field.key]: next }));
-          const fieldError = missing.includes(field.key)
-            ? `Enter the ${field.label.toLowerCase()}.`
-            : undefined;
-          if (field.kind === "check") {
-            return (
-              <Checkbox
-                key={field.key}
-                label={field.label}
-                checked={Boolean(value)}
-                onChange={set}
-              />
-            );
-          }
-          if (field.kind === "country") {
-            return (
-              <Select
-                key={field.key}
-                label={field.label}
-                optional
-                options={[
-                  { value: "", label: "Not given" },
-                  ...list.map((c) => ({ value: c.code, label: c.name })),
-                ]}
-                value={str(value) ?? ""}
-                onChange={(event) => set(event.target.value)}
-              />
-            );
-          }
-          if (field.kind === "select") {
-            return (
-              <Select
-                key={field.key}
-                label={field.label}
-                placeholder="Choose"
-                options={field.options}
-                value={str(value) ?? ""}
-                error={fieldError}
-                onChange={(event) => set(event.target.value)}
-              />
-            );
-          }
-          if (field.key === "end" && data.current) return null;
-          return (
-            <TextField
-              key={field.key}
-              label={field.label}
-              type={field.kind === "month" ? "month" : "text"}
-              optional={!field.required}
-              helper={field.helper ?? (field.kind === "month" ? "Month and year" : undefined)}
-              value={str(value) ?? ""}
-              error={fieldError}
-              onChange={(event) => set(event.target.value)}
-            />
-          );
-        })}
-      </form>
-    </Dialog>
+        );
+      })}
+    </form>
   );
 }

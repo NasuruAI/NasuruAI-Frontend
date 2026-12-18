@@ -10,13 +10,14 @@
  * "Backend gaps").
  */
 
+import Link from "next/link";
+import { Banner } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { authFetch } from "@/lib/auth/client";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { flushOfflineQueue, useOfflineQueue } from "@/lib/ai/offline";
 import { type RuleChange, useOnline, useRuleChanges } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
-import { Banner } from "../feedback";
 
 const SEEN_KEY = "nasuru.ai.changes-seen";
 const RECENT_DAYS = 7;
@@ -92,7 +93,7 @@ export function GlobalBanners() {
 
   if (!online) {
     banners.push(
-      <Banner key="offline" tone="warning">
+      <Banner key="offline" variant="warning">
         You&apos;re offline. Showing what you saw at {offlineSince}.
       </Banner>,
     );
@@ -102,11 +103,11 @@ export function GlobalBanners() {
     banners.push(
       <Banner
         key="queue"
-        tone="warning"
+        variant="warning"
         action={
           <Button
             size="sm"
-            variant="secondary"
+            variant="outline"
             disabled={!online || sending}
             onClick={() => {
               setSending(true);
@@ -127,11 +128,11 @@ export function GlobalBanners() {
     banners.push(
       <Banner
         key="rule-change"
-        tone="info"
+        variant="info"
         action={
-          <ButtonLink href="/ai/changes/mine" size="sm" variant="secondary">
-            See what changed
-          </ButtonLink>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/ai/changes/mine">See what changed</Link>
+          </Button>
         }
         onDismiss={() => {
           write(SEEN_KEY, change.id);
@@ -148,14 +149,14 @@ export function GlobalBanners() {
     banners.push(
       <Banner
         key="email"
-        tone="info"
+        variant="info"
         action={
           resent ? (
             <span className="text-body-s text-muted">Sent. Check your inbox.</span>
           ) : (
             <Button
               size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={() => {
                 void authFetch("/api/auth/resend-verification/", { method: "POST" }).then(() =>
                   setResent(true),

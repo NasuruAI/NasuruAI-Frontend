@@ -1,11 +1,10 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import { answerLine, fileName, type Pack, type PackAnswer, packAsText } from "@/lib/ai/packs";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ToastProvider } from "../Toast";
 import { NewPackView } from "./PacksView";
 import { buildSteps, PackView } from "./PackView";
 import { factUses } from "./SourcePanel";
@@ -32,9 +31,7 @@ afterEach(() => vi.resetAllMocks());
 function wrap(children: React.ReactNode) {
   return (
     <QueryClientProvider client={makeQueryClient()}>
-      <AnnouncerProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AnnouncerProvider>
+      <AnnouncerProvider>{children}</AnnouncerProvider>
     </QueryClientProvider>
   );
 }
@@ -309,10 +306,10 @@ describe("NewPackView", () => {
     );
   });
 
-  it("asks for a link before sending anything", () => {
+  it("asks for a link before sending anything", async () => {
     render(wrap(<NewPackView />));
     fireEvent.click(screen.getByRole("button", { name: "Prepare answers" }));
-    expect(screen.getByText("Paste the job's link first.")).toBeInTheDocument();
+    expect(await screen.findByText("Paste the job's link first.")).toBeInTheDocument();
     expect(api.POST).not.toHaveBeenCalled();
   });
 });

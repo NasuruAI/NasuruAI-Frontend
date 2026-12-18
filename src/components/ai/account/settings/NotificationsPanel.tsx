@@ -5,11 +5,13 @@
  * channel gets which kind of message, quiet hours, and the daily cap.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useState } from "react";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { usePreferences, useSetPreference, useSetQuietHours } from "@/lib/ai/account";
-import { Switch } from "../../choice";
-import { InlineAlert, Skeleton } from "../../feedback";
-import { TextField } from "../../fields";
 
 export function NotificationsPanel() {
   const preferences = usePreferences();
@@ -19,7 +21,7 @@ export function NotificationsPanel() {
 
   if (preferences.isPending) return <Skeleton className="h-60" />;
   if (preferences.isError || !preferences.data) {
-    return <InlineAlert tone="danger" title="We couldn't load your notification settings." />;
+    return <ErrorToast title="We couldn't load your notification settings." />;
   }
   const { channels, categories, quiet_hours, daily_cap } = preferences.data;
 
@@ -38,7 +40,7 @@ export function NotificationsPanel() {
         <p className="mt-1 text-body-s text-muted">
           Up to {daily_cap} notifications a day in total, whichever channels you choose below.
         </p>
-        {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+        {error && <ErrorToast title={error} />}
         <div className="mt-4 space-y-5">
           {categories.map((category) => (
             <div key={category.category} className="rounded-r-md border border-line p-4">
@@ -47,14 +49,26 @@ export function NotificationsPanel() {
                 {channels.map((channel) => {
                   const forcedEmail = category.always_email && channel.channel === "email";
                   return (
-                    <Switch
+                    <Field
                       key={channel.channel}
-                      label={channel.label}
-                      description={!channel.connected ? "Not connected yet" : undefined}
-                      checked={forcedEmail || Boolean(category.channels[channel.channel])}
-                      disabled={forcedEmail || !channel.connected || setPreference.isPending}
-                      onChange={(checked) => toggle(category.category, channel.channel, checked)}
-                    />
+                      orientation="horizontal"
+                      className="min-h-11 justify-between gap-4 py-2"
+                      data-disabled={forcedEmail || !channel.connected || setPreference.isPending}
+                    >
+                      <FieldContent>
+                        <FieldLabel className="text-body font-normal">{channel.label}</FieldLabel>
+                        <FieldDescription>
+                          {!channel.connected ? "Not connected yet" : undefined}
+                        </FieldDescription>
+                      </FieldContent>
+                      <Switch
+                        checked={forcedEmail || Boolean(category.channels[channel.channel])}
+                        onCheckedChange={(checked) =>
+                          toggle(category.category, channel.channel, checked)
+                        }
+                        disabled={forcedEmail || !channel.connected || setPreference.isPending}
+                      />
+                    </Field>
                   );
                 })}
               </div>
@@ -69,22 +83,26 @@ export function NotificationsPanel() {
           No push, WhatsApp or Telegram messages in this window. Email and in-app still arrive.
         </p>
         <div className="mt-3 flex max-w-xs items-end gap-3">
-          <TextField
-            label="From"
-            type="time"
-            defaultValue={quiet_hours.start?.slice(0, 5) ?? ""}
-            onBlur={(event) =>
-              quietHours.mutate({ start: event.target.value || null, end: quiet_hours.end })
-            }
-          />
-          <TextField
-            label="To"
-            type="time"
-            defaultValue={quiet_hours.end?.slice(0, 5) ?? ""}
-            onBlur={(event) =>
-              quietHours.mutate({ start: quiet_hours.start, end: event.target.value || null })
-            }
-          />
+          <Field>
+            <FieldLabel>From</FieldLabel>
+            <Input
+              type="time"
+              defaultValue={quiet_hours.start?.slice(0, 5) ?? ""}
+              onBlur={(event) =>
+                quietHours.mutate({ start: event.target.value || null, end: quiet_hours.end })
+              }
+            />
+          </Field>
+          <Field>
+            <FieldLabel>To</FieldLabel>
+            <Input
+              type="time"
+              defaultValue={quiet_hours.end?.slice(0, 5) ?? ""}
+              onBlur={(event) =>
+                quietHours.mutate({ start: quiet_hours.start, end: event.target.value || null })
+              }
+            />
+          </Field>
         </div>
       </section>
     </div>

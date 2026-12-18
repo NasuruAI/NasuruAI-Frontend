@@ -118,12 +118,12 @@ describe("OfferCheckerView", () => {
     expect(screen.getByText(/About: Fake Global Ltd/)).toBeInTheDocument();
   });
 
-  it("doesn't spend a check on a blank paste", () => {
+  it("doesn't spend a check on a blank paste", async () => {
     render(wrap(<OfferCheckerView />));
     fireEvent.change(screen.getByLabelText("The offer"), { target: { value: "   " } });
     fireEvent.click(screen.getByRole("button", { name: "Check this offer" }));
-    // The blank guard holds client-side: nothing is sent (a danger InlineAlert
-    // with no action announces via the toast region, which isn't mounted here).
+    // The blank guard holds client-side: the field says why and nothing is sent.
+    expect(await screen.findByText("Paste the offer to check it.")).toBeInTheDocument();
     expect(api.POST).not.toHaveBeenCalled();
   });
 });

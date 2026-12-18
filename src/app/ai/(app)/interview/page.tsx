@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { InterviewHome } from "@/components/ai/interview/InterviewHome";
-import { Skeleton } from "@/components/ai/feedback";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 
 export const metadata = { title: "Interview practice · Nasuru AI" };
 

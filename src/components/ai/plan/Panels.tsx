@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ClockAlert, FileWarning } from "lucide-react";
 import Link from "next/link";
 import { useRuleChanges } from "@/lib/ai/shell";
@@ -7,7 +8,6 @@ import { upcomingDeadlines, useBoard, useExpiring } from "@/lib/ai/plan";
 import { cx } from "../cx";
 import { formatDate } from "../evidence/format";
 import { CountdownChip, StatusPill, type StatusKind } from "../evidence/Status";
-import { Skeleton } from "../feedback";
 
 const STATUSES = new Set(["eligible", "eligible_if", "not_eligible", "blocked"]);
 

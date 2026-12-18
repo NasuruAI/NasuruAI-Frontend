@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check } from "lucide-react";
 import { useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/shadcn/ui/toggle-group";
 import { type BillingPeriod, type Plan, usePlans } from "@/lib/ai/account";
-import { ButtonLink } from "../Button";
 import { formatNaira } from "../evidence/format";
-import { InlineAlert, Skeleton } from "../feedback";
 
 const PERIODS: { value: BillingPeriod; label: string }[] = [
   { value: "week", label: "Weekly" },
@@ -82,31 +85,29 @@ export function PricingView() {
         {/* Period toggle */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <span className="text-sm font-semibold text-muted">Billing period</span>
-          <div
-            role="tablist"
+          <ToggleGroup
+            type="single"
             aria-label="Billing period"
-            className="inline-flex rounded-full border border-line bg-sunken p-1"
+            value={period}
+            // A single-select group can be emptied by clicking the active item;
+            // a billing period must always be chosen, so ignore that.
+            onValueChange={(value) => value && setPeriod(value as BillingPeriod)}
+            className="rounded-full border border-line bg-sunken p-1"
           >
             {PERIODS.map((p) => (
-              <button
+              <ToggleGroupItem
                 key={p.value}
-                role="tab"
-                aria-selected={period === p.value}
-                onClick={() => setPeriod(p.value)}
-                className={
-                  period === p.value
-                    ? "rounded-full bg-accent px-4 py-2 text-body-s font-semibold text-on-accent shadow-e1"
-                    : "rounded-full px-4 py-2 text-body-s font-semibold text-muted transition hover:text-ink"
-                }
+                value={p.value}
+                className="h-9 rounded-full px-4 text-body-s font-semibold data-[state=on]:shadow-e1"
               >
                 {p.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </div>
 
         {plans.isError ? (
-          <InlineAlert tone="danger" title="We couldn't load pricing." className="mt-8" />
+          <ErrorToast title="We couldn't load pricing." />
         ) : plans.isPending ? (
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <Skeleton className="h-80" />
@@ -158,9 +159,9 @@ function FreeCard({ plan }: { plan: Plan }) {
       <p className="mt-2 text-metric-xl tabular-nums">₦0</p>
       <p className="text-body-s text-muted">free forever</p>
       <Highlights items={planHighlights(plan)} />
-      <ButtonLink href="/ai/signup" variant="secondary" className="mt-6">
-        Get started
-      </ButtonLink>
+      <Button asChild variant="outline" className="mt-6">
+        <Link href="/ai/signup">Get started</Link>
+      </Button>
     </div>
   );
 }
@@ -205,9 +206,9 @@ function PaidCard({ plan, period }: { plan: Plan; period: BillingPeriod }) {
         </p>
       )}
       <Highlights items={planHighlights(plan)} />
-      <ButtonLink href="/ai/signup" className="mt-6">
-        Get {plan.name}
-      </ButtonLink>
+      <Button asChild variant="outline" className="mt-6">
+        <Link href="/ai/signup">Get {plan.name}</Link>
+      </Button>
     </div>
   );
 }

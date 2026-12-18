@@ -6,6 +6,10 @@
  * visa guide page (F12), which show the exact same two things.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   CircleCheck,
   CircleDashed,
@@ -16,20 +20,28 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/shadcn/ui/sheet";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
-import { Button } from "../Button";
+import { useZodForm } from "@/lib/forms";
 import { cx } from "../cx";
-import { Sheet } from "../Dialog";
+
 import { SourceLine } from "../evidence/Source";
-import { InlineAlert, ProgressBar, Skeleton } from "../feedback";
-import { TextArea } from "../fields";
 
 export function ChecklistPanel({ code }: { code: string }) {
   const checklist = useChecklist(code);
   if (checklist.isPending) return <Skeleton className="h-40 w-full" />;
-  if (checklist.isError)
-    return <InlineAlert tone="danger" title="We couldn't load the checklist." />;
+  if (checklist.isError) return <ErrorToast title="We couldn't load the checklist." />;
   // Documents live on the documents page (their own context); here we show only
   // the rule/eligibility actions, with progress recomputed over just those.
   const allItems = checklist.data.items;
@@ -58,7 +70,7 @@ export function ChecklistPanel({ code }: { code: string }) {
   }
   return (
     <div className="space-y-4">
-      <ProgressBar value={done} max={total} label={`${done} of ${total} ready`} />
+      <Progress value={done} max={total} label={`${done} of ${total} ready`} />
       <ul className="divide-y divide-line rounded-r-md border border-line">
         {items.map((item) => (
           <li key={item.key} className="flex gap-3 p-4">
@@ -101,12 +113,19 @@ export function ChecklistPanel({ code }: { code: string }) {
   );
 }
 
+const askSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(8, { error: "Ask a full question, e.g. “Can my spouse work on this visa?”" })
+    .max(500, { error: "Keep it under 500 characters." }),
+});
+
 export function GuideQA({ code, summary }: { code: string; summary?: string }) {
   const ask = useAsk();
   const [open, setOpen] = useState(false);
-  const [question, setQuestion] = useState("");
+  const form = useZodForm(askSchema, { question: "" });
   const [answerId, setAnswerId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const answer = useAnswer(answerId);
   const data = answer.data ?? ask.data;
   const disclaimer = (data as { disclaimer?: string } | undefined)?.disclaimer;
@@ -115,22 +134,16 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
   const working = data?.status === "answering" || ask.isPending;
   const hasAnswer = Boolean(data) && !working;
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (question.trim().length < 8) {
-      setError("Ask a full question, e.g. “Can my spouse work on this visa?”");
-      return;
-    }
-    setError(null);
-    ask.mutate(
-      { route: code, question: question.trim() },
-      {
-        onSuccess: (result) => setAnswerId(result.id),
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "We couldn't send that. Try again."),
-      },
-    );
-  }
+  const submit = form.handleSubmit(({ question }) =>
+    ask.mutateAsync({ route: code, question }).then(
+      (result) => setAnswerId(result.id),
+      (err: unknown) =>
+        form.setError("question", {
+          type: "server",
+          message: err instanceof ApiError ? err.message : "We couldn't send that. Try again.",
+        }),
+    ),
+  );
 
   return (
     <div className="space-y-6">
@@ -140,9 +153,7 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
           fold. It opens a right-hand side sheet on web and a bottom sheet on
           mobile; the offset clears the mobile bottom nav (and its safe area). */}
       <Button
-        variant="primary"
         onClick={() => setOpen(true)}
-        icon={<MessageCircleQuestion aria-hidden className="size-5" />}
         aria-label="Ask about this route"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -151,6 +162,7 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
           "md:right-6 md:bottom-6",
         )}
       >
+        <MessageCircleQuestion aria-hidden className="size-5" />
         <span className="sm:hidden">Ask</span>
         <span className="hidden sm:inline">Ask about this route</span>
         {(working || hasAnswer) && (
@@ -166,88 +178,102 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
 
       <Sheet
         open={open}
-        onClose={() => setOpen(false)}
-        title="Ask about this route"
-        description="Answers come only from the official pages for this route, with the exact words they quote."
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
       >
-        <div className="space-y-6">
-          <form noValidate onSubmit={submit} className="space-y-3">
-            <TextArea
-              label="Your question"
-              rows={3}
-              maxLength={500}
-              value={question}
-              error={error ?? undefined}
-              onChange={(event) => setQuestion(event.target.value)}
-            />
-            <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
-              Ask
-            </Button>
-          </form>
-
-          {data && (
-            <section
-              aria-live="polite"
-              aria-labelledby="answer-heading"
-              className="rounded-r-md border border-line p-4"
-            >
-              <h3 id="answer-heading" className="text-h4 text-ink">
-                {data.question}
-              </h3>
-              {data.status === "answering" ? (
-                <p className="mt-2 text-body text-muted">Reading the official pages…</p>
-              ) : data.status === "not_in_sources" ? (
-                <p className="mt-2 text-body text-ink">
-                  The official pages for this route don&apos;t answer that. Check with the embassy
-                  or a regulated adviser before you rely on anything else you read.
-                </p>
-              ) : data.status === "failed" ? (
-                <InlineAlert
-                  tone="danger"
-                  title="We couldn't answer that just now. Try again in a minute."
+        <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="font-display text-h3">Ask about this route</SheetTitle>
+            <SheetDescription>
+              Answers come only from the official pages for this route, with the exact words they
+              quote.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="space-y-6">
+              <form noValidate onSubmit={submit} className="space-y-3">
+                <Controller
+                  control={form.control}
+                  name="question"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel>Your question</FieldLabel>
+                      <Textarea rows={3} maxLength={500} {...field} />
+                      <FieldError errors={[fieldState.error]} />
+                    </Field>
+                  )}
                 />
-              ) : (
-                <>
-                  <p className="mt-2 text-body text-ink whitespace-pre-line">{data.answer}</p>
-                  {data.partial && (
-                    <p className="mt-2 text-body-s text-warning">
-                      Part of the answer couldn&apos;t be checked against the pages, so it was left
-                      out.
+                <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
+                  Ask
+                </Button>
+              </form>
+
+              {data && (
+                <section
+                  aria-live="polite"
+                  aria-labelledby="answer-heading"
+                  className="rounded-r-md border border-line p-4"
+                >
+                  <h3 id="answer-heading" className="text-h4 text-ink">
+                    {data.question}
+                  </h3>
+                  {data.status === "answering" ? (
+                    <p className="mt-2 text-body text-muted">Reading the official pages…</p>
+                  ) : data.status === "not_in_sources" ? (
+                    <p className="mt-2 text-body text-ink">
+                      The official pages for this route don&apos;t answer that. Check with the
+                      embassy or a regulated adviser before you rely on anything else you read.
                     </p>
+                  ) : data.status === "failed" ? (
+                    <ErrorToast title="We couldn't answer that just now. Try again in a minute." />
+                  ) : (
+                    <>
+                      <p className="mt-2 text-body text-ink whitespace-pre-line">{data.answer}</p>
+                      {data.partial && (
+                        <p className="mt-2 text-body-s text-warning">
+                          Part of the answer couldn&apos;t be checked against the pages, so it was
+                          left out.
+                        </p>
+                      )}
+                      {citations.length > 0 && (
+                        <ul className="mt-4 space-y-3">
+                          {citations.map((citation, index) => (
+                            <li
+                              key={`${citation.url}-${index}`}
+                              className="rounded-r-sm bg-sunken p-3"
+                            >
+                              <blockquote className="flex gap-2 text-body-s text-ink">
+                                <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
+                                {citation.quote}
+                              </blockquote>
+                              <a
+                                href={citation.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1 inline-flex items-center gap-1 text-caption text-accent underline underline-offset-3"
+                              >
+                                {citation.name}
+                                <ExternalLink aria-hidden className="size-3" />
+                                <span className="sr-only"> (opens in a new tab)</span>
+                              </a>
+                              {citation.page_changed && (
+                                <span className="ml-2 text-caption text-warning">
+                                  The page has changed since.
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
                   )}
-                  {citations.length > 0 && (
-                    <ul className="mt-4 space-y-3">
-                      {citations.map((citation, index) => (
-                        <li key={`${citation.url}-${index}`} className="rounded-r-sm bg-sunken p-3">
-                          <blockquote className="flex gap-2 text-body-s text-ink">
-                            <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
-                            {citation.quote}
-                          </blockquote>
-                          <a
-                            href={citation.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 text-caption text-accent underline underline-offset-3"
-                          >
-                            {citation.name}
-                            <ExternalLink aria-hidden className="size-3" />
-                            <span className="sr-only"> (opens in a new tab)</span>
-                          </a>
-                          {citation.page_changed && (
-                            <span className="ml-2 text-caption text-warning">
-                              The page has changed since.
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
+                  {disclaimer && <p className="mt-4 text-caption text-subtle">{disclaimer}</p>}
+                </section>
               )}
-              {disclaimer && <p className="mt-4 text-caption text-subtle">{disclaimer}</p>}
-            </section>
-          )}
-        </div>
+            </div>
+          </div>
+        </SheetContent>
       </Sheet>
     </div>
   );

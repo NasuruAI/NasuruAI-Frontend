@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import type { PublicProgrammeFilterOptions, PublicProgrammePage } from "@/lib/public-programmes";
 import { PublicProgrammesView } from "./PublicProgrammesView";
 
@@ -137,14 +137,31 @@ describe("PublicProgrammesView", () => {
       ["Maximum duration (months)", "36"],
       ["Teaching language", "English"],
       ["Intake year", "2027"],
-      ["Deadline on or after", "2027-01-01"],
-      ["Deadline on or before", "2027-12-31"],
       ["Sort results", "name"],
       ["Results per page", "48"],
     ];
 
     for (const [label, value] of changes) {
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    }
+    // Deadlines use the date picker: open it, jump with the month and year
+    // dropdowns, then pick the day.
+    for (const [label, month, year, day, param] of [
+      ["Deadline on or after", "0", "2027", /January 1st, 2027/, "deadline_after=2027-01-01"],
+      ["Deadline on or before", "11", "2027", /December 31st, 2027/, "deadline_before=2027-12-31"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      fireEvent.change(await screen.findByRole("combobox", { name: /Choose the Year/ }), {
+        target: { value: year },
+      });
+      fireEvent.change(screen.getByRole("combobox", { name: /Choose the Month/ }), {
+        target: { value: month },
+      });
+      fireEvent.click(screen.getByRole("button", { name: day }));
+      // Wait for the date to apply. This also lets the closing popover hand focus
+      // back to its trigger first; opening the next picker in the same tick would
+      // have that late focus land outside it and close it.
+      await waitFor(() => expect(String(push.mock.calls.at(-1)?.[0])).toContain(param));
     }
 
     await waitFor(() => expect(push).toHaveBeenCalled());
@@ -170,5 +187,7 @@ describe("PublicProgrammesView", () => {
       expect(query.get(key)).toBe(value);
     }
     expect(query.get("page") ?? "1").toBe("1");
-  });
+    // Drives every filter, including two date pickers through the debounced
+    // apply, so it needs more than the default 5s when the suite runs in parallel.
+  }, 15_000);
 });

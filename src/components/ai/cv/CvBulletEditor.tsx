@@ -1,7 +1,11 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { ChevronDown, ChevronUp, Loader2, Sparkles, Undo2 } from "lucide-react";
 import { useState } from "react";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { ApiError } from "@/lib/api";
 import {
   type CvBullet,
@@ -11,10 +15,7 @@ import {
   useTightenBullet,
   useToggleBullet,
 } from "@/lib/ai/cv";
-import { Button } from "../Button";
-import { Checkbox } from "../choice";
 import { cx } from "../cx";
-import { InlineAlert } from "../feedback";
 
 function move<T>(items: T[], from: number, to: number): T[] {
   const next = [...items];
@@ -56,12 +57,12 @@ function BulletRow({
   return (
     <li className={cx("py-2", !bullet.included && "opacity-60")}>
       <div className="flex items-start gap-2">
-        <Checkbox
-          label={<span className={cx(!bullet.included && "line-through")}>{bullet.text}</span>}
-          checked={bullet.included}
-          onChange={() => run(toggle)}
-          className="flex-1 py-0"
-        />
+        <Field orientation="horizontal" className="min-h-11 items-start py-2.5 flex-1 py-0">
+          <Checkbox checked={bullet.included} onCheckedChange={() => run(toggle)} />
+          <FieldLabel className="text-body font-normal">
+            <span className={cx(!bullet.included && "line-through")}>{bullet.text}</span>
+          </FieldLabel>
+        </Field>
         <div className="flex shrink-0 gap-0.5 pt-1.5">
           <button
             type="button"
@@ -96,9 +97,9 @@ function BulletRow({
             variant="tertiary"
             disabled={bullet.tightenings_left === 0}
             loading={tighten.isPending}
-            icon={<Sparkles aria-hidden className="size-3.5" />}
             onClick={() => run(tighten)}
           >
+            <Sparkles aria-hidden className="size-3.5" />
             Tighten this bullet
             {bullet.tightenings_left > 0 && (
               <span className="font-normal text-muted"> ({bullet.tightenings_left} left)</span>
@@ -123,19 +124,22 @@ function BulletRow({
           <Button
             size="sm"
             variant="tertiary"
-            icon={<Undo2 aria-hidden className="size-3.5" />}
             loading={restore.isPending}
             onClick={() => run(restore)}
           >
+            <Undo2 aria-hidden className="size-3.5" />
             Restore this wording
           </Button>
         </div>
       )}
 
       {bullet.flagged && (
-        <InlineAlert tone="warning" title="Check this before you use it" className="mt-2 ml-8">
-          The tightened wording couldn&apos;t be fully verified against the original.
-        </InlineAlert>
+        <Alert variant="warning" className="mt-2 ml-8">
+          <AlertTitle>Check this before you use it</AlertTitle>
+          <AlertDescription>
+            The tightened wording couldn&apos;t be fully verified against the original.
+          </AlertDescription>
+        </Alert>
       )}
       {error && (
         <p role="alert" className="ml-8 mt-1 text-body-s text-danger">

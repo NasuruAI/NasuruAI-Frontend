@@ -1,16 +1,19 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { CalendarClock, Download } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ApiError } from "@/lib/api";
 import { downloadDeadlinesIcs, useMyDeadlines } from "@/lib/ai/study";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { CountdownChip } from "../evidence/Status";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
-import { useToast } from "../Toast";
+import { toast } from "sonner";
 
 const TYPES = [
   { value: "", label: "All types" },
@@ -21,7 +24,6 @@ const TYPES = [
 export function DeadlinesView() {
   const [type, setType] = useState("");
   const deadlines = useMyDeadlines(type);
-  const toast = useToast();
   const [downloading, setDownloading] = useState(false);
 
   async function addToCalendar() {
@@ -29,9 +31,7 @@ export function DeadlinesView() {
     try {
       await downloadDeadlinesIcs();
     } catch (err) {
-      toast({
-        message: err instanceof ApiError ? err.message : "That didn't download. Try again.",
-      });
+      toast.error(err instanceof ApiError ? err.message : "That didn't download. Try again.");
     } finally {
       setDownloading(false);
     }
@@ -44,25 +44,28 @@ export function DeadlinesView() {
         title="Every deadline, soonest first"
         actions={
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
-            icon={<Download aria-hidden className="size-4" />}
             loading={downloading}
             onClick={() => void addToCalendar()}
           >
+            <Download aria-hidden className="size-4" />
             Add to calendar
           </Button>
         }
       />
 
       <div className="mb-4">
-        <Select
-          label="Type"
-          options={TYPES}
-          value={type}
-          onChange={(event) => setType(event.target.value)}
-          className="w-48"
-        />
+        <Field className="w-48">
+          <FieldLabel>Type</FieldLabel>
+          <NativeSelect value={type} onChange={(event) => setType(event.target.value)}>
+            {TYPES.map((option) => (
+              <NativeSelectOption key={option.value} value={option.value}>
+                {option.label}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
       </div>
 
       {deadlines.isPending ? (
@@ -71,14 +74,23 @@ export function DeadlinesView() {
           <Skeleton className="h-20 w-full" />
         </div>
       ) : deadlines.isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your deadlines." />
+        <ErrorToast title="We couldn't load your deadlines." />
       ) : !deadlines.data?.results.length ? (
-        <EmptyState icon={<CalendarClock />} title="No deadlines yet">
-          Save a programme or a job and its deadline shows here.{" "}
-          <Link href="/ai/study" className="font-semibold text-accent underline underline-offset-3">
-            Find programmes
-          </Link>
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <CalendarClock />
+          </EmptyMedia>
+          <EmptyTitle>No deadlines yet</EmptyTitle>
+          <EmptyDescription>
+            Save a programme or a job and its deadline shows here.{" "}
+            <Link
+              href="/ai/study"
+              className="font-semibold text-accent underline underline-offset-3"
+            >
+              Find programmes
+            </Link>
+          </EmptyDescription>
+        </Empty>
       ) : (
         <ul className="divide-y divide-line rounded-r-md border border-line">
           {deadlines.data.results.map((deadline) => (

@@ -5,6 +5,10 @@
  * 6-digit code, see and revoke paired devices.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Plug } from "lucide-react";
 import { useState } from "react";
 import {
@@ -12,9 +16,7 @@ import {
   useRequestPairingCode,
   useRevokeExtensionToken,
 } from "@/lib/ai/account";
-import { Button } from "../../Button";
 import { formatDate } from "../../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../../feedback";
 
 export function ExtensionPanel() {
   const tokens = useExtensionTokens();
@@ -47,16 +49,12 @@ export function ExtensionPanel() {
             </p>
           </div>
         ) : (
-          <Button
-            className="mt-3"
-            icon={<Plug aria-hidden className="size-4" />}
-            loading={pair.isPending}
-            onClick={generate}
-          >
+          <Button className="mt-3" loading={pair.isPending} onClick={generate}>
+            <Plug aria-hidden className="size-4" />
             Generate a pairing code
           </Button>
         )}
-        {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+        {error && <ErrorToast title={error} />}
       </section>
 
       <section>
@@ -64,9 +62,13 @@ export function ExtensionPanel() {
         {tokens.isPending ? (
           <Skeleton className="mt-3 h-24" />
         ) : !tokens.data?.length ? (
-          <EmptyState icon={<Plug aria-hidden />} title="Nothing paired yet">
-            Pair the extension above to see it here.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Plug aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Nothing paired yet</EmptyTitle>
+            <EmptyDescription>Pair the extension above to see it here.</EmptyDescription>
+          </Empty>
         ) : (
           <ul className="mt-3 divide-y divide-line rounded-r-md border border-line">
             {tokens.data.map((token) => (
@@ -82,7 +84,7 @@ export function ExtensionPanel() {
                   </p>
                 </div>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   size="sm"
                   loading={revoke.isPending && revoke.variables === token.id}
                   onClick={() => revoke.mutate(token.id)}

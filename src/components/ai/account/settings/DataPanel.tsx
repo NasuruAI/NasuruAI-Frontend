@@ -6,21 +6,36 @@
  * exact phrase before it does anything.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Download, ShieldAlert } from "lucide-react";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
+import { formatBytes } from "@/components/shadcn/ui/file-upload";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { PasswordInput } from "@/components/shadcn/ui/password-input";
 import { ApiError } from "@/lib/api";
+import { applyServerErrors, useZodForm } from "@/lib/forms";
 import {
   downloadExport,
   useDataExports,
   useRequestErasure,
   useRequestExport,
 } from "@/lib/ai/account";
-import { Button } from "../../Button";
-import { ConfirmDialog } from "../../Dialog";
-import { formatBytes } from "../../Uploader";
 import { formatDate } from "../../evidence/format";
-import { InlineAlert, Skeleton } from "../../feedback";
-import { TextField } from "../../fields";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Preparing…",
@@ -28,64 +43,120 @@ const STATUS_LABEL: Record<string, string> = {
   failed: "Failed",
 };
 
+const ERASE_PHRASE = "DELETE MY DATA";
+
+const erasureSchema = z.object({
+  password: z.string().min(1, { error: "Enter your password." }),
+  confirm: z
+    .string()
+    .trim()
+    .refine((value) => value === ERASE_PHRASE, { error: `Type ${ERASE_PHRASE} exactly.` }),
+});
+
 function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const erase = useRequestErasure();
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const erasure = useZodForm(erasureSchema, { password: "", confirm: "" });
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  function submit() {
+  const submit = erasure.handleSubmit((values) => {
     setError(null);
-    erase.mutate(
-      { password, confirm },
-      {
-        onSuccess: () => setDone(true),
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "That didn't work. Try again."),
+    erase.mutate(values, {
+      onSuccess: () => setDone(true),
+      onError: (err) => {
+        if (applyServerErrors(erasure, err)) return;
+        setError(err instanceof ApiError ? err.message : "That didn't work. Try again.");
       },
-    );
-  }
+    });
+  });
 
   if (done) {
     return (
-      <ConfirmDialog
+      <AlertDialog
         open={open}
-        onClose={onClose}
-        onConfirm={onClose}
-        title="Your data is being erased"
-        description="Your files are now unreadable. Everything is deleted within minutes."
-        confirmLabel="Done"
-      />
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Your data is being erased</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your files are now unreadable. Everything is deleted within minutes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                onClose();
+              }}
+            >
+              Done
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     );
   }
 
   return (
-    <ConfirmDialog
+    <AlertDialog
       open={open}
-      onClose={onClose}
-      onConfirm={submit}
-      title="Erase your Nasuru AI data"
-      description="This can't be undone. Your profile, documents, applications and everything else built from them are deleted."
-      confirmLabel="Erase everything"
-      destructive
-      loading={erase.isPending}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
     >
-      <div className="space-y-3">
-        <TextField
-          label="Your password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <TextField
-          label='Type "DELETE MY DATA" to confirm'
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-        />
-        {error && <InlineAlert tone="danger" title={error} />}
-      </div>
-    </ConfirmDialog>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Erase your Nasuru AI data</AlertDialogTitle>
+          <AlertDialogDescription>
+            This can&apos;t be undone. Your profile, documents, applications and everything else
+            built from them are deleted.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <form id="erase" noValidate onSubmit={submit} className="space-y-3">
+          <Controller
+            control={erasure.control}
+            name="password"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Your password</FieldLabel>
+                <PasswordInput autoComplete="current-password" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={erasure.control}
+            name="confirm"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>{`Type "${ERASE_PHRASE}" to confirm`}</FieldLabel>
+                <Input autoComplete="off" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          {error && <ErrorToast title={error} />}
+        </form>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={erase.isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={erase.isPending}
+            aria-busy={erase.isPending}
+            onClick={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            Erase everything
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -103,10 +174,10 @@ export function DataPanel() {
         </p>
         <Button
           className="mt-3"
-          icon={<Download aria-hidden className="size-4" />}
           loading={requestExport.isPending}
           onClick={() => requestExport.mutate()}
         >
+          <Download aria-hidden className="size-4" />
           Request an export
         </Button>
         {exports.isPending ? (
@@ -125,7 +196,7 @@ export function DataPanel() {
                   </p>
                 </div>
                 {item.status === "ready" && (
-                  <Button variant="secondary" size="sm" onClick={() => downloadExport(item.id)}>
+                  <Button variant="outline" size="sm" onClick={() => downloadExport(item.id)}>
                     Download
                   </Button>
                 )}
@@ -141,12 +212,8 @@ export function DataPanel() {
           Deletes your Nasuru AI profile, documents and everything built from them. This can&apos;t
           be undone.
         </p>
-        <Button
-          className="mt-3"
-          variant="danger"
-          icon={<ShieldAlert aria-hidden className="size-4" />}
-          onClick={() => setErasing(true)}
-        >
+        <Button className="mt-3" variant="destructive" onClick={() => setErasing(true)}>
+          <ShieldAlert aria-hidden className="size-4" />
           Erase my data
         </Button>
       </section>

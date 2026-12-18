@@ -1,5 +1,9 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Bookmark, BookmarkCheck, ExternalLink, Flag, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -14,12 +18,10 @@ import {
   useSaveJob,
   useSimilarJobs,
 } from "@/lib/ai/jobs";
-import { Button } from "../Button";
 import { cx } from "../cx";
 import { JobCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { CheckList, TrustMeter } from "../evidence/Trust";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { FitBreakdown, PrepareButton, ReportDialog, SalaryText, SourceCredit } from "./parts";
 
 const EXCLUDED: Record<string, string> = {
@@ -119,12 +121,18 @@ export function JobDetailView({ id }: { id: string }) {
   }
   if (job.isError) {
     return (
-      <EmptyState icon={<Flag />} title="This job isn't available">
-        It may have closed, or failed our checks since you saw it.{" "}
-        <Link href="/ai/jobs" className="text-accent underline underline-offset-3">
-          Back to jobs
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Flag />
+        </EmptyMedia>
+        <EmptyTitle>{"This job isn't available"}</EmptyTitle>
+        <EmptyDescription>
+          It may have closed, or failed our checks since you saw it.{" "}
+          <Link href="/ai/jobs" className="text-accent underline underline-offset-3">
+            Back to jobs
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -164,17 +172,15 @@ export function JobDetailView({ id }: { id: string }) {
         <div className="flex flex-wrap items-start gap-2 pt-2">
           <PrepareButton jobId={data.id} />
           <Button
-            variant="secondary"
+            variant="outline"
             aria-pressed={data.saved}
-            icon={
-              data.saved ? (
-                <BookmarkCheck aria-hidden className="size-4" />
-              ) : (
-                <Bookmark aria-hidden className="size-4" />
-              )
-            }
             onClick={() => save.mutate({ id: data.id, saved: !data.saved })}
           >
+            {data.saved ? (
+              <BookmarkCheck aria-hidden className="size-4" />
+            ) : (
+              <Bookmark aria-hidden className="size-4" />
+            )}
             {data.saved ? "Saved" : "Save"}
           </Button>
           {data.apply_url && (
@@ -200,9 +206,13 @@ export function JobDetailView({ id }: { id: string }) {
       </header>
 
       {data.fit.excluded && (
-        <InlineAlert tone="warning" title="A requirement you don't meet yet" className="mb-6">
-          {EXCLUDED[data.fit.excluded] ?? "This job needs something your profile doesn't show yet."}
-        </InlineAlert>
+        <Alert variant="warning" className="mb-6">
+          <AlertTitle>{"A requirement you don't meet yet"}</AlertTitle>
+          <AlertDescription>
+            {EXCLUDED[data.fit.excluded] ??
+              "This job needs something your profile doesn't show yet."}
+          </AlertDescription>
+        </Alert>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -215,10 +225,13 @@ export function JobDetailView({ id }: { id: string }) {
           </h2>
           {data.trust_score !== null && <TrustMeter score={data.trust_score} />}
           {data.trust_band === "caution" && (
-            <InlineAlert tone="warning" title="Caution" className="mt-3">
-              Some checks didn&apos;t pass. Never pay a fee to apply, and check the company on its
-              official register.
-            </InlineAlert>
+            <Alert variant="warning" className="mt-3">
+              <AlertTitle>Caution</AlertTitle>
+              <AlertDescription>
+                Some checks didn&apos;t pass. Never pay a fee to apply, and check the company on its
+                official register.
+              </AlertDescription>
+            </Alert>
           )}
           <div className="mt-2">
             <CheckList checks={checkRows(data.checks)} />

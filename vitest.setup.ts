@@ -1,4 +1,7 @@
 import "@testing-library/jest-dom/vitest";
+import { act } from "@testing-library/react";
+import { toast } from "sonner";
+import { afterEach } from "vitest";
 
 /**
  * jsdom implements neither of these, and both are load-bearing in this app:
@@ -30,17 +33,39 @@ if (!Element.prototype.scrollIntoView) {
 }
 
 /**
- * jsdom has <dialog> but not showModal()/close(). The Nasuru AI Dialog and
- * Sheet are built on the native element, so tests need the open state and the
- * `close` event; focus trapping itself is the browser's and is covered by e2e.
+ * Radix (the primitives under every shadcn component) measures and captures
+ * pointers with APIs jsdom lacks: ResizeObserver for popper sizing, and
+ * pointer capture for Select's trigger. No-ops are enough — layout and real
+ * pointer behaviour are the browser's, covered by e2e.
  */
-if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute("open", "");
-  };
-  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-    if (!this.hasAttribute("open")) return;
-    this.removeAttribute("open");
-    this.dispatchEvent(new Event("close"));
-  };
+if (!window.ResizeObserver) {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
 }
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+}
+// cmdk (under Combobox) scrolls the active option into view.
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {};
+}
+// input-otp (under InputOTP) checks, on a timer, whether a password manager's
+// badge sits over the field. jsdom has no layout, so nothing is ever there.
+if (!document.elementFromPoint) {
+  document.elementFromPoint = () => null;
+}
+
+/**
+ * Sonner keeps its toasts in module state, outside any React tree, so a toast
+ * from one test would otherwise still be "on screen" in the next.
+ */
+afterEach(() => {
+  act(() => {
+    toast.dismiss();
+  });
+});

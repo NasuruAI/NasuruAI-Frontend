@@ -1,9 +1,15 @@
 "use client";
 
+import { Alert, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, ChevronDown, ChevronUp, Download, FileWarning, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   atsReport,
@@ -19,9 +25,6 @@ import {
   useReorderSections,
 } from "@/lib/ai/cv";
 import { downloadDocument, useDocument } from "@/lib/ai/packs";
-import { Button } from "../Button";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextArea } from "../fields";
 import { AtsScoreCard } from "./AtsScoreCard";
 import { CvBuildingState } from "./CvBuildingState";
 import { CvRoleEditor } from "./CvBulletEditor";
@@ -125,12 +128,10 @@ function TextEditor({
 
   return (
     <div className="rounded-r-md border border-line p-4">
-      <TextArea
-        label={label}
-        rows={6}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-      />
+      <Field>
+        <FieldLabel>{label}</FieldLabel>
+        <Textarea rows={6} value={draft} onChange={(event) => setDraft(event.target.value)} />
+      </Field>
       {error && (
         <p role="alert" className="mt-1 text-body-s text-danger">
           {error}
@@ -268,12 +269,18 @@ export function CvEditorView({ id }: { id: string }) {
   }
   if (document.isError || document.data.status !== "ready" || !document.data.content) {
     return (
-      <EmptyState icon={<FileWarning />} title="This document isn't ready">
-        It may have been removed.{" "}
-        <Link href="/ai/cv" className="text-accent underline underline-offset-3">
-          CV Studio
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <FileWarning />
+        </EmptyMedia>
+        <EmptyTitle>{"This document isn't ready"}</EmptyTitle>
+        <EmptyDescription>
+          It may have been removed.{" "}
+          <Link href="/ai/cv" className="text-accent underline underline-offset-3">
+            CV Studio
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -308,43 +315,33 @@ export function CvEditorView({ id }: { id: string }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<Download aria-hidden className="size-4" />}
-            onClick={() => void download("pdf")}
-          >
+          <Button size="sm" variant="outline" onClick={() => void download("pdf")}>
+            <Download aria-hidden className="size-4" />
             PDF
           </Button>
-          <Button
-            size="sm"
-            variant="tertiary"
-            icon={<Download aria-hidden className="size-4" />}
-            onClick={() => void download("docx")}
-          >
+          <Button size="sm" variant="tertiary" onClick={() => void download("docx")}>
+            <Download aria-hidden className="size-4" />
             Word
           </Button>
           <Button
             size="sm"
             variant="tertiary"
-            icon={<Trash2 aria-hidden className="size-4" />}
             onClick={() => {
               if (!window.confirm(`Delete this ${data.kind_label.toLowerCase()}?`)) return;
               remove.mutate(id, { onSuccess: () => router.push("/ai/cv") });
             }}
           >
+            <Trash2 aria-hidden className="size-4" />
             Delete
           </Button>
         </div>
       </header>
 
-      {downloadError && <InlineAlert tone="danger" title={downloadError} className="mb-4" />}
+      {downloadError && <ErrorToast title={downloadError} />}
       {data.guidance && (
-        <InlineAlert
-          tone={data.over_length ? "warning" : "info"}
-          title={data.guidance}
-          className="mb-4"
-        />
+        <Alert variant={data.over_length ? "warning" : "info"} className="mb-4">
+          <AlertTitle>{data.guidance}</AlertTitle>
+        </Alert>
       )}
       {rules.length > 0 && (
         <p className="mb-6 text-body-s text-muted">
@@ -383,20 +380,12 @@ export function CvEditorView({ id }: { id: string }) {
               title={title}
               actions={
                 <>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon={<Download aria-hidden className="size-4" />}
-                    onClick={() => void download("pdf")}
-                  >
+                  <Button size="sm" variant="outline" onClick={() => void download("pdf")}>
+                    <Download aria-hidden className="size-4" />
                     PDF
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="tertiary"
-                    icon={<Download aria-hidden className="size-4" />}
-                    onClick={() => void download("docx")}
-                  >
+                  <Button size="sm" variant="tertiary" onClick={() => void download("docx")}>
+                    <Download aria-hidden className="size-4" />
                     Word
                   </Button>
                 </>

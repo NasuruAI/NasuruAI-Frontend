@@ -6,12 +6,12 @@ import { ApiError } from "@/lib/api";
 import { type CandidateDocument, type DocumentKind, onboardingKeys } from "@/lib/ai/onboarding";
 import { shellKeys } from "@/lib/ai/shell";
 import { uploadResumable } from "@/lib/ai/upload";
-import type { UploadItem } from "../Uploader";
+import type { UploadItem } from "@/components/shadcn/ui/file-upload";
 
 type Local = UploadItem & { kind: DocumentKind; file: File };
 
 /**
- * Files on their way up, as Uploader rows. Once a file lands it drops out of
+ * Files on their way up, as FileUpload rows. Once a file lands it drops out of
  * this list and shows as a document from the API instead.
  */
 export function useUploads() {

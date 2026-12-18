@@ -1,19 +1,32 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check, Copy, Gift } from "lucide-react";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/shadcn/ui/dialog";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { useReferrals, useRequestPayout } from "@/lib/ai/referrals";
-import { Button } from "../Button";
+import { applyServerErrors, rules, useZodForm } from "@/lib/forms";
 import { PageHeader } from "../PageHeader";
-import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
-import { Dialog } from "../Dialog";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
-import { useToast } from "../Toast";
 
-const REWARD_TONE: Record<string, Tone> = {
+import { toast } from "sonner";
+
+const REWARD_TONE: Record<string, BadgeVariant> = {
   pending: "info",
   approved: "info",
   paid: "success",
@@ -33,74 +46,91 @@ const EVENT_LABEL: Record<string, string> = {
   enrolled: "enrolled",
 };
 
+const payoutSchema = z.object({
+  bank_name: rules.required("Enter your bank."),
+  account_number: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, { error: "Enter the 10-digit account number (NUBAN)." }),
+  account_name: rules.required("Enter the name on the account."),
+});
+
 function PayoutDialog({ onClose }: { onClose: () => void }) {
   const payout = useRequestPayout();
-  const toast = useToast();
-  const [form, setForm] = useState({ bank_name: "", account_number: "", account_name: "" });
-  const [error, setError] = useState<string | null>(null);
+  const form = useZodForm(payoutSchema, { bank_name: "", account_number: "", account_name: "" });
+  const rootError = form.formState.errors.root?.message;
 
-  function submit() {
-    setError(null);
-    payout.mutate(form, {
-      onSuccess: () => {
+  const submit = form.handleSubmit((values) =>
+    payout.mutateAsync(values).then(
+      () => {
         onClose();
-        toast({ message: "Payout requested." });
+        toast("Payout requested.");
       },
-      onError: (err) =>
-        setError(
-          err instanceof ApiError
-            ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
-            : "We couldn't submit that request.",
-        ),
-    });
-  }
+      (err: unknown) => {
+        if (!applyServerErrors(form, err) && !(err instanceof ApiError)) {
+          form.setError("root", { message: "We couldn't submit that request." });
+        }
+      },
+    ),
+  );
 
   return (
     <Dialog
       open
-      onClose={onClose}
-      title="Payout details"
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>Payout details</DialogTitle>
+        </DialogHeader>
+        <form id="payout" noValidate onSubmit={submit} className="space-y-4 pb-2">
+          {rootError && <ErrorToast title={rootError} />}
+          <Controller
+            control={form.control}
+            name="bank_name"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Bank</FieldLabel>
+                <Input autoComplete="off" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="account_number"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Account number</FieldLabel>
+                <Input inputMode="numeric" maxLength={10} {...field} />
+                <FieldError errors={[fieldState.error]} />
+                <FieldDescription>10 digits.</FieldDescription>
+              </Field>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="account_name"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Account name</FieldLabel>
+                <Input {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+        </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button loading={payout.isPending} onClick={submit}>
+          <Button type="submit" form="payout" loading={payout.isPending}>
             Request payout
           </Button>
-        </>
-      }
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="space-y-4 pb-2"
-      >
-        {error && <InlineAlert tone="danger" title={error} />}
-        <TextField
-          label="Bank"
-          required
-          value={form.bank_name}
-          onChange={(event) => setForm({ ...form, bank_name: event.target.value })}
-        />
-        <TextField
-          label="Account number"
-          required
-          inputMode="numeric"
-          pattern="\d{10}"
-          helper="10 digits."
-          value={form.account_number}
-          onChange={(event) => setForm({ ...form, account_number: event.target.value })}
-        />
-        <TextField
-          label="Account name"
-          required
-          value={form.account_name}
-          onChange={(event) => setForm({ ...form, account_name: event.target.value })}
-        />
-      </form>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -131,7 +161,7 @@ export function ReferralsView() {
     );
   }
   if (referrals.isError || !referrals.data) {
-    return <InlineAlert tone="danger" title="We couldn't load your referral details." />;
+    return <ErrorToast title="We couldn't load your referral details." />;
   }
 
   const data = referrals.data;
@@ -151,18 +181,12 @@ export function ReferralsView() {
           <code className="min-w-0 flex-1 truncate rounded-r-sm bg-sunken px-3 py-2 text-body-s">
             {data.summary.share_url}
           </code>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={
-              copied ? (
-                <Check aria-hidden className="size-4" />
-              ) : (
-                <Copy aria-hidden className="size-4" />
-              )
-            }
-            onClick={() => void copy()}
-          >
+          <Button variant="outline" size="sm" onClick={() => void copy()}>
+            {copied ? (
+              <Check aria-hidden className="size-4" />
+            ) : (
+              <Copy aria-hidden className="size-4" />
+            )}
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
@@ -206,9 +230,15 @@ export function ReferralsView() {
 
       {data.rewards.length === 0 && data.events.length === 0 && (
         <div className="mt-8">
-          <EmptyState icon={<Gift />} title="No activity yet">
-            Share your link above, and anyone who activates through it shows up here.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Gift />
+            </EmptyMedia>
+            <EmptyTitle>No activity yet</EmptyTitle>
+            <EmptyDescription>
+              Share your link above, and anyone who activates through it shows up here.
+            </EmptyDescription>
+          </Empty>
         </div>
       )}
 
@@ -226,9 +256,9 @@ export function ReferralsView() {
                     {new Date(reward.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                <Pill tone={REWARD_TONE[reward.status] ?? "neutral"}>
+                <Badge variant={REWARD_TONE[reward.status] ?? "neutral"}>
                   {REWARD_LABEL[reward.status] ?? reward.status}
-                </Pill>
+                </Badge>
               </li>
             ))}
           </ul>

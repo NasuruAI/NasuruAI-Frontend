@@ -19,13 +19,13 @@ export default function NotFound() {
       </p>
 
       <nav aria-label="Suggested pages" className="mt-8 flex flex-col gap-2 text-sm">
-        <Link href="/dashboard" className="text-ink underline underline-offset-4">
-          My dashboard
+        <Link href="/ai/plan" className="text-ink underline underline-offset-4">
+          My plan
         </Link>
-        <Link href="/" className="text-muted underline underline-offset-4">
+        <Link href="/ai" className="text-muted underline underline-offset-4">
           Home
         </Link>
-        <Link href="/contact" className="text-muted underline underline-offset-4">
+        <Link href="/ai/contact" className="text-muted underline underline-offset-4">
           Contact us
         </Link>
       </nav>

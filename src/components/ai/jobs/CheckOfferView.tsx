@@ -1,7 +1,21 @@
 "use client";
 
+import Link from "next/link";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { FileCheck2, FileSearch, RotateCcw, ShieldAlert } from "lucide-react";
 import { Fragment, useId, useState } from "react";
+import { Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { FileUpload, type UploadItem } from "@/components/shadcn/ui/file-upload";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   type NextStep,
@@ -16,14 +30,11 @@ import {
   useStartOfferCheck,
 } from "@/lib/ai/jobs";
 import { DESTINATIONS, useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
+import { applyServerErrors, useZodForm } from "@/lib/forms";
 import { PageHeader } from "../PageHeader";
 import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
-import { InlineAlert } from "../feedback";
-import { TextArea } from "../fields";
-import { type UploadItem, Uploader } from "../Uploader";
 import { ReportDialog } from "./parts";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg";
@@ -157,13 +168,12 @@ function SaveOffer({ check, verdict }: { check: OfferCheck; verdict: Verdict }) 
   const [error, setError] = useState<string | null>(null);
   if (check.saved_document) {
     return (
-      <ButtonLink
-        href="/ai/documents"
-        size="sm"
-        icon={<FileCheck2 aria-hidden className="size-4" />}
-      >
-        In your documents
-      </ButtonLink>
+      <Button asChild variant="outline" size="sm">
+        <Link href="/ai/documents">
+          <FileCheck2 aria-hidden className="size-4" />
+          In your documents
+        </Link>
+      </Button>
     );
   }
   // A scam's letter isn't something to keep with real offers; report it instead.
@@ -173,7 +183,7 @@ function SaveOffer({ check, verdict }: { check: OfferCheck; verdict: Verdict }) 
     <>
       <Button
         size="sm"
-        variant={genuine ? "primary" : "tertiary"}
+        variant={genuine ? "default" : "tertiary"}
         loading={save.isPending}
         onClick={() => {
           setError(null);
@@ -232,17 +242,22 @@ export function CheckResult({ check, onAgain }: { check: OfferCheck; onAgain: ()
   }
   if (check.status === "failed") {
     return (
-      <InlineAlert
-        tone="danger"
-        title="We couldn't check this offer"
-        action={
-          <Button size="sm" variant="secondary" onClick={onAgain}>
-            Try again
-          </Button>
-        }
-      >
-        {check.error || "Something went wrong reading it. Try pasting the text instead."}
-      </InlineAlert>
+      <>
+        <ErrorToast title="We couldn't check this offer">
+          {check.error || "Something went wrong reading it. Try pasting the text instead."}
+        </ErrorToast>
+        <Alert variant="danger">
+          <AlertTitle>{"We couldn't check this offer"}</AlertTitle>
+          <AlertDescription>
+            {check.error || "Something went wrong reading it. Try pasting the text instead."}
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={onAgain}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     );
   }
 
@@ -258,25 +273,21 @@ export function CheckResult({ check, onAgain }: { check: OfferCheck; onAgain: ()
           <div className="flex flex-wrap gap-2">
             {verdict !== "genuine" && (
               <Button
-                variant="danger"
+                variant="destructive"
                 size="sm"
-                icon={<ShieldAlert aria-hidden className="size-4" />}
                 onClick={() => {
                   report.reset();
                   setError(null);
                   setReporting(true);
                 }}
               >
+                <ShieldAlert aria-hidden className="size-4" />
                 Report as scam
               </Button>
             )}
             <SaveOffer check={check} verdict={verdict} />
-            <Button
-              size="sm"
-              variant="tertiary"
-              icon={<RotateCcw aria-hidden className="size-4" />}
-              onClick={onAgain}
-            >
+            <Button size="sm" variant="tertiary" onClick={onAgain}>
+              <RotateCcw aria-hidden className="size-4" />
               Check another offer
             </Button>
           </div>
@@ -328,16 +339,23 @@ export function CheckResult({ check, onAgain }: { check: OfferCheck; onAgain: ()
   );
 }
 
+const offerSchema = z
+  .object({ text: z.string().trim(), file: z.instanceof(File).nullable() })
+  .refine((values) => values.text || values.file, {
+    path: ["text"],
+    error: "Paste the offer, or add it as a PDF or a screenshot.",
+  });
+
 /** /ai/check-offer (web.md §7.3). */
 export function CheckOfferView() {
   const me = useMe();
   const start = useStartOfferCheck();
   const history = useOfferChecks();
-  const [text, setText] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const form = useZodForm(offerSchema, { text: "", file: null });
+  const file = useWatch({ control: form.control, name: "file" });
   const [checkId, setCheckId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const check = useOfferCheck(checkId);
+  const rootError = form.formState.errors.root?.message;
 
   const items: UploadItem[] = file
     ? [
@@ -352,27 +370,21 @@ export function CheckOfferView() {
       ]
     : [];
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!text.trim() && !file) {
-      setError("Paste the offer, or add it as a PDF or a screenshot.");
-      return;
-    }
-    setError(null);
-    start.mutate(
-      { text: text.trim(), file: file ?? undefined },
-      {
-        onSuccess: (result) => setCheckId(result.id),
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "That didn't send. Try again."),
+  const submit = form.handleSubmit(({ text, file: offer }) =>
+    start.mutateAsync({ text, file: offer ?? undefined }).then(
+      (result) => setCheckId(result.id),
+      (err: unknown) => {
+        if (applyServerErrors(form, err)) return;
+        form.setError("root", {
+          message: err instanceof ApiError ? err.message : "That didn't send. Try again.",
+        });
       },
-    );
-  }
+    ),
+  );
 
   function again() {
     setCheckId(null);
-    setText("");
-    setFile(null);
+    form.reset();
     start.reset();
   }
 
@@ -388,23 +400,34 @@ export function CheckOfferView() {
         <CheckResult check={check.data} onAgain={again} />
       ) : (
         <form noValidate onSubmit={submit} className="max-w-2xl space-y-4">
-          {error && <InlineAlert tone="danger" title={error} />}
-          <TextArea
-            label="The offer"
-            helper="Paste the email or letter as it came, including the sender's address."
-            rows={8}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
+          {rootError && <ErrorToast title={rootError} />}
+          <Controller
+            control={form.control}
+            name="text"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>The offer</FieldLabel>
+                <Textarea rows={8} {...field} />
+                <FieldError errors={[fieldState.error]} />
+                <FieldDescription>
+                  {"Paste the email or letter as it came, including the sender's address."}
+                </FieldDescription>
+              </Field>
+            )}
           />
-          <Uploader
+          <FileUpload
             label="Or add the offer as a file"
             hint="PDF, or a screenshot (JPG or PNG), up to 10 MB."
             accept={ACCEPT}
             multiple={false}
             maxBytes={MAX_BYTES}
             items={items}
-            onFiles={(files) => setFile(files[0] ?? null)}
-            onRemove={() => setFile(null)}
+            onFiles={(files) => {
+              form.setValue("file", files[0] ?? null);
+              // A file satisfies "paste it or add it", so the text's error goes.
+              form.clearErrors("text");
+            }}
+            onRemove={() => form.setValue("file", null)}
           />
           <Button type="submit" size="lg" loading={start.isPending}>
             Check this offer

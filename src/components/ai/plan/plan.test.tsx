@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AnnouncerProvider } from "@/components/ui/Announcer";
+import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import {
   arrivalMonth,
@@ -15,7 +15,6 @@ import {
   upcomingDeadlines,
 } from "@/lib/ai/plan";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ToastProvider } from "../Toast";
 import { ConfirmRequirementDialog } from "./ConfirmRequirementDialog";
 import { RequirementCard } from "./RequirementCard";
 import { shareUrl } from "./ShareDialog";
@@ -68,9 +67,7 @@ function wrap(ui: React.ReactNode, client = makeQueryClient()) {
     client,
     ...render(
       <QueryClientProvider client={client}>
-        <AnnouncerProvider>
-          <ToastProvider>{ui}</ToastProvider>
-        </AnnouncerProvider>
+        <AnnouncerProvider>{ui}</AnnouncerProvider>
       </QueryClientProvider>,
     ),
   };
@@ -206,7 +203,7 @@ describe("RequirementCard", () => {
 });
 
 describe("ConfirmRequirementDialog", () => {
-  it("a self-confirmation passes 'self' and the note", () => {
+  it("a self-confirmation passes 'self' and the note", async () => {
     const onConfirm = vi.fn();
     wrap(
       <ConfirmRequirementDialog open todo={todo("a")} onClose={vi.fn()} onConfirm={onConfirm} />,
@@ -216,11 +213,13 @@ describe("ConfirmRequirementDialog", () => {
       target: { value: "Degree from 2024" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Confirm I have this/ }));
-    expect(onConfirm).toHaveBeenCalledWith({
-      confirmedVia: "self",
-      evidenceDocumentId: null,
-      evidenceNote: "Degree from 2024",
-    });
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith({
+        confirmedVia: "self",
+        evidenceDocumentId: null,
+        evidenceNote: "Degree from 2024",
+      }),
+    );
   });
 
   it("won't confirm with a document until one is chosen (forcing step)", async () => {

@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowDownWideNarrow,
-  GraduationCap,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
-import { buttonClasses } from "@/components/ui/buttonStyles";
+import { GraduationCap, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
+import { buttonVariants } from "@/components/shadcn/ui/button";
+import { DatePicker } from "@/components/shadcn/ui/date-picker";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/ui/input-group";
+import { Input } from "@/components/shadcn/ui/input";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { ApiError } from "@/lib/api";
 import {
   DEFAULT_PUBLIC_PROGRAMME_FILTERS,
@@ -35,18 +34,6 @@ function messageFor(error: unknown) {
   if (error instanceof ApiError) return error.message;
   return "We couldn't load programmes. Check your connection and try again.";
 }
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block min-w-0">
-      <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
-      {children}
-    </label>
-  );
-}
-
-const inputClass =
-  "h-11 w-full rounded-lg border border-field-line bg-surface px-3 text-body text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 function CatalogueSkeleton() {
   return (
@@ -203,59 +190,61 @@ export function ProgrammeCatalogue({
         className="rounded-2xl border border-line bg-surface p-4 shadow-e1 sm:p-6"
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <Field label="Search schools and programmes">
-            <span className="relative block">
-              <Search aria-hidden className="absolute top-3.5 left-3 size-4 text-muted" />
-              <input
-                className={`${inputClass} pl-9`}
+          <Field className="min-w-0">
+            <FieldLabel>Search schools and programmes</FieldLabel>
+            <InputGroup>
+              <InputGroupAddon>
+                <Search aria-hidden className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput
                 type="search"
                 placeholder="Programme, school, city"
                 value={draft.q}
                 onChange={(event) => changeDraft("q", event.target.value)}
               />
-            </span>
+            </InputGroup>
           </Field>
-          <Field label="Destination">
-            <select
-              className={inputClass}
+          <Field className="min-w-0">
+            <FieldLabel>Destination</FieldLabel>
+            <NativeSelect
               value={draft.country}
               onChange={(event) => changeDraft("country", event.target.value)}
             >
-              <option value="">All destinations</option>
+              <NativeSelectOption value="">All destinations</NativeSelectOption>
               {(filterOptions?.countries ?? []).map((country) => (
-                <option key={country.code} value={country.code}>
+                <NativeSelectOption key={country.code} value={country.code}>
                   {country.name} ({country.programme_count.toLocaleString("en")})
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
-          <Field label="Study level">
-            <select
-              className={inputClass}
+          <Field className="min-w-0">
+            <FieldLabel>Study level</FieldLabel>
+            <NativeSelect
               value={draft.level}
               onChange={(event) => changeDraft("level", event.target.value)}
             >
-              <option value="">All levels</option>
+              <NativeSelectOption value="">All levels</NativeSelectOption>
               {(filterOptions?.levels ?? []).map((level) => (
-                <option key={level.value} value={level.value}>
+                <NativeSelectOption key={level.value} value={level.value}>
                   {level.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
-          <Field label="School type">
-            <select
-              className={inputClass}
+          <Field className="min-w-0">
+            <FieldLabel>School type</FieldLabel>
+            <NativeSelect
               value={draft.school_type}
               onChange={(event) => changeDraft("school_type", event.target.value)}
             >
-              <option value="">All school types</option>
+              <NativeSelectOption value="">All school types</NativeSelectOption>
               {(filterOptions?.school_types ?? []).map((type) => (
-                <option key={type.value} value={type.value}>
+                <NativeSelectOption key={type.value} value={type.value}>
                   {type.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
         </div>
 
@@ -265,31 +254,31 @@ export function ProgrammeCatalogue({
             Tuition, location, duration and intake filters
           </summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <Field label="City">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>City</FieldLabel>
+              <Input
                 value={draft.city}
                 onChange={(event) => changeDraft("city", event.target.value)}
                 placeholder="Any city"
               />
             </Field>
-            <Field label="Tuition currency">
-              <select
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Tuition currency</FieldLabel>
+              <NativeSelect
                 value={draft.currency}
                 onChange={(event) => changeDraft("currency", event.target.value)}
               >
-                <option value="">Any currency</option>
+                <NativeSelectOption value="">Any currency</NativeSelectOption>
                 {(filterOptions?.currencies ?? []).map((currency) => (
-                  <option key={currency} value={currency}>
+                  <NativeSelectOption key={currency} value={currency}>
                     {currency}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </Field>
-            <Field label="Minimum tuition">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Minimum tuition</FieldLabel>
+              <Input
                 type="number"
                 min="0"
                 step="any"
@@ -299,9 +288,9 @@ export function ProgrammeCatalogue({
                 placeholder="No minimum"
               />
             </Field>
-            <Field label="Maximum tuition">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Maximum tuition</FieldLabel>
+              <Input
                 type="number"
                 min="0"
                 step="any"
@@ -311,9 +300,9 @@ export function ProgrammeCatalogue({
                 placeholder="No maximum"
               />
             </Field>
-            <Field label="Minimum duration (months)">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Minimum duration (months)</FieldLabel>
+              <Input
                 type="number"
                 min="1"
                 step="1"
@@ -322,9 +311,9 @@ export function ProgrammeCatalogue({
                 placeholder="Any duration"
               />
             </Field>
-            <Field label="Maximum duration (months)">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Maximum duration (months)</FieldLabel>
+              <Input
                 type="number"
                 min="1"
                 step="1"
@@ -333,17 +322,17 @@ export function ProgrammeCatalogue({
                 placeholder="Any duration"
               />
             </Field>
-            <Field label="Teaching language">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Teaching language</FieldLabel>
+              <Input
                 value={draft.language}
                 onChange={(event) => changeDraft("language", event.target.value)}
                 placeholder="e.g. English"
               />
             </Field>
-            <Field label="Intake year">
-              <input
-                className={inputClass}
+            <Field className="min-w-0">
+              <FieldLabel>Intake year</FieldLabel>
+              <Input
                 type="number"
                 min="1900"
                 max={new Date().getFullYear() + 20}
@@ -353,47 +342,47 @@ export function ProgrammeCatalogue({
                 placeholder="e.g. 2027"
               />
             </Field>
-            <Field label="Deadline on or after">
-              <input
-                className={inputClass}
-                type="date"
+            <Field className="min-w-0">
+              <FieldLabel>Deadline on or after</FieldLabel>
+              <DatePicker
                 value={draft.deadline_after}
-                onChange={(event) => changeDraft("deadline_after", event.target.value)}
+                onValueChange={(value) => changeDraft("deadline_after", value)}
+                placeholder="Any date"
+                clearable
+                fromYear={new Date().getFullYear() - 1}
+                toYear={new Date().getFullYear() + 5}
               />
             </Field>
-            <Field label="Deadline on or before">
-              <input
-                className={inputClass}
-                type="date"
+            <Field className="min-w-0">
+              <FieldLabel>Deadline on or before</FieldLabel>
+              <DatePicker
                 value={draft.deadline_before}
-                onChange={(event) => changeDraft("deadline_before", event.target.value)}
+                onValueChange={(value) => changeDraft("deadline_before", value)}
+                placeholder="Any date"
+                clearable
+                fromYear={new Date().getFullYear() - 1}
+                toYear={new Date().getFullYear() + 5}
               />
             </Field>
-            <Field label="Sort results">
-              <span className="relative block">
-                <ArrowDownWideNarrow
-                  aria-hidden
-                  className="absolute top-3.5 left-3 size-4 text-muted"
-                />
-                <select
-                  className={`${inputClass} pl-9`}
-                  value={draft.ordering}
-                  onChange={(event) => changeDraft("ordering", event.target.value)}
-                >
-                  {SORT_OPTIONS.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                      disabled={option.value.includes("tuition_amount") && !draft.currency}
-                    >
-                      {option.label}
-                      {option.value.includes("tuition_amount") && !draft.currency
-                        ? " (select currency first)"
-                        : ""}
-                    </option>
-                  ))}
-                </select>
-              </span>
+            <Field className="min-w-0">
+              <FieldLabel>Sort results</FieldLabel>
+              <NativeSelect
+                value={draft.ordering}
+                onChange={(event) => changeDraft("ordering", event.target.value)}
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <NativeSelectOption
+                    key={option.value}
+                    value={option.value}
+                    disabled={option.value.includes("tuition_amount") && !draft.currency}
+                  >
+                    {option.label}
+                    {option.value.includes("tuition_amount") && !draft.currency
+                      ? " (select currency first)"
+                      : ""}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </Field>
           </div>
           {!draft.currency && (
@@ -408,20 +397,27 @@ export function ProgrammeCatalogue({
           <p className="text-sm text-muted" role="status">
             Filters apply automatically as you change them.
           </p>
-          <button type="button" onClick={clearFilters} className={buttonClasses("tertiary", "md")}>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className={buttonVariants({ variant: "tertiary" })}
+          >
             Clear all
           </button>
-          <label className="ml-auto flex items-center gap-2 text-sm text-muted">
-            Results per page
-            <select
-              className={`${inputClass} h-10 w-24`}
+          <Field orientation="horizontal" className="ml-auto w-auto gap-2">
+            <FieldLabel className="text-sm font-normal whitespace-nowrap text-muted">
+              Results per page
+            </FieldLabel>
+            <NativeSelect
+              size="sm"
+              wrapperClassName="w-24"
               value={draft.page_size}
               onChange={(event) => changeDraft("page_size", Number(event.target.value))}
             >
-              <option value={24}>24</option>
-              <option value={48}>48</option>
-            </select>
-          </label>
+              <NativeSelectOption value={24}>24</NativeSelectOption>
+              <NativeSelectOption value={48}>48</NativeSelectOption>
+            </NativeSelect>
+          </Field>
         </div>
       </form>
 
@@ -461,7 +457,7 @@ export function ProgrammeCatalogue({
             <button
               type="button"
               onClick={() => setRetry((current) => current + 1)}
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <RefreshCw aria-hidden className="size-4" /> Try again
             </button>
@@ -492,7 +488,7 @@ export function ProgrammeCatalogue({
             <button
               type="button"
               onClick={clearFilters}
-              className={buttonClasses("secondary", "sm", "mt-5")}
+              className={buttonVariants({ variant: "outline", size: "sm", className: "mt-5" })}
             >
               Clear filters
             </button>
@@ -508,7 +504,7 @@ export function ProgrammeCatalogue({
               type="button"
               disabled={filters.page <= 1 || loading}
               onClick={() => navigate({ ...filters, page: filters.page - 1 })}
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Previous
             </button>
@@ -519,7 +515,7 @@ export function ProgrammeCatalogue({
               type="button"
               disabled={filters.page >= totalPages || loading}
               onClick={() => navigate({ ...filters, page: filters.page + 1 })}
-              className={buttonClasses("secondary", "sm")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Next
             </button>

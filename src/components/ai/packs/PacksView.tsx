@@ -1,19 +1,31 @@
 "use client";
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, ExternalLink, FileText, Link2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { isBuilding, type PackSummary, usePackFromUrl, usePacks } from "@/lib/ai/packs";
-import { Button, ButtonLink } from "../Button";
+import { applyServerErrors, rules, useZodForm } from "@/lib/forms";
 import { PageHeader } from "../PageHeader";
-import { Pill, type Tone } from "../Chip";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
 
-function status(pack: PackSummary): { label: string; tone: Tone } {
+function status(pack: PackSummary): { label: string; tone: BadgeVariant } {
   if (pack.status === "ready") return { label: "Ready", tone: "success" };
   if (pack.status === "failed") return { label: "Couldn't be made", tone: "danger" };
   return { label: "Writing answers…", tone: "info" };
@@ -29,13 +41,12 @@ export function PacksView() {
         title="Answer packs"
         lead="Every field of an application form, answered from your confirmed facts, with where each answer came from."
         actions={
-          <ButtonLink
-            href="/ai/packs/new"
-            size="sm"
-            icon={<Link2 aria-hidden className="size-4" />}
-          >
-            New from a job link
-          </ButtonLink>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/ai/packs/new">
+              <Link2 aria-hidden className="size-4" />
+              New from a job link
+            </Link>
+          </Button>
         }
       />
       {packs.isPending ? (
@@ -44,23 +55,31 @@ export function PacksView() {
           <Skeleton className="h-20 w-full" />
         </div>
       ) : packs.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your answer packs."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void packs.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load your answer packs." />
+          <Alert variant="danger">
+            <AlertTitle>{"We couldn't load your answer packs."}</AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void packs.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !packs.data.length ? (
-        <EmptyState icon={<FileText />} title="No answer packs yet">
-          Choose Prepare answers on a verified job, or{" "}
-          <Link href="/ai/packs/new" className="text-accent underline underline-offset-3">
-            paste a job link
-          </Link>
-          .
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <FileText />
+          </EmptyMedia>
+          <EmptyTitle>No answer packs yet</EmptyTitle>
+          <EmptyDescription>
+            Choose Prepare answers on a verified job, or{" "}
+            <Link href="/ai/packs/new" className="text-accent underline underline-offset-3">
+              paste a job link
+            </Link>
+            .
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <h2 className="sr-only">Your packs</h2>
@@ -79,7 +98,7 @@ export function PacksView() {
                         {pack.employer} · {formatDate(pack.completed_at ?? pack.created_at)}
                       </span>
                     </span>
-                    <Pill tone={pill.tone}>{pill.label}</Pill>
+                    <Badge variant={pill.tone}>{pill.label}</Badge>
                   </Link>
                 </li>
               );
@@ -103,34 +122,30 @@ const WHY: Record<string, { title: string; tone: "info" | "warning" }> = {
   failed_checks: { title: "This job didn't pass our checks", tone: "warning" },
 };
 
+const linkSchema = z.object({ url: rules.required("Paste the job's link first.") });
+
 /** /ai/packs/new (web.md §8.2): paste any job link. */
 export function NewPackView() {
   const router = useRouter();
   const fromUrl = usePackFromUrl();
-  const [url, setUrl] = useState("");
+  const form = useZodForm(linkSchema, { url: "" });
   const [problem, setProblem] = useState<ApiError | null>(null);
   const [tried, setTried] = useState("");
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    const link = url.trim();
-    if (!link) {
-      setProblem(
-        new ApiError("Paste the job's link first.", 400, { url: ["Paste the job's link first."] }),
-      );
-      return;
-    }
+  const submit = form.handleSubmit(({ url: link }) => {
     setProblem(null);
+    // The API accepts a bare domain and adds https:// itself.
     setTried(link.includes("://") ? link : `https://${link}`);
-    fromUrl.mutate(link, {
-      onSuccess: (pack) => router.push(`/ai/packs/${pack.id}`),
-      onError: (err) =>
-        setProblem(err instanceof ApiError ? err : new ApiError("That didn't work. Try again.", 0)),
-    });
-  }
+    return fromUrl.mutateAsync(link).then(
+      (pack) => router.push(`/ai/packs/${pack.id}`),
+      (err: unknown) => {
+        if (applyServerErrors(form, err)) return;
+        setProblem(err instanceof ApiError ? err : new ApiError("That didn't work. Try again.", 0));
+      },
+    );
+  });
 
   const why = problem?.code ? WHY[problem.code] : undefined;
-  const fieldError = problem?.fieldErrors?.url?.[0];
 
   return (
     <>
@@ -147,77 +162,81 @@ export function NewPackView() {
       </p>
 
       <form noValidate onSubmit={submit} className="max-w-2xl space-y-4">
-        <TextField
-          label="Job link"
-          type="url"
-          inputMode="url"
-          autoComplete="url"
-          placeholder="https://boards.greenhouse.io/…"
-          value={url}
-          error={fieldError}
-          onChange={(event) => setUrl(event.target.value)}
+        <Controller
+          control={form.control}
+          name="url"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Job link</FieldLabel>
+              <Input
+                type="url"
+                inputMode="url"
+                autoComplete="url"
+                placeholder="https://boards.greenhouse.io/…"
+                {...field}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
         />
-        <Button
-          type="submit"
-          size="lg"
-          loading={fromUrl.isPending}
-          icon={<Sparkles aria-hidden className="size-4" />}
-        >
+        <Button type="submit" size="lg" loading={fromUrl.isPending}>
+          <Sparkles aria-hidden className="size-4" />
           Prepare answers
         </Button>
       </form>
 
-      {problem && !fieldError && (
+      {problem && (
         <div className="mt-6 max-w-2xl">
           {problem.status === 402 ? (
-            <InlineAlert
-              tone="warning"
-              title="You've used this month's free answer packs"
-              action={
+            <Alert variant="warning">
+              <AlertTitle>{"You've used this month's free answer packs"}</AlertTitle>
+              <AlertDescription>{problem.message}</AlertDescription>
+              <AlertAction>
                 <Link
                   href="/ai/billing"
                   className="font-semibold text-accent underline underline-offset-3"
                 >
                   See plans
                 </Link>
-              }
-            >
-              {problem.message}
-            </InlineAlert>
+              </AlertAction>
+            </Alert>
           ) : why ? (
-            <InlineAlert tone={why.tone} title={why.title}>
-              <p>{problem.message}</p>
-              <p className="mt-3 flex flex-wrap gap-3">
-                {problem.code === "failed_checks" ? (
-                  <Link
-                    href="/ai/check-offer"
-                    className="font-semibold text-accent underline underline-offset-3"
-                  >
-                    Check an offer
-                  </Link>
-                ) : (
-                  <Link
-                    href="/ai/settings/extension"
-                    className="font-semibold text-accent underline underline-offset-3"
-                  >
-                    Set up the extension
-                  </Link>
-                )}
-                {problem.code !== "failed_checks" && tried && (
-                  <a
-                    href={tried}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-3"
-                  >
-                    Open the form <ExternalLink aria-hidden className="size-3.5" />
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                )}
-              </p>
-            </InlineAlert>
+            <Alert variant={why.tone}>
+              <AlertTitle>{why.title}</AlertTitle>
+              <AlertDescription>
+                <p>{problem.message}</p>
+                <p className="mt-3 flex flex-wrap gap-3">
+                  {problem.code === "failed_checks" ? (
+                    <Link
+                      href="/ai/check-offer"
+                      className="font-semibold text-accent underline underline-offset-3"
+                    >
+                      Check an offer
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/ai/settings/extension"
+                      className="font-semibold text-accent underline underline-offset-3"
+                    >
+                      Set up the extension
+                    </Link>
+                  )}
+                  {problem.code !== "failed_checks" && tried && (
+                    <a
+                      href={tried}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-accent underline underline-offset-3"
+                    >
+                      Open the form <ExternalLink aria-hidden className="size-3.5" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  )}
+                </p>
+              </AlertDescription>
+            </Alert>
           ) : (
-            <InlineAlert tone="danger" title={problem.message} />
+            <ErrorToast title={problem.message} />
           )}
         </div>
       )}

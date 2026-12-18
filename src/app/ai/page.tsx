@@ -1,3 +1,4 @@
+import { Button } from "@/components/shadcn/ui/button";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -21,10 +22,9 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ButtonLink } from "@/components/ai/Button";
 import { FeaturedScholarshipPopup } from "@/components/ai/study/FeaturedScholarshipPopup";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
-import { BrandLockup } from "@/components/ui/Brand";
+import { BrandLockup } from "@/components/ai/Brand";
 
 export const metadata = {
   title: "Nasuru AI — know your real route abroad",
@@ -219,25 +219,19 @@ export default function AiLandingPage() {
                 all in one place, grounded in sources you can verify.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <ButtonLink
-                  href="/ai/tools/eligibility"
-                  variant="primary"
-                  size="lg"
-                  icon={<Search aria-hidden className="size-4" />}
-                  className="h-14 px-6 text-base shadow-e2"
-                >
-                  Check eligibility free
-                  <ArrowRight aria-hidden className="size-4" />
-                </ButtonLink>
-                <ButtonLink
-                  href="/ai/how-it-works"
-                  size="lg"
-                  variant="secondary"
-                  icon={<PlayCircle aria-hidden className="size-5 text-accent" />}
-                  className="h-14 px-6 text-base"
-                >
-                  See how it works
-                </ButtonLink>
+                <Button asChild size="lg" className="h-14 px-6 text-base shadow-e2">
+                  <Link href="/ai/tools/eligibility">
+                    <Search aria-hidden className="size-4" />
+                    Check eligibility free
+                    <ArrowRight aria-hidden className="size-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="h-14 px-6 text-base">
+                  <Link href="/ai/how-it-works">
+                    <PlayCircle aria-hidden className="size-5 text-accent" />
+                    See how it works
+                  </Link>
+                </Button>
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex -space-x-2.5" aria-hidden="true">
@@ -410,14 +404,12 @@ export default function AiLandingPage() {
                   Seven destinations, checked route by route.
                 </h2>
               </div>
-              <ButtonLink
-                href="/ai/countries/de"
-                variant="tertiary"
-                size="md"
-                icon={<ArrowRight aria-hidden className="size-4" />}
-              >
-                Explore destinations
-              </ButtonLink>
+              <Button asChild variant="tertiary">
+                <Link href="/ai/countries/de">
+                  <ArrowRight aria-hidden className="size-4" />
+                  Explore destinations
+                </Link>
+              </Button>
             </div>
             <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {DESTINATIONS.map((place) => (
@@ -463,15 +455,12 @@ export default function AiLandingPage() {
                 Explore visa options, check your eligibility, and discover opportunities in top
                 countries — every figure shows where it comes from.
               </p>
-              <ButtonLink
-                href="/ai/tools"
-                variant="primary"
-                size="lg"
-                className="mt-6 px-6"
-                icon={<ArrowRight aria-hidden className="size-4" />}
-              >
-                Explore all tools
-              </ButtonLink>
+              <Button asChild size="lg" className="mt-6 px-6">
+                <Link href="/ai/tools">
+                  <ArrowRight aria-hidden className="size-4" />
+                  Explore all tools
+                </Link>
+              </Button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {TOOLS.map((tool) => (
@@ -507,15 +496,12 @@ export default function AiLandingPage() {
                 Answer a few questions. Get clear, personalised advice and next steps — one at a
                 time, at your pace.
               </p>
-              <ButtonLink
-                href="/ai/how-it-works"
-                variant="primary"
-                size="lg"
-                className="mt-6 px-6"
-                icon={<ArrowRight aria-hidden className="size-4" />}
-              >
-                How it works
-              </ButtonLink>
+              <Button asChild size="lg" className="mt-6 px-6">
+                <Link href="/ai/how-it-works">
+                  <ArrowRight aria-hidden className="size-4" />
+                  How it works
+                </Link>
+              </Button>
             </div>
             <ol className="grid gap-5 sm:grid-cols-3">
               {STEPS.map((step, index) => (
@@ -619,15 +605,12 @@ export default function AiLandingPage() {
                   can&apos;t keep.
                 </p>
               </div>
-              <ButtonLink
-                href="/ai/tools/eligibility"
-                variant="primary"
-                size="lg"
-                icon={<ArrowRight aria-hidden className="size-4" />}
-                className="h-14 shrink-0 px-6 text-base"
-              >
-                Check eligibility free
-              </ButtonLink>
+              <Button asChild size="lg" className="h-14 shrink-0 px-6 text-base">
+                <Link href="/ai/tools/eligibility">
+                  <ArrowRight aria-hidden className="size-4" />
+                  Check eligibility free
+                </Link>
+              </Button>
             </div>
           </div>
         </section>

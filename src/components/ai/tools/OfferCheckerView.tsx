@@ -1,8 +1,21 @@
 "use client";
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
+import { rules, useZodForm } from "@/lib/forms";
 import {
   type NextStep,
   type OfferResult,
@@ -11,11 +24,8 @@ import {
   usePublicOfferCheck,
   useStartPublicOfferCheck,
 } from "@/lib/ai/jobs";
-import { Button } from "../Button";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
-import { InlineAlert } from "../feedback";
-import { TextArea } from "../fields";
 import { ToolShell } from "./ToolShell";
 
 type Extracted = { company_name?: string; job_title?: string; red_flags?: string[] };
@@ -52,17 +62,22 @@ function Result({ check, onAgain }: { check: PublicOfferCheck; onAgain: () => vo
   }
   if (check.status === "failed") {
     return (
-      <InlineAlert
-        tone="danger"
-        title="We couldn't check this offer"
-        action={
-          <Button size="sm" variant="secondary" onClick={onAgain}>
-            Try again
-          </Button>
-        }
-      >
-        {check.error || "Something went wrong reading it. Try pasting it again."}
-      </InlineAlert>
+      <>
+        <ErrorToast title="We couldn't check this offer">
+          {check.error || "Something went wrong reading it. Try pasting it again."}
+        </ErrorToast>
+        <Alert variant="danger">
+          <AlertTitle>{"We couldn't check this offer"}</AlertTitle>
+          <AlertDescription>
+            {check.error || "Something went wrong reading it. Try pasting it again."}
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={onAgain}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     );
   }
 
@@ -80,12 +95,8 @@ function Result({ check, onAgain }: { check: PublicOfferCheck; onAgain: () => vo
         checks={toChecks(check)}
         reportRoutes={reportRoutes(steps)}
         actions={
-          <Button
-            size="sm"
-            variant="tertiary"
-            icon={<RotateCcw aria-hidden className="size-4" />}
-            onClick={onAgain}
-          >
+          <Button size="sm" variant="tertiary" onClick={onAgain}>
+            <RotateCcw aria-hidden className="size-4" />
             Check another offer
           </Button>
         }
@@ -110,31 +121,28 @@ function Result({ check, onAgain }: { check: PublicOfferCheck; onAgain: () => vo
   );
 }
 
+const offerSchema = z.object({ text: rules.required("Paste the offer to check it.") });
+
 /** /ai/tools/offer-checker — the free, no-account scam checker (web.md §3, §7.3). */
 export function OfferCheckerView() {
   const start = useStartPublicOfferCheck();
-  const [text, setText] = useState("");
+  const offer = useZodForm(offerSchema, { text: "" });
   const [checkId, setCheckId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const check = usePublicOfferCheck(checkId);
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!text.trim()) {
-      setError("Paste the offer to check it.");
-      return;
-    }
+  const submit = offer.handleSubmit(({ text }) => {
     setError(null);
-    start.mutate(text.trim(), {
+    start.mutate(text, {
       onSuccess: (result) => setCheckId(result.id),
       onError: (err) =>
         setError(err instanceof ApiError ? err.message : "That didn't send. Try again."),
     });
-  }
+  });
 
   function again() {
     setCheckId(null);
-    setText("");
+    offer.reset();
     setError(null);
     start.reset();
   }
@@ -142,17 +150,25 @@ export function OfferCheckerView() {
   const working = checkId !== null;
   const form = (
     <form noValidate onSubmit={submit} className="space-y-4">
-      {error && <InlineAlert tone="danger" title={error} />}
-      <TextArea
-        label="The offer"
-        helper="Paste the WhatsApp message, email or letter as it came — including the sender's address."
-        rows={10}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        disabled={working}
+      {error && <ErrorToast title={error} />}
+      <Controller
+        control={offer.control}
+        name="text"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>The offer</FieldLabel>
+            <Textarea rows={10} {...field} disabled={working} />
+            <FieldError errors={[fieldState.error]} />
+            <FieldDescription>
+              {
+                "Paste the WhatsApp message, email or letter as it came — including the sender's address."
+              }
+            </FieldDescription>
+          </Field>
+        )}
       />
       {working ? (
-        <Button type="button" size="lg" variant="secondary" onClick={again}>
+        <Button type="button" size="lg" variant="outline" onClick={again}>
           Check another offer
         </Button>
       ) : (

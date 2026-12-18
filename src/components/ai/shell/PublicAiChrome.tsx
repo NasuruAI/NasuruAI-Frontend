@@ -1,10 +1,10 @@
 "use client";
 
+import { Button } from "@/components/shadcn/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BrandLockup } from "@/components/ui/Brand";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { ButtonLink } from "../Button";
+import { BrandLockup } from "@/components/ai/Brand";
+import { ThemeToggle } from "@/components/ai/ThemeToggle";
 import { SkipLink } from "../SkipLink";
 
 const PUBLIC_PREFIXES = [
@@ -70,14 +70,9 @@ function PublicHeader() {
           >
             Sign in
           </Link>
-          <ButtonLink
-            href="/ai/signup"
-            variant="primary"
-            size="sm"
-            className="rounded-full px-3 sm:px-4"
-          >
-            Start free
-          </ButtonLink>
+          <Button asChild size="sm" className="rounded-full px-3 sm:px-4">
+            <Link href="/ai/signup">Start free</Link>
+          </Button>
         </div>
       </div>
     </header>

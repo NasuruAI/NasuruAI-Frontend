@@ -6,13 +6,15 @@
  * same two panels Routes' own detail page shows (F7), reused here.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Compass, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouteDetail } from "@/lib/ai/routes";
 import { useEligibility } from "@/lib/ai/onboarding";
 import { ChecklistPanel, GuideQA } from "./RouteGuide";
 import { PageHeader } from "../PageHeader";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { COUNTRY_NAMES } from "../Flag";
 
 export function VisaGuidePicker() {
@@ -22,9 +24,15 @@ export function VisaGuidePicker() {
   if (eligibility.isPending) return <Skeleton className="h-40" />;
   if (!results.length) {
     return (
-      <EmptyState icon={<Compass aria-hidden />} title="No routes yet">
-        Finish onboarding to see routes you can get a visa guide for.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Compass aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>No routes yet</EmptyTitle>
+        <EmptyDescription>
+          Finish onboarding to see routes you can get a visa guide for.
+        </EmptyDescription>
+      </Empty>
     );
   }
   return (
@@ -61,7 +69,7 @@ export function VisaGuideView({ code }: { code: string }) {
 
   if (route.isPending) return <Skeleton className="h-60" />;
   if (route.isError || !route.data) {
-    return <InlineAlert tone="danger" title="We couldn't find that route." />;
+    return <ErrorToast title="We couldn't find that route." />;
   }
 
   return (

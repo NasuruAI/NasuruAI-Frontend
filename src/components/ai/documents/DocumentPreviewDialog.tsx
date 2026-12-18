@@ -10,6 +10,8 @@
  * revoked when the dialog closes, so nothing leaks.
  */
 
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Download, FileWarning } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -20,8 +22,6 @@ import {
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
 import { ai } from "@/lib/ai/client";
-import { Button } from "../Button";
-import { Skeleton } from "../feedback";
 
 function isPdf(type: string, filename: string): boolean {
   return type === "application/pdf" || filename.toLowerCase().endsWith(".pdf");
@@ -131,8 +131,7 @@ export function DocumentPreviewDialog({
           {url && (
             <Button
               size="sm"
-              variant="secondary"
-              icon={<Download aria-hidden className="size-4" />}
+              variant="outline"
               onClick={() => {
                 const link = document.createElement("a");
                 link.href = url;
@@ -140,6 +139,7 @@ export function DocumentPreviewDialog({
                 link.click();
               }}
             >
+              <Download aria-hidden className="size-4" />
               Download
             </Button>
           )}

@@ -6,28 +6,57 @@
  * sign-in and come back here afterwards.
  */
 
-import { Search } from "lucide-react";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import { Bell, Search } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
-import { BrandLockup } from "@/components/ui/Brand";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import {
-  CommandPalette,
-  type PaletteResult,
-  useCommandPalette,
-} from "@/components/staff/CommandPalette";
-import { Skeleton } from "../feedback";
-import { ToastProvider } from "../Toast";
+import { BrandLockup } from "@/components/ai/Brand";
+import { ThemeToggle } from "@/components/ai/ThemeToggle";
+import { CommandPalette, type PaletteResult, useCommandPalette } from "./CommandPalette";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
-import { DestinationSwitcher } from "./DestinationSwitcher";
 import { GlobalBanners } from "./GlobalBanners";
 import { NAV_MODULES } from "./nav";
-import { AvatarMenu, NotificationsBell } from "./TopBarMenus";
+import {
+  AVATAR_BUTTON_CLASS,
+  AVATAR_INITIALS_CLASS,
+  NOTIFICATIONS_BUTTON_CLASS,
+} from "./lazyPlaceholders";
+
+/*
+ * The top bar's three menus are Radix popper/menu code (~15 KB gzipped) that is
+ * only needed on a tap, so they load right after first paint instead of on the
+ * critical path. Each placeholder is the control's own frame, so nothing moves
+ * when the real one swaps in.
+ */
+const DestinationSwitcher = dynamic(
+  () => import("./DestinationSwitcher").then((m) => m.DestinationSwitcher),
+  {
+    ssr: false,
+    loading: () => <span className="h-9 w-32 animate-pulse rounded-r-md bg-sunken" aria-hidden />,
+  },
+);
+const NotificationsBell = dynamic(() => import("./TopBarMenus").then((m) => m.NotificationsBell), {
+  ssr: false,
+  loading: () => (
+    <span aria-hidden className={NOTIFICATIONS_BUTTON_CLASS}>
+      <Bell className="size-5" />
+    </span>
+  ),
+});
+const AvatarMenu = dynamic(() => import("./TopBarMenus").then((m) => m.AvatarMenu), {
+  ssr: false,
+  loading: () => (
+    <span aria-hidden className={AVATAR_BUTTON_CLASS}>
+      <span className={AVATAR_INITIALS_CLASS} />
+    </span>
+  ),
+});
 
 /** What ⌘K can reach before the per-section searches exist. */
 export const PALETTE_INDEX: PaletteResult[] = [
@@ -106,7 +135,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ToastProvider>
+    <>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-r-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow-e2"
@@ -191,6 +220,6 @@ export function AiShell({ children }: { children: React.ReactNode }) {
         placeholder="Search pages and actions…"
       />
       <WelcomeTour userId={session.user.id} firstName={session.user.first_name} />
-    </ToastProvider>
+    </>
   );
 }

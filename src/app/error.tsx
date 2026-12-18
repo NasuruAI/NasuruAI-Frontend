@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/shadcn/ui/button";
 import { reportError } from "@/lib/report-error";
 
 export default function Error({
@@ -34,14 +34,14 @@ export default function Error({
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Button onClick={reset}>Try again</Button>
-        <Link href="/dashboard">
-          <Button variant="secondary">Go to my dashboard</Button>
-        </Link>
+        <Button asChild variant="outline">
+          <Link href="/ai">Go to the start page</Link>
+        </Button>
       </div>
 
       <p className="mt-8 text-sm text-muted">
         If it keeps happening,{" "}
-        <Link href="/contact" className="underline underline-offset-2">
+        <Link href="/ai/contact" className="underline underline-offset-2">
           contact us
         </Link>
         {error.digest && (

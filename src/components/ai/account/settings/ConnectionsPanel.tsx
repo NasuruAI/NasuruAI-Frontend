@@ -6,19 +6,20 @@
  * without the candidate's own Accept.
  */
 
+import { Alert, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Mail, RefreshCcw } from "lucide-react";
 import { useState } from "react";
-import { useAnnouncer } from "@/components/ui/Announcer";
+import { useAnnouncer } from "@/components/ai/Announcer";
 import {
   useConnectInbox,
   useDisconnectInbox,
   useInboxConnection,
   useSyncInbox,
 } from "@/lib/ai/account";
-import { Button } from "../../Button";
-import { Pill } from "../../Chip";
 import { formatDate } from "../../evidence/format";
-import { InlineAlert, Skeleton } from "../../feedback";
 
 const STATUS_LABEL: Record<string, { label: string; tone: "success" | "danger" | "warning" }> = {
   active: { label: "Connected", tone: "success" },
@@ -53,18 +54,14 @@ export function ConnectionsPanel() {
         Read-only. We only look for application emails to suggest a move on your board — you always
         choose Accept or Dismiss, nothing moves on its own.
       </p>
-      {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+      {error && <ErrorToast title={error} />}
 
       <div className="mt-4 rounded-r-md border border-line p-5">
         {!connection.data ? (
           <>
             <p className="text-body text-muted">Not connected.</p>
-            <Button
-              className="mt-3"
-              icon={<Mail aria-hidden className="size-4" />}
-              loading={connect.isPending}
-              onClick={start}
-            >
+            <Button className="mt-3" loading={connect.isPending} onClick={start}>
+              <Mail aria-hidden className="size-4" />
               Connect Gmail
             </Button>
           </>
@@ -80,17 +77,18 @@ export function ConnectionsPanel() {
                     : "never yet"}
                 </p>
               </div>
-              <Pill tone={STATUS_LABEL[connection.data.status]?.tone ?? "neutral"}>
+              <Badge variant={STATUS_LABEL[connection.data.status]?.tone ?? "neutral"}>
                 {STATUS_LABEL[connection.data.status]?.label ?? connection.data.status}
-              </Pill>
+              </Badge>
             </div>
             {connection.data.last_error && (
-              <InlineAlert tone="warning" title={connection.data.last_error} className="mt-3" />
+              <Alert variant="warning" className="mt-3">
+                <AlertTitle>{connection.data.last_error}</AlertTitle>
+              </Alert>
             )}
             <div className="mt-4 flex gap-2">
               <Button
-                variant="secondary"
-                icon={<RefreshCcw aria-hidden className="size-4" />}
+                variant="outline"
                 loading={sync.isPending}
                 onClick={() =>
                   sync.mutate(undefined, {
@@ -98,10 +96,11 @@ export function ConnectionsPanel() {
                   })
                 }
               >
+                <RefreshCcw aria-hidden className="size-4" />
                 Sync now
               </Button>
               <Button
-                variant="danger"
+                variant="destructive"
                 loading={disconnect.isPending}
                 onClick={() => disconnect.mutate()}
               >
