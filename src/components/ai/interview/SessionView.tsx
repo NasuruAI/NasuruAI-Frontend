@@ -19,11 +19,12 @@ import {
   useStartSession,
   useSubmitAnswer,
 } from "@/lib/ai/coaching";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { Button } from "../Button";
 import { cx } from "../cx";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TaskProgress } from "../evidence/Progress";
-import { TextArea } from "../fields";
 import { useSpeechRecorder } from "./useSpeechRecorder";
 
 const STAR_LABEL = {
@@ -125,14 +126,15 @@ function AnswerControls({
   if (typing) {
     return (
       <div className="space-y-3">
-        <TextArea
-          label="Your answer"
-          hideLabel
-          rows={5}
-          placeholder="Type your answer…"
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-        />
+        <Field>
+          <FieldLabel className="sr-only">Your answer</FieldLabel>
+          <Textarea
+            rows={5}
+            placeholder="Type your answer…"
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+          />
+        </Field>
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={typed.trim().split(/\s+/).length < 3}

@@ -57,7 +57,7 @@ async function toCodeStep() {
 
 async function enterCode(code = "123456") {
   await act(async () => {
-    fireEvent.change(screen.getByLabelText("Digit 1 of 6"), { target: { value: code } });
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: code } });
   });
 }
 
@@ -107,7 +107,7 @@ describe("PhoneFlow", () => {
     );
     await enterCode();
     expect(screen.getByText("That code isn't right or has expired.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Digit 1 of 6")).toHaveValue("");
+    expect(screen.getByLabelText("Code")).toHaveValue("");
   });
 
   it("asks a new number for a name and the terms, then creates the account", async () => {
@@ -213,7 +213,9 @@ describe("EmailSignIn", () => {
 
     emailSignIn.mockResolvedValueOnce({ user, created: false });
     await act(async () => {
-      fireEvent.change(screen.getByLabelText("Digit 1 of 6"), { target: { value: "654321" } });
+      fireEvent.change(screen.getByLabelText("Authenticator code"), {
+        target: { value: "654321" },
+      });
     });
     expect(emailSignIn).toHaveBeenLastCalledWith({
       email: "a@b.ng",

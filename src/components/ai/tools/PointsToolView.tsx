@@ -3,15 +3,16 @@
 import { useMutation } from "@tanstack/react-query";
 import { Calculator } from "lucide-react";
 import { useState } from "react";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { PointsResult } from "@/lib/ai/routes";
 import { buildInputs, type PointsTool } from "@/lib/ai/tools";
 import { Button } from "../Button";
-import { Switch } from "../choice";
 import { PointsBreakdown } from "../evidence/Money";
 import { InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
-import { Select } from "../Select";
 import { ToolShell } from "./ToolShell";
 
 const CLB_OPTIONS = [
@@ -68,40 +69,54 @@ export function PointsToolView({ tool }: { tool: PointsTool }) {
       {tool.fields.map((field) => {
         if (field.type === "switch") {
           return (
-            <Switch
+            <Field
               key={field.key}
-              label={field.label}
-              description={field.help}
-              checked={Boolean(values[field.key])}
-              onChange={(checked) => set(field.key, checked)}
-            />
+              orientation="horizontal"
+              className="min-h-11 justify-between gap-4 py-2"
+            >
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">{field.label}</FieldLabel>
+                <FieldDescription>{field.help}</FieldDescription>
+              </FieldContent>
+              <Switch
+                checked={Boolean(values[field.key])}
+                onCheckedChange={(checked) => set(field.key, checked)}
+              />
+            </Field>
           );
         }
         if (field.type === "number") {
           return (
-            <TextField
-              key={field.key}
-              label={field.label}
-              helper={field.help}
-              type="number"
-              inputMode="numeric"
-              min={field.min}
-              max={field.max}
-              value={typeof values[field.key] === "string" ? (values[field.key] as string) : ""}
-              onChange={(event) => set(field.key, event.target.value)}
-            />
+            <Field key={field.key}>
+              <FieldLabel>{field.label}</FieldLabel>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={field.min}
+                max={field.max}
+                value={typeof values[field.key] === "string" ? (values[field.key] as string) : ""}
+                onChange={(event) => set(field.key, event.target.value)}
+              />
+              {field.help ? <FieldDescription>{field.help}</FieldDescription> : null}
+            </Field>
           );
         }
         const options = field.type === "clb" ? CLB_OPTIONS : field.options;
         return (
-          <Select
-            key={field.key}
-            label={field.label}
-            helper={field.help}
-            options={options}
-            value={typeof values[field.key] === "string" ? (values[field.key] as string) : ""}
-            onChange={(event) => set(field.key, event.target.value)}
-          />
+          <Field key={field.key}>
+            <FieldLabel>{field.label}</FieldLabel>
+            <NativeSelect
+              value={typeof values[field.key] === "string" ? (values[field.key] as string) : ""}
+              onChange={(event) => set(field.key, event.target.value)}
+            >
+              {options.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            {field.help ? <FieldDescription>{field.help}</FieldDescription> : null}
+          </Field>
         );
       })}
       <Button type="submit" loading={points.isPending} className="w-full">

@@ -10,12 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { type PlanResponse, useShareLink } from "@/lib/ai/plan";
 import { Button } from "../Button";
 
 import { InlineAlert } from "../feedback";
-import { TextField } from "../fields";
 
 /** The public page a parent or sponsor opens (web.md §13, web-build F15). */
 export function shareUrl(token: string, origin = window.location.origin): string {
@@ -90,13 +91,10 @@ export function ShareDialog({
           {share && (
             <>
               <div className="flex items-end gap-2">
-                <TextField
-                  label="Link"
-                  readOnly
-                  value={url}
-                  className="min-w-0 flex-1"
-                  onFocus={(e) => e.target.select()}
-                />
+                <Field className="min-w-0 flex-1">
+                  <FieldLabel>Link</FieldLabel>
+                  <Input readOnly value={url} onFocus={(e) => e.target.select()} />
+                </Field>
                 <Button
                   variant="secondary"
                   onClick={copy}

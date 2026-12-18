@@ -9,6 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { useReferrals, useRequestPayout } from "@/lib/ai/referrals";
 import { Button } from "../Button";
@@ -17,7 +19,7 @@ import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
 
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
+
 import { toast } from "sonner";
 
 const REWARD_TONE: Record<string, Tone> = {
@@ -80,27 +82,33 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
           className="space-y-4 pb-2"
         >
           {error && <InlineAlert tone="danger" title={error} />}
-          <TextField
-            label="Bank"
-            required
-            value={form.bank_name}
-            onChange={(event) => setForm({ ...form, bank_name: event.target.value })}
-          />
-          <TextField
-            label="Account number"
-            required
-            inputMode="numeric"
-            pattern="\d{10}"
-            helper="10 digits."
-            value={form.account_number}
-            onChange={(event) => setForm({ ...form, account_number: event.target.value })}
-          />
-          <TextField
-            label="Account name"
-            required
-            value={form.account_name}
-            onChange={(event) => setForm({ ...form, account_name: event.target.value })}
-          />
+          <Field>
+            <FieldLabel>Bank</FieldLabel>
+            <Input
+              required
+              value={form.bank_name}
+              onChange={(event) => setForm({ ...form, bank_name: event.target.value })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel>Account number</FieldLabel>
+            <Input
+              required
+              inputMode="numeric"
+              pattern="\d{10}"
+              value={form.account_number}
+              onChange={(event) => setForm({ ...form, account_number: event.target.value })}
+            />
+            <FieldDescription>10 digits.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Account name</FieldLabel>
+            <Input
+              required
+              value={form.account_name}
+              onChange={(event) => setForm({ ...form, account_name: event.target.value })}
+            />
+          </Field>
         </form>
         <DialogFooter>
           <Button variant="secondary" onClick={onClose}>

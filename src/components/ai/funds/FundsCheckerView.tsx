@@ -9,6 +9,9 @@
 import { CircleDollarSign, ExternalLink, Landmark } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
+import { FileUpload, type UploadItem } from "@/components/shadcn/ui/file-upload";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { useEligibility } from "@/lib/ai/onboarding";
 import {
   dailyBalances,
@@ -25,8 +28,6 @@ import { type Check, CheckList } from "../evidence/Trust";
 import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
-import { type UploadItem, Uploader } from "../Uploader";
 import { BalanceChart, CoverageBar } from "./BalanceChart";
 
 const VERDICT: Record<
@@ -238,14 +239,20 @@ export function FundsCheckerView() {
 
       {!viewing && (
         <div className="space-y-4 rounded-r-md border border-line bg-surface p-5">
-          <Select
-            label="Route"
-            helper="Optional, but needed to compare against an exact amount and period."
-            options={routeOptions}
-            value={route}
-            onChange={(event) => setRoute(event.target.value)}
-          />
-          <Uploader
+          <Field>
+            <FieldLabel>Route</FieldLabel>
+            <NativeSelect value={route} onChange={(event) => setRoute(event.target.value)}>
+              {routeOptions.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <FieldDescription>
+              Optional, but needed to compare against an exact amount and period.
+            </FieldDescription>
+          </Field>
+          <FileUpload
             label="Bank statements"
             hint="PDF or a clear photo, up to 6 statements."
             accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"

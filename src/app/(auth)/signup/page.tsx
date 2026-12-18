@@ -3,7 +3,11 @@
 import { ChevronDown } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { Button, Checkbox, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { PasswordInput } from "@/components/shadcn/ui/password-input";
+import { Button, InlineAlert, TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { checkReferralCode, signup } from "@/lib/auth/client";
@@ -162,84 +166,96 @@ function SignupForm() {
         {message && <InlineAlert tone="danger" title={message} />}
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField
-            label="First name"
-            required
-            autoComplete="given-name"
-            value={form.first_name}
-            onChange={(e) => update("first_name", e.target.value)}
-            error={firstError("first_name")}
-          />
-          <TextField
-            label="Last name"
-            required
-            autoComplete="family-name"
-            value={form.last_name}
-            onChange={(e) => update("last_name", e.target.value)}
-            error={firstError("last_name")}
-          />
+          <Field data-invalid={Boolean(firstError("first_name"))}>
+            <FieldLabel>First name</FieldLabel>
+            <Input
+              required
+              autoComplete="given-name"
+              value={form.first_name}
+              onChange={(e) => update("first_name", e.target.value)}
+            />
+            <FieldError>{firstError("first_name")}</FieldError>
+          </Field>
+          <Field data-invalid={Boolean(firstError("last_name"))}>
+            <FieldLabel>Last name</FieldLabel>
+            <Input
+              required
+              autoComplete="family-name"
+              value={form.last_name}
+              onChange={(e) => update("last_name", e.target.value)}
+            />
+            <FieldError>{firstError("last_name")}</FieldError>
+          </Field>
         </div>
 
-        <TextField
-          label="Email address"
-          type="email"
-          required
-          autoComplete="email"
-          value={form.email}
-          onChange={(e) => update("email", e.target.value)}
-          error={firstError("email")}
-        />
+        <Field data-invalid={Boolean(firstError("email"))}>
+          <FieldLabel>Email address</FieldLabel>
+          <Input
+            type="email"
+            required
+            autoComplete="email"
+            value={form.email}
+            onChange={(e) => update("email", e.target.value)}
+          />
+          <FieldError>{firstError("email")}</FieldError>
+        </Field>
 
-        <TextField
-          label="Phone number"
-          type="tel"
-          autoComplete="tel"
-          placeholder="+234…"
-          helper="So your counsellor can reach you."
-          value={form.phone}
-          onChange={(e) => update("phone", e.target.value)}
-          error={firstError("phone")}
-        />
+        <Field data-invalid={Boolean(firstError("phone"))}>
+          <FieldLabel>Phone number</FieldLabel>
+          <Input
+            type="tel"
+            autoComplete="tel"
+            placeholder="+234…"
+            value={form.phone}
+            onChange={(e) => update("phone", e.target.value)}
+          />
+          <FieldError>{firstError("phone")}</FieldError>
+          <FieldDescription>So your counsellor can reach you.</FieldDescription>
+        </Field>
 
-        <TextField
-          label="Password"
-          type="password"
-          required
-          minLength={10}
-          autoComplete="new-password"
-          helper="At least 10 characters."
-          value={form.password}
-          onChange={(e) => update("password", e.target.value)}
-          error={firstError("password")}
-        />
+        <Field data-invalid={Boolean(firstError("password"))}>
+          <FieldLabel>Password</FieldLabel>
+          <PasswordInput
+            required
+            minLength={10}
+            autoComplete="new-password"
+            value={form.password}
+            onChange={(e) => update("password", e.target.value)}
+          />
+          <FieldError>{firstError("password")}</FieldError>
+          <FieldDescription>At least 10 characters.</FieldDescription>
+        </Field>
 
-        <TextField
-          label="Referral code"
-          optional
-          value={form.referral_code}
-          onChange={(e) => update("referral_code", e.target.value.toUpperCase())}
-          helper={
-            referrer === null
+        <Field>
+          <FieldLabel>
+            Referral code<span className="font-normal text-muted"> (optional)</span>
+          </FieldLabel>
+          <Input
+            value={form.referral_code}
+            onChange={(e) => update("referral_code", e.target.value.toUpperCase())}
+          />
+          <FieldDescription>
+            {referrer === null
               ? "If someone shared a code with you, enter it here."
               : referrer
                 ? `Referred by ${referrer}.`
-                : "Code recognised."
-          }
-        />
+                : "Code recognised."}
+          </FieldDescription>
+        </Field>
 
         <div className="space-y-3 border-t border-line pt-5">
           <div>
-            <Checkbox
-              checked={form.accept_terms}
-              onChange={(checked) => update("accept_terms", checked)}
-              label={
-                <>
-                  I agree to the <TextLink href="/terms">terms of service</TextLink> and{" "}
-                  <TextLink href="/privacy">privacy policy</TextLink>, including how my documents
-                  are stored and processed.
-                </>
-              }
-            />
+            <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+              <Checkbox
+                checked={form.accept_terms}
+                onCheckedChange={(checked) => update("accept_terms", checked === true)}
+              />
+              <FieldLabel className="text-body font-normal">
+                I agree to the <TextLink href="/terms">terms of service</TextLink> and{" "}
+                <TextLink href="/privacy">privacy policy</TextLink>, including how my documents are
+                stored and processed.
+              </FieldLabel>
+            </Field>
             {firstError("accept_terms") && (
               <p role="alert" className="mt-1 text-body-s text-danger">
                 {firstError("accept_terms")}
@@ -247,11 +263,15 @@ function SignupForm() {
             )}
           </div>
 
-          <Checkbox
-            checked={form.marketing_opt_in}
-            onChange={(checked) => update("marketing_opt_in", checked)}
-            label="Send me occasional updates about scholarships and intakes. Optional."
-          />
+          <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+            <Checkbox
+              checked={form.marketing_opt_in}
+              onCheckedChange={(checked) => update("marketing_opt_in", checked === true)}
+            />
+            <FieldLabel className="text-body font-normal">
+              Send me occasional updates about scholarships and intakes. Optional.
+            </FieldLabel>
+          </Field>
         </div>
 
         <Button type="submit" size="lg" className="w-full" loading={busy}>

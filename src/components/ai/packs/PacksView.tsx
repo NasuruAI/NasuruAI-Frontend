@@ -4,6 +4,8 @@ import { ArrowLeft, ExternalLink, FileText, Link2, Sparkles } from "lucide-react
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { isBuilding, type PackSummary, usePackFromUrl, usePacks } from "@/lib/ai/packs";
 import { Button, ButtonLink } from "../Button";
@@ -11,7 +13,6 @@ import { PageHeader } from "../PageHeader";
 import { Pill, type Tone } from "../Chip";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
 
 function status(pack: PackSummary): { label: string; tone: Tone } {
   if (pack.status === "ready") return { label: "Ready", tone: "success" };
@@ -147,16 +148,18 @@ export function NewPackView() {
       </p>
 
       <form noValidate onSubmit={submit} className="max-w-2xl space-y-4">
-        <TextField
-          label="Job link"
-          type="url"
-          inputMode="url"
-          autoComplete="url"
-          placeholder="https://boards.greenhouse.io/…"
-          value={url}
-          error={fieldError}
-          onChange={(event) => setUrl(event.target.value)}
-        />
+        <Field data-invalid={Boolean(fieldError)}>
+          <FieldLabel>Job link</FieldLabel>
+          <Input
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            placeholder="https://boards.greenhouse.io/…"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+          />
+          <FieldError>{fieldError}</FieldError>
+        </Field>
         <Button
           type="submit"
           size="lg"

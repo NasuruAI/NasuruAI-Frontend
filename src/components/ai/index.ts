@@ -1,7 +1,10 @@
 /**
  * Nasuru AI component kit (design-system §8). Import from here:
  *
- *     import { Button, TextField } from "@/components/ai";
+ *     import { Button, InlineAlert } from "@/components/ai";
+ *
+ * Form controls (fields, selects, choices, dates, files) are shadcn:
+ * import them from "@/components/shadcn/ui/<name>".
  */
 export {
   Button,
@@ -13,19 +16,6 @@ export {
 } from "./Button";
 export { TextLink } from "./TextLink";
 export { PageHeader } from "./PageHeader";
-export {
-  FieldShell,
-  TextField,
-  PhoneField,
-  TextArea,
-  DIAL_CODES,
-  phoneToE164Input,
-  counterTone,
-  type PhoneValue,
-} from "./fields";
-export { Checkbox, RadioGroup, Switch, SegmentedControl, type RadioOption } from "./choice";
-export { Select, Combobox, type ComboboxOption } from "./Select";
-export { OTPInput } from "./OTPInput";
 export { Pill, Chip, CountBadge, type Tone } from "./Chip";
 export {
   InlineAlert,
@@ -36,5 +26,4 @@ export {
   ProgressBar,
   Stepper,
 } from "./feedback";
-export { Uploader, formatBytes, type UploadItem, type UploadStatus } from "./Uploader";
 export { cx } from "./cx";

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Textarea } from "@/components/shadcn/ui/textarea";
+import { counterTone, Field, FieldCounter, FieldLabel } from "@/components/shadcn/ui/field";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { ApiError } from "@/lib/api";
 import {
@@ -28,7 +30,6 @@ import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
 import { COPIED_MS } from "../evidence/AnswerRow";
 import { InlineAlert } from "../feedback";
-import { counterTone, TextArea } from "../fields";
 
 export const KIND: Record<PackAnswer["kind"], { label: string; tone: Tone }> = {
   filled: { label: "From your profile", tone: "success" },
@@ -265,16 +266,19 @@ export function PackAnswerRow({
             save(text);
           }}
         >
-          <TextArea
-            label={`Your answer to ${answer.field.label}`}
-            hideLabel
-            rows={limit && limit <= 255 ? 2 : 6}
-            maxChars={limit}
-            value={text}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just chose Edit
-            autoFocus
-            onChange={(event) => setText(event.target.value)}
-          />
+          <Field data-invalid={Boolean(limit && text.length > limit)}>
+            <div className="flex items-baseline justify-between gap-3">
+              <FieldLabel className="sr-only">Your answer to {answer.field.label}</FieldLabel>
+              {limit ? <FieldCounter length={text.length} max={limit} className="ml-auto" /> : null}
+            </div>
+            <Textarea
+              rows={limit && limit <= 255 ? 2 : 6}
+              value={text}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just chose Edit
+              autoFocus
+              onChange={(event) => setText(event.target.value)}
+            />
+          </Field>
           {error && (
             <p role="alert" className="text-body-s text-danger">
               {error}

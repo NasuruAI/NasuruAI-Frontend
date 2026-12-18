@@ -7,10 +7,11 @@
  * convenience, not the gate.
  */
 
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/shadcn/ui/field";
 import { FileText, Upload } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 import { type CandidateDocument, DOCUMENT_KIND_LABEL, useDocuments } from "@/lib/ai/onboarding";
 import { ButtonLink } from "../Button";
-import { RadioGroup } from "../choice";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 function label(doc: CandidateDocument): string {
@@ -60,16 +61,24 @@ export function EvidencePicker({
 
   return (
     <div className="space-y-3">
-      <RadioGroup
-        legend="Which document proves this?"
-        value={value}
-        onChange={onChange}
-        options={docs.map((doc) => ({
-          value: doc.id,
-          label: label(doc),
-          description: doc.original_filename,
-        }))}
-      />
+      <FieldSet>
+        <FieldLegend variant="label">Which document proves this?</FieldLegend>
+        <RadioGroup value={value ?? ""} onValueChange={onChange}>
+          {docs.map((doc) => (
+            <Field key={doc.id} orientation="horizontal" className="min-h-11 items-start py-2.5">
+              <RadioGroupItem value={doc.id} />
+              {/* The filename is part of the name: two documents of one kind
+                  ("Other document") are told apart only by it. */}
+              <FieldLabel className="flex-col items-start gap-0 text-body font-normal">
+                {label(doc)}
+                {doc.original_filename && (
+                  <span className="text-body-s text-muted">{doc.original_filename}</span>
+                )}
+              </FieldLabel>
+            </Field>
+          ))}
+        </RadioGroup>
+      </FieldSet>
       <ButtonLink
         href="/ai/documents"
         variant="tertiary"

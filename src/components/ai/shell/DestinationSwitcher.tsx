@@ -25,13 +25,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/shadcn/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 import { ApiError } from "@/lib/api";
 import { DESTINATIONS, useChooseDestination, useDestination } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
 
 import { COUNTRY_NAMES, Flag } from "../Flag";
 import { InlineAlert } from "../feedback";
-import { RadioGroup } from "../choice";
+
 import { cx } from "../cx";
 
 export function formatDate(value: string | Date): string {
@@ -150,20 +152,31 @@ export function SwitchDialog({
           </InlineAlert>
         ) : (
           <>
-            <RadioGroup
-              legend="New destination"
-              value={target}
-              onChange={setTarget}
-              options={DESTINATIONS.filter((code) => code !== current).map((code) => ({
-                value: code,
-                label: (
-                  <span className="inline-flex items-center gap-2">
-                    <Flag country={code} />
-                    {COUNTRY_NAMES[code]}
-                  </span>
-                ),
-              }))}
-            />
+            <FieldSet>
+              <FieldLegend variant="label">New destination</FieldLegend>
+              <RadioGroup value={target ?? ""} onValueChange={setTarget}>
+                {DESTINATIONS.filter((code) => code !== current)
+                  .map((code) => ({
+                    value: code,
+                    label: (
+                      <span className="inline-flex items-center gap-2">
+                        <Flag country={code} />
+                        {COUNTRY_NAMES[code]}
+                      </span>
+                    ),
+                  }))
+                  .map((option) => (
+                    <Field
+                      key={option.value}
+                      orientation="horizontal"
+                      className="min-h-11 items-start py-2.5"
+                    >
+                      <RadioGroupItem value={option.value} />
+                      <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                    </Field>
+                  ))}
+              </RadioGroup>
+            </FieldSet>
             {choose.error && (
               <InlineAlert
                 tone="danger"

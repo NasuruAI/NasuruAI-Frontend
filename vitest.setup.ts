@@ -50,6 +50,15 @@ if (!Element.prototype.hasPointerCapture) {
   Element.prototype.setPointerCapture = () => {};
   Element.prototype.releasePointerCapture = () => {};
 }
+// cmdk (under Combobox) scrolls the active option into view.
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {};
+}
+// input-otp (under InputOTP) checks, on a timer, whether a password manager's
+// badge sits over the field. jsdom has no layout, so nothing is ever there.
+if (!document.elementFromPoint) {
+  document.elementFromPoint = () => null;
+}
 
 /**
  * Sonner keeps its toasts in module state, outside any React tree, so a toast

@@ -60,8 +60,14 @@ const BUDGET_BYTES = BUDGET_KB * 1024;
 // component system: Sonner replaced the hand-rolled toast and is imported by the
 // shared Announcer (API-error toasts must work on every route), adding ~5 KB.
 // The Radix menus, popovers and sheets in the shell are lazy-loaded after first
-// paint behind same-size placeholders, so they do not count here.
-const TOTAL_CEILING_KB = 291;
+// paint behind same-size placeholders, so they do not count here. Re-baselined
+// to 294 when the form controls moved onto shadcn (Field, Input, NativeSelect,
+// Checkbox, RadioGroup, Switch, InputOTP, Combobox, DatePicker, FileUpload): their
+// utilities land in the single global stylesheet (~2.5 KB on every route, which
+// cannot be split per route). Their JavaScript is not on this route's critical
+// path: the Field context lives in its own dependency-free module, so the
+// always-mounted sidebar's Input does not pull the Field parts in (+0.4 KB).
+const TOTAL_CEILING_KB = 294;
 
 function readPage(name) {
   const path = join(nextDir, "server", "app", `${name}.html`);

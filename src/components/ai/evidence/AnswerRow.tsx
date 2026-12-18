@@ -10,9 +10,9 @@
 
 import { Check, Copy, FileText, Info, Pencil, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
+import { counterTone } from "@/components/shadcn/ui/field";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { cx } from "../cx";
-import { counterTone } from "../fields";
 import { SourceLine, type Source } from "./Source";
 import { StatusPill } from "./Status";
 

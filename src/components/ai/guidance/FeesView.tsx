@@ -8,6 +8,8 @@
 
 import { CreditCard } from "lucide-react";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { useFees } from "@/lib/ai/guidance";
 import { useDestination } from "@/lib/ai/shell";
 import { PageHeader } from "../PageHeader";
@@ -15,7 +17,6 @@ import { COUNTRY_NAMES } from "../Flag";
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { SourceLine } from "../evidence/Source";
 import { EmptyState, Skeleton } from "../feedback";
-import { Select } from "../Select";
 
 const COUNTRIES = ["DE", "GB", "CA", "IE", "NL", "CH", "US"];
 
@@ -34,13 +35,21 @@ export function FeesView() {
       />
 
       <div className="mt-6 max-w-xs">
-        <Select
-          label="Country"
-          placeholder="Choose a country"
-          value={active}
-          onChange={(event) => setCountry(event.target.value)}
-          options={COUNTRIES.map((code) => ({ value: code, label: COUNTRY_NAMES[code] ?? code }))}
-        />
+        <Field>
+          <FieldLabel>Country</FieldLabel>
+          <NativeSelect value={active} onChange={(event) => setCountry(event.target.value)}>
+            <NativeSelectOption value="" disabled>
+              Choose a country
+            </NativeSelectOption>
+            {COUNTRIES.map((code) => ({ value: code, label: COUNTRY_NAMES[code] ?? code })).map(
+              (option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ),
+            )}
+          </NativeSelect>
+        </Field>
       </div>
 
       <div className="mt-6">

@@ -2,6 +2,8 @@
 
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   type NextStep,
@@ -15,7 +17,6 @@ import { Button } from "../Button";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
 import { InlineAlert } from "../feedback";
-import { TextArea } from "../fields";
 import { ToolShell } from "./ToolShell";
 
 type Extracted = { company_name?: string; job_title?: string; red_flags?: string[] };
@@ -143,14 +144,20 @@ export function OfferCheckerView() {
   const form = (
     <form noValidate onSubmit={submit} className="space-y-4">
       {error && <InlineAlert tone="danger" title={error} />}
-      <TextArea
-        label="The offer"
-        helper="Paste the WhatsApp message, email or letter as it came — including the sender's address."
-        rows={10}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        disabled={working}
-      />
+      <Field>
+        <FieldLabel>The offer</FieldLabel>
+        <Textarea
+          rows={10}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          disabled={working}
+        />
+        <FieldDescription>
+          {
+            "Paste the WhatsApp message, email or letter as it came — including the sender's address."
+          }
+        </FieldDescription>
+      </Field>
       {working ? (
         <Button type="button" size="lg" variant="secondary" onClick={again}>
           Check another offer

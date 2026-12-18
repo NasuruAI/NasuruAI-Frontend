@@ -6,7 +6,9 @@
  */
 
 import { useState } from "react";
-import { Button, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { Button, InlineAlert, TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { requestPasswordReset } from "@/lib/auth/client";
@@ -80,14 +82,16 @@ export default function ForgotPasswordPage() {
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
           {error && <InlineAlert tone="danger" title={error} />}
-          <TextField
-            label="Email address"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <Field>
+            <FieldLabel>Email address</FieldLabel>
+            <Input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </Field>
           <Button type="submit" size="lg" className="w-full" loading={busy}>
             Send reset link
           </Button>

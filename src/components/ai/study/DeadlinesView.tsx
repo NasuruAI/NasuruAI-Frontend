@@ -3,13 +3,14 @@
 import { CalendarClock, Download } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ApiError } from "@/lib/api";
 import { downloadDeadlinesIcs, useMyDeadlines } from "@/lib/ai/study";
 import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { CountdownChip } from "../evidence/Status";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
 import { toast } from "sonner";
 
 const TYPES = [
@@ -53,13 +54,16 @@ export function DeadlinesView() {
       />
 
       <div className="mb-4">
-        <Select
-          label="Type"
-          options={TYPES}
-          value={type}
-          onChange={(event) => setType(event.target.value)}
-          className="w-48"
-        />
+        <Field className="w-48">
+          <FieldLabel>Type</FieldLabel>
+          <NativeSelect value={type} onChange={(event) => setType(event.target.value)}>
+            {TYPES.map((option) => (
+              <NativeSelectOption key={option.value} value={option.value}>
+                {option.label}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
       </div>
 
       {deadlines.isPending ? (

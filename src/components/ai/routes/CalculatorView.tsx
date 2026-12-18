@@ -3,6 +3,8 @@
 import { ArrowLeft, Calculator, Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { ApiError } from "@/lib/api";
 import {
   CALCULATORS,
@@ -14,7 +16,6 @@ import {
   useWhatIf,
 } from "@/lib/ai/routes";
 import { Button } from "../Button";
-import { Switch } from "../choice";
 import { PointsBreakdown } from "../evidence/Money";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { formatValue, humanise } from "./RouteView";
@@ -190,12 +191,19 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
                 <ul className="mt-3 divide-y divide-line">
                   {result.what_ifs.map((option) => (
                     <li key={option.change} className="py-3">
-                      <Switch
-                        label={option.change}
-                        description={`+${option.gain} points on its own`}
-                        checked={chosen.has(option.change)}
-                        onChange={(on) => toggle(option.change, on)}
-                      />
+                      <Field
+                        orientation="horizontal"
+                        className="min-h-11 justify-between gap-4 py-2"
+                      >
+                        <FieldContent>
+                          <FieldLabel className="text-body font-normal">{option.change}</FieldLabel>
+                          <FieldDescription>{`+${option.gain} points on its own`}</FieldDescription>
+                        </FieldContent>
+                        <Switch
+                          checked={chosen.has(option.change)}
+                          onCheckedChange={(on) => toggle(option.change, on)}
+                        />
+                      </Field>
                       <div className="mt-2 pl-1">
                         {added.has(option.change) ? (
                           <p className="flex items-center gap-1.5 text-body-s font-semibold text-success">
