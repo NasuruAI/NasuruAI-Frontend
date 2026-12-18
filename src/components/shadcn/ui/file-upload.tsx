@@ -1,14 +1,18 @@
 "use client";
 
 /**
- * Uploader (design-system §8.1): a drop zone on web, with one row per file.
+ * File picker (design-system §8.1): a drop zone on web, with one row per file.
  *
  * This is the view. The caller owns the uploads and passes each file's state;
- * the resumable transport (chunked sessions against /me/uploads/, resume
- * after a drop) lives with the flow that uses it (onboarding, the vault).
+ * the resumable transport (chunked sessions against /me/uploads/, resume after a
+ * drop) lives with the flow that uses it (onboarding, the vault). Built from
+ * shadcn parts: Progress for each upload, Button for retry and remove.
  */
 
+import { cn } from "cn";
 import {
+  CircleAlert,
+  CircleCheck,
   File,
   FileImage,
   FileText,
@@ -17,11 +21,11 @@ import {
   RotateCcw,
   UploadCloud,
   X,
-  CircleCheck,
-  CircleAlert,
 } from "lucide-react";
-import { useId, useRef, useState } from "react";
-import { cx } from "./cx";
+import { useId, useState } from "react";
+
+import { Button } from "@/components/shadcn/ui/button";
+import { Progress } from "@/components/shadcn/ui/progress";
 
 export type UploadStatus = "uploading" | "paused" | "processing" | "done" | "failed";
 
@@ -45,7 +49,7 @@ export function formatBytes(bytes: number): string {
 
 function FileIcon({ type }: { type: string }) {
   const Icon = type.startsWith("image/") ? FileImage : type === "application/pdf" ? FileText : File;
-  return <Icon aria-hidden className="size-5 text-muted" />;
+  return <Icon aria-hidden className="size-5 shrink-0 text-muted" />;
 }
 
 const STATUS_TEXT: Record<UploadStatus, string> = {
@@ -56,7 +60,7 @@ const STATUS_TEXT: Record<UploadStatus, string> = {
   failed: "Upload failed",
 };
 
-export function Uploader({
+function FileUpload({
   label,
   hint,
   accept,
@@ -67,6 +71,7 @@ export function Uploader({
   onRetry,
   onRemove,
   disabled,
+  className,
 }: {
   label: string;
   hint?: string;
@@ -79,9 +84,9 @@ export function Uploader({
   onRetry?: (id: string) => void;
   onRemove?: (id: string) => void;
   disabled?: boolean;
+  className?: string;
 }) {
   const inputId = useId();
-  const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
 
@@ -99,7 +104,7 @@ export function Uploader({
   }
 
   return (
-    <div className="space-y-3">
+    <div data-slot="file-upload" className={cn("space-y-3", className)}>
       <label
         htmlFor={inputId}
         onDragOver={(event) => {
@@ -112,10 +117,10 @@ export function Uploader({
           setDragging(false);
           take(event.dataTransfer.files);
         }}
-        className={cx(
+        className={cn(
           "flex cursor-pointer flex-col items-center gap-2 rounded-r-lg border-2 border-dashed px-6 py-8 text-center transition-colors duration-m-fast ease-m",
-          "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
-          dragging ? "border-accent bg-accent-soft" : "border-field-line hover:bg-sunken",
+          "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
+          dragging ? "border-primary bg-primary/5" : "border-field-line hover:bg-sunken",
           disabled && "cursor-not-allowed opacity-50",
         )}
       >
@@ -123,11 +128,12 @@ export function Uploader({
         <span className="font-semibold text-ink">{label}</span>
         <span className="text-body-s text-muted">
           Drag files here or{" "}
-          <span className="text-accent underline underline-offset-3">choose from your device</span>
+          <span className="font-semibold text-ink underline underline-offset-3">
+            choose from your device
+          </span>
         </span>
         {hint && <span className="text-caption text-subtle">{hint}</span>}
         <input
-          ref={input}
           id={inputId}
           type="file"
           accept={accept}
@@ -159,23 +165,15 @@ export function Uploader({
                   {formatBytes(item.size)} · <StatusWord item={item} />
                 </p>
                 {item.status === "uploading" && (
-                  <div
-                    role="progressbar"
+                  <Progress
                     aria-label={`Uploading ${item.name}`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={item.progress ?? 0}
-                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken"
-                  >
-                    <div
-                      className="h-full bg-accent transition-[width] duration-m-base"
-                      style={{ width: `${item.progress ?? 0}%` }}
-                    />
-                  </div>
+                    value={item.progress ?? 0}
+                    className="mt-2 h-1.5"
+                  />
                 )}
                 {item.note && (
                   <p
-                    className={cx(
+                    className={cn(
                       "mt-1 text-body-s",
                       item.status === "failed" ? "text-danger" : "text-muted",
                     )}
@@ -185,23 +183,20 @@ export function Uploader({
                 )}
               </div>
               {item.status === "failed" && onRetry && (
-                <button
-                  type="button"
-                  onClick={() => onRetry(item.id)}
-                  className="inline-flex h-9 items-center gap-1 rounded-r-sm px-2 text-body-s font-semibold text-accent hover:bg-accent-soft"
-                >
-                  <RotateCcw aria-hidden className="size-4" /> Retry
-                </button>
+                <Button variant="ghost" size="sm" onClick={() => onRetry(item.id)}>
+                  <RotateCcw aria-hidden /> Retry
+                </Button>
               )}
               {onRemove && item.status !== "uploading" && (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label={`Remove ${item.name}`}
                   onClick={() => onRemove(item.id)}
-                  className="flex size-9 items-center justify-center rounded-r-sm text-muted hover:bg-sunken"
+                  className="text-muted"
                 >
-                  <X aria-hidden className="size-4" />
-                </button>
+                  <X aria-hidden />
+                </Button>
               )}
             </li>
           ))}
@@ -227,3 +222,5 @@ function StatusWord({ item }: { item: UploadItem }) {
     </span>
   );
 }
+
+export { FileUpload };

@@ -9,6 +9,8 @@
 import { ArrowLeft, Mic } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { ApiError } from "@/lib/api";
 import { STAGES, STATE_LABEL, useCard, useEditNotes } from "@/lib/ai/track";
@@ -17,7 +19,6 @@ import { Pill, type Tone } from "../Chip";
 import { daysBetween, formatDate, relativeDays } from "../evidence/format";
 import { CountdownChip } from "../evidence/Status";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextArea } from "../fields";
 import { MoveSelect, SuggestionGhost } from "./TrackBoard";
 
 const STAGE_TONE: Record<string, Tone> = {
@@ -172,15 +173,15 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
       <section>
         <h2 className="text-h4 text-ink">Notes</h2>
         <p className="mt-1 text-body-s text-muted">Only you see these.</p>
-        <TextArea
-          label="Notes"
-          hideLabel
-          className="mt-2"
-          rows={5}
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          maxLength={10000}
-        />
+        <Field className="mt-2">
+          <FieldLabel className="sr-only">Notes</FieldLabel>
+          <Textarea
+            rows={5}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            maxLength={10000}
+          />
+        </Field>
         {error && (
           <InlineAlert tone="danger" title="Couldn't save">
             {error}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { PasswordInput } from "@/components/shadcn/ui/password-input";
+import { Button, InlineAlert, TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { confirmPasswordReset } from "@/lib/auth/client";
@@ -58,23 +60,25 @@ export function ResetPassword() {
               action={<TextLink href="/ai/forgot-password">Ask for a new link</TextLink>}
             />
           )}
-          <TextField
-            label="New password"
-            type="password"
-            autoComplete="new-password"
-            helper="At least 10 characters. Not a common password."
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            error={errors.password}
-          />
-          <TextField
-            label="Type it again"
-            type="password"
-            autoComplete="new-password"
-            value={again}
-            onChange={(event) => setAgain(event.target.value)}
-            error={errors.again}
-          />
+          <Field data-invalid={Boolean(errors.password)}>
+            <FieldLabel>New password</FieldLabel>
+            <PasswordInput
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <FieldError>{errors.password}</FieldError>
+            <FieldDescription>At least 10 characters. Not a common password.</FieldDescription>
+          </Field>
+          <Field data-invalid={Boolean(errors.again)}>
+            <FieldLabel>Type it again</FieldLabel>
+            <PasswordInput
+              autoComplete="new-password"
+              value={again}
+              onChange={(event) => setAgain(event.target.value)}
+            />
+            <FieldError>{errors.again}</FieldError>
+          </Field>
           <Button type="submit" className="w-full" loading={busy}>
             Save password
           </Button>

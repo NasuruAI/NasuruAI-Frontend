@@ -12,6 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   creditedSources,
@@ -22,13 +25,12 @@ import {
   useRequestPack,
 } from "@/lib/ai/jobs";
 import { Button, type ButtonProps } from "../Button";
-import { Checkbox } from "../choice";
+
 import { cx } from "../cx";
 
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { FitScore, WhyRankPanel } from "../evidence/Trust";
 import { InlineAlert } from "../feedback";
-import { TextArea } from "../fields";
 
 const PERIOD: Record<string, string> = {
   year: "a year",
@@ -229,27 +231,44 @@ export function ReportDialog({
         ) : (
           <div className="space-y-4">
             {error && <InlineAlert tone="danger" title={error} />}
-            <TextArea
-              label="What happened?"
-              optional
-              rows={3}
-              maxLength={5000}
-              helper="For example: they asked for a fee, or the email doesn't match the company."
-              value={details}
-              onChange={(event) => setDetails(event.target.value)}
-            />
-            <Checkbox
-              label="Report anonymously"
-              description="Staff see the report, not who sent it."
-              checked={anonymous}
-              onChange={setAnonymous}
-            />
-            <Checkbox
-              label="Add it to the public scam list once confirmed"
-              description="Only the company's details are published, never yours."
-              checked={publish}
-              onChange={setPublish}
-            />
+            <Field>
+              <FieldLabel>
+                What happened?<span className="font-normal text-muted"> (optional)</span>
+              </FieldLabel>
+              <Textarea
+                rows={3}
+                maxLength={5000}
+                value={details}
+                onChange={(event) => setDetails(event.target.value)}
+              />
+              <FieldDescription>
+                {"For example: they asked for a fee, or the email doesn't match the company."}
+              </FieldDescription>
+            </Field>
+            <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+              <Checkbox
+                checked={anonymous}
+                onCheckedChange={(checked) => setAnonymous(checked === true)}
+              />
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">Report anonymously</FieldLabel>
+                <FieldDescription>Staff see the report, not who sent it.</FieldDescription>
+              </FieldContent>
+            </Field>
+            <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+              <Checkbox
+                checked={publish}
+                onCheckedChange={(checked) => setPublish(checked === true)}
+              />
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">
+                  Add it to the public scam list once confirmed
+                </FieldLabel>
+                <FieldDescription>
+                  {"Only the company's details are published, never yours."}
+                </FieldDescription>
+              </FieldContent>
+            </Field>
           </div>
         )}
         <DialogFooter>

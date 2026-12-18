@@ -5,6 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
@@ -25,12 +29,9 @@ import {
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
-import { Switch } from "../choice";
 import { COUNTRY_NAMES } from "../Flag";
 import { ProgrammeCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
-import { Select } from "../Select";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
 import { ApplyBoardCatalogueCard } from "../my-application/ApplyBoardCatalogueCard";
 import { toast } from "sonner";
@@ -176,42 +177,59 @@ export function ProgrammeSearchView() {
                 onSubmit={submitSearch}
                 className="space-y-3 rounded-r-md border border-line bg-surface p-4 shadow-e1"
               >
-                <TextField
-                  label="Search programmes"
-                  hideLabel
-                  type="search"
-                  placeholder="Search programme or subject"
-                  value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
-                />
+                <Field>
+                  <FieldLabel className="sr-only">Search programmes</FieldLabel>
+                  <Input
+                    type="search"
+                    placeholder="Search programme or subject"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                  />
+                </Field>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <Select
-                    label="Level"
-                    options={[
-                      { value: "", label: "Any level" },
-                      ...STUDY_LEVELS.map((level) => ({
-                        value: level,
-                        label: STUDY_LEVEL_LABEL[level],
-                      })),
-                    ]}
-                    value={filters.level}
-                    onChange={(event) =>
-                      update({ level: event.target.value as StudyFilters["level"] })
-                    }
-                    className="w-48"
-                  />
-                  <Select
-                    label="Sort"
-                    options={SORTS}
-                    value={filters.sort}
-                    onChange={(event) => update({ sort: event.target.value as StudySort })}
-                    className="w-56"
-                  />
-                  <Switch
-                    label="Include programmes you're not admissible for"
-                    checked={filters.includeNotAdmissible}
-                    onChange={(includeNotAdmissible) => update({ includeNotAdmissible })}
-                  />
+                  <Field className="w-48">
+                    <FieldLabel>Level</FieldLabel>
+                    <NativeSelect
+                      value={filters.level}
+                      onChange={(event) =>
+                        update({ level: event.target.value as StudyFilters["level"] })
+                      }
+                    >
+                      {[
+                        { value: "", label: "Any level" },
+                        ...STUDY_LEVELS.map((level) => ({
+                          value: level,
+                          label: STUDY_LEVEL_LABEL[level],
+                        })),
+                      ].map((option) => (
+                        <NativeSelectOption key={option.value} value={option.value}>
+                          {option.label}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                  <Field className="w-56">
+                    <FieldLabel>Sort</FieldLabel>
+                    <NativeSelect
+                      value={filters.sort}
+                      onChange={(event) => update({ sort: event.target.value as StudySort })}
+                    >
+                      {SORTS.map((option) => (
+                        <NativeSelectOption key={option.value} value={option.value}>
+                          {option.label}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                  <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+                    <FieldLabel className="text-body font-normal">
+                      {"Include programmes you're not admissible for"}
+                    </FieldLabel>
+                    <Switch
+                      checked={filters.includeNotAdmissible}
+                      onCheckedChange={(includeNotAdmissible) => update({ includeNotAdmissible })}
+                    />
+                  </Field>
                 </div>
 
                 {moreOpen && (
@@ -219,53 +237,76 @@ export function ProgrammeSearchView() {
                     id={panelId}
                     className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2"
                   >
-                    <TextField
-                      label="Subject"
-                      value={filters.subject}
-                      onChange={(event) => update({ subject: event.target.value })}
-                    />
-                    <TextField
-                      label="City"
-                      value={filters.city}
-                      onChange={(event) => update({ city: event.target.value })}
-                    />
-                    <TextField
-                      label="Language of instruction"
-                      helper="e.g. en, de"
-                      value={filters.language}
-                      onChange={(event) => update({ language: event.target.value })}
-                    />
-                    <TextField
-                      label="Total cost under (₦)"
-                      type="number"
-                      min={0}
-                      value={filters.tuitionMax ?? ""}
-                      onChange={(event) =>
-                        update({
-                          tuitionMax: event.target.value ? Number(event.target.value) : null,
-                        })
-                      }
-                    />
-                    <Select
-                      label="Next intake deadline"
-                      options={INTAKE_OPTIONS}
-                      value={filters.intakeWithin ? String(filters.intakeWithin) : ""}
-                      onChange={(event) =>
-                        update({
-                          intakeWithin: event.target.value ? Number(event.target.value) : null,
-                        })
-                      }
-                    />
-                    <Switch
-                      label="Leads to post-study work"
-                      checked={filters.postStudyWork}
-                      onChange={(postStudyWork) => update({ postStudyWork })}
-                    />
-                    <Switch
-                      label="A scholarship you could hold"
-                      checked={filters.hasScholarships}
-                      onChange={(hasScholarships) => update({ hasScholarships })}
-                    />
+                    <Field>
+                      <FieldLabel>Subject</FieldLabel>
+                      <Input
+                        value={filters.subject}
+                        onChange={(event) => update({ subject: event.target.value })}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel>City</FieldLabel>
+                      <Input
+                        value={filters.city}
+                        onChange={(event) => update({ city: event.target.value })}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Language of instruction</FieldLabel>
+                      <Input
+                        value={filters.language}
+                        onChange={(event) => update({ language: event.target.value })}
+                      />
+                      <FieldDescription>e.g. en, de</FieldDescription>
+                    </Field>
+                    <Field>
+                      <FieldLabel>Total cost under (₦)</FieldLabel>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={filters.tuitionMax ?? ""}
+                        onChange={(event) =>
+                          update({
+                            tuitionMax: event.target.value ? Number(event.target.value) : null,
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Next intake deadline</FieldLabel>
+                      <NativeSelect
+                        value={filters.intakeWithin ? String(filters.intakeWithin) : ""}
+                        onChange={(event) =>
+                          update({
+                            intakeWithin: event.target.value ? Number(event.target.value) : null,
+                          })
+                        }
+                      >
+                        {INTAKE_OPTIONS.map((option) => (
+                          <NativeSelectOption key={option.value} value={option.value}>
+                            {option.label}
+                          </NativeSelectOption>
+                        ))}
+                      </NativeSelect>
+                    </Field>
+                    <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+                      <FieldLabel className="text-body font-normal">
+                        Leads to post-study work
+                      </FieldLabel>
+                      <Switch
+                        checked={filters.postStudyWork}
+                        onCheckedChange={(postStudyWork) => update({ postStudyWork })}
+                      />
+                    </Field>
+                    <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+                      <FieldLabel className="text-body font-normal">
+                        A scholarship you could hold
+                      </FieldLabel>
+                      <Switch
+                        checked={filters.hasScholarships}
+                        onCheckedChange={(hasScholarships) => update({ hasScholarships })}
+                      />
+                    </Field>
                   </div>
                 )}
 

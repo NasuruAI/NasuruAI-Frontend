@@ -2,6 +2,9 @@
 
 import { FileCheck2, FileSearch, RotateCcw, ShieldAlert } from "lucide-react";
 import { Fragment, useId, useState } from "react";
+import { FileUpload, type UploadItem } from "@/components/shadcn/ui/file-upload";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   type NextStep,
@@ -22,8 +25,6 @@ import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
 import { InlineAlert } from "../feedback";
-import { TextArea } from "../fields";
-import { type UploadItem, Uploader } from "../Uploader";
 import { ReportDialog } from "./parts";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg";
@@ -389,14 +390,14 @@ export function CheckOfferView() {
       ) : (
         <form noValidate onSubmit={submit} className="max-w-2xl space-y-4">
           {error && <InlineAlert tone="danger" title={error} />}
-          <TextArea
-            label="The offer"
-            helper="Paste the email or letter as it came, including the sender's address."
-            rows={8}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          <Uploader
+          <Field>
+            <FieldLabel>The offer</FieldLabel>
+            <Textarea rows={8} value={text} onChange={(event) => setText(event.target.value)} />
+            <FieldDescription>
+              {"Paste the email or letter as it came, including the sender's address."}
+            </FieldDescription>
+          </Field>
+          <FileUpload
             label="Or add the offer as a file"
             hint="PDF, or a screenshot (JPG or PNG), up to 10 MB."
             accept={ACCEPT}

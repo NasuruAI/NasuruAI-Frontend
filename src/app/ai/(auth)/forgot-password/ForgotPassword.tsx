@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { Button, InlineAlert, TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { requestPasswordReset } from "@/lib/auth/client";
@@ -56,14 +58,16 @@ export function ForgotPassword() {
         </div>
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
-          <TextField
-            label="Email address"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            error={error ?? undefined}
-          />
+          <Field data-invalid={Boolean(error ?? undefined)}>
+            <FieldLabel>Email address</FieldLabel>
+            <Input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+            <FieldError>{error ?? undefined}</FieldError>
+          </Field>
           <Button type="submit" className="w-full" loading={busy}>
             Send reset link
           </Button>

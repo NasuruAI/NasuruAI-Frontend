@@ -9,6 +9,8 @@ import { Mic } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ApiError } from "@/lib/api";
 import {
   type InterviewKind,
@@ -24,7 +26,6 @@ import { Button, ButtonLink } from "../Button";
 import { Pill } from "../Chip";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
 import { ProgressChart } from "./ProgressChart";
 
 function KindCard({
@@ -134,13 +135,17 @@ export function InterviewHome() {
           ))}
 
         {kind !== "job" && (
-          <Select
-            label="Route"
-            helper="Optional, but gives you questions written for it."
-            options={routeOptions}
-            value={route}
-            onChange={(event) => setRoute(event.target.value)}
-          />
+          <Field>
+            <FieldLabel>Route</FieldLabel>
+            <NativeSelect value={route} onChange={(event) => setRoute(event.target.value)}>
+              {routeOptions.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <FieldDescription>Optional, but gives you questions written for it.</FieldDescription>
+          </Field>
         )}
 
         {error && <InlineAlert tone="danger" title={error} />}

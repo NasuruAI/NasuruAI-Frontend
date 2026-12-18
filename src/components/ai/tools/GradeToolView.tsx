@@ -3,10 +3,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { GraduationCap } from "lucide-react";
 import { useState } from "react";
+import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { ai, unwrap } from "@/lib/ai/client";
 import { Button } from "../Button";
 import { InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
 import { ToolShell } from "./ToolShell";
 
 type GradeResult = {
@@ -50,13 +51,17 @@ export function GradeToolView() {
 
   const form = (
     <form onSubmit={submit} className="space-y-4 rounded-r-md border border-line bg-surface p-5">
-      <TextField
-        label="Your degree result"
-        helper="A CGPA like “4.2 / 5.0”, or a class like “Second Class Upper” or “2:1”."
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder="e.g. 4.2 / 5.0"
-      />
+      <Field>
+        <FieldLabel>Your degree result</FieldLabel>
+        <Input
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder="e.g. 4.2 / 5.0"
+        />
+        <FieldDescription>
+          A CGPA like “4.2 / 5.0”, or a class like “Second Class Upper” or “2:1”.
+        </FieldDescription>
+      </Field>
       <Button type="submit" loading={grade.isPending} disabled={!value.trim()} className="w-full">
         Convert my grade
       </Button>

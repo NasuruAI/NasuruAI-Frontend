@@ -10,7 +10,13 @@
  */
 
 import { MessageCircle, Smartphone } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/shadcn/ui/input-otp";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { DIAL_CODES, phoneToE164Input, type PhoneValue } from "@/lib/ai/phone";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { ApiError } from "@/lib/api";
 import {
@@ -24,10 +30,7 @@ import {
   verifyPhoneCode,
 } from "@/lib/ai/auth";
 import { Button } from "../Button";
-import { Checkbox } from "../choice";
 import { InlineAlert } from "../feedback";
-import { PhoneField, type PhoneValue, phoneToE164Input, TextField } from "../fields";
-import { OTPInput } from "../OTPInput";
 import { TextLink } from "../TextLink";
 import { useNow } from "./useNow";
 
@@ -41,6 +44,7 @@ const OFFLINE = "We couldn't reach Nasuru AI. Check your connection and try agai
 const CHANNEL_NAME: Record<Channel, string> = { sms: "SMS", whatsapp: "WhatsApp" };
 
 export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => void }) {
+  const dialCodeId = useId();
   const { announce } = useAnnouncer();
   const [step, setStep] = useState<Step>({ kind: "phone" });
   const [phone, setPhone] = useState<PhoneValue>({ dialCode: "+234", number: "" });
@@ -184,14 +188,40 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           Your phone number
         </h2>
         {alert}
-        <PhoneField
-          label="Mobile number"
-          helper="We'll text you a 6-digit code. Standard SMS rates may apply."
-          error={errors.phone}
-          value={phone}
-          onChange={setPhone}
-          disabled={busy}
-        />
+        <Field data-invalid={Boolean(errors.phone)}>
+          <FieldLabel>Mobile number</FieldLabel>
+          <div className="flex gap-2">
+            <NativeSelect
+              id={dialCodeId}
+              aria-label="Country code"
+              wrapperClassName="w-28 shrink-0"
+              className="pr-8"
+              value={phone.dialCode}
+              disabled={busy}
+              onChange={(event) => setPhone({ ...phone, dialCode: event.target.value })}
+            >
+              {DIAL_CODES.map((option) => (
+                <NativeSelectOption key={option.code + option.country} value={option.code}>
+                  {option.country} {option.code}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <Input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              placeholder="803 123 4567"
+              className="flex-1"
+              disabled={busy}
+              value={phone.number}
+              onChange={(event) => setPhone({ ...phone, number: event.target.value })}
+            />
+          </div>
+          <FieldError>{errors.phone}</FieldError>
+          <FieldDescription>
+            We&apos;ll text you a 6-digit code. Standard SMS rates may apply.
+          </FieldDescription>
+        </Field>
         <Button type="submit" className="w-full" loading={busy} disabled={blocked}>
           Send code
         </Button>
@@ -211,31 +241,33 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           </p>
         </div>
         {alert}
-        <TextField
-          label="First name"
-          autoComplete="given-name"
-          value={firstName}
-          onChange={(event) => setFirstName(event.target.value)}
-          error={errors.firstName}
-        />
-        <TextField
-          label="Last name"
-          optional
-          autoComplete="family-name"
-          value={lastName}
-          onChange={(event) => setLastName(event.target.value)}
-        />
-        <div>
-          <Checkbox
-            checked={terms}
-            onChange={setTerms}
-            label={
-              <>
-                I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
-                <TextLink href="/privacy">privacy policy</TextLink>
-              </>
-            }
+        <Field data-invalid={Boolean(errors.firstName)}>
+          <FieldLabel>First name</FieldLabel>
+          <Input
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
           />
+          <FieldError>{errors.firstName}</FieldError>
+        </Field>
+        <Field>
+          <FieldLabel>
+            Last name<span className="font-normal text-muted"> (optional)</span>
+          </FieldLabel>
+          <Input
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+          />
+        </Field>
+        <div>
+          <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+            <Checkbox checked={terms} onCheckedChange={(checked) => setTerms(checked === true)} />
+            <FieldLabel className="text-body font-normal">
+              I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
+              <TextLink href="/privacy">privacy policy</TextLink>
+            </FieldLabel>
+          </Field>
           {errors.terms && (
             <p role="alert" className="mt-1 text-body-s text-danger">
               {errors.terms}
@@ -282,13 +314,26 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
         </p>
       </div>
       {alert}
-      <OTPInput
-        value={code}
-        onChange={setCode}
-        onComplete={(value) => void verify(value)}
-        error={errors.code}
-        disabled={busy}
-      />
+      <Field data-invalid={Boolean(errors.code)}>
+        <FieldLabel>Code</FieldLabel>
+        <InputOTP
+          maxLength={6}
+          value={code}
+          onChange={setCode}
+          onComplete={(value) => void verify(value)}
+          disabled={busy}
+        >
+          <InputOTPGroup>
+            <InputOTPSlot index={0} />
+            <InputOTPSlot index={1} />
+            <InputOTPSlot index={2} />
+            <InputOTPSlot index={3} />
+            <InputOTPSlot index={4} />
+            <InputOTPSlot index={5} />
+          </InputOTPGroup>
+        </InputOTP>
+        <FieldError>{errors.code}</FieldError>
+      </Field>
       <Button type="submit" className="w-full" loading={busy}>
         Continue
       </Button>

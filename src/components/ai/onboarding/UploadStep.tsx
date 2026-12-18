@@ -3,6 +3,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { FileUpload, type UploadItem } from "@/components/shadcn/ui/file-upload";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ai, unwrap } from "@/lib/ai/client";
 import {
   type CandidateDocument,
@@ -16,8 +19,6 @@ import { shellKeys } from "@/lib/ai/shell";
 import { MAX_UPLOAD_BYTES } from "@/lib/ai/upload";
 import { ButtonLink } from "../Button";
 import { InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
-import { type UploadItem, Uploader } from "../Uploader";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 import { useUploads } from "./useUploads";
 
@@ -32,7 +33,7 @@ const OPTIONAL_KINDS: { value: DocumentKind; label: string }[] = [
   { value: "other", label: "Something else" },
 ];
 
-/** A stored document as an Uploader row, with what's happening to it. */
+/** A stored document as a FileUpload row, with what's happening to it. */
 function asRow(document: CandidateDocument): UploadItem {
   const note = isReading(document)
     ? "We'll read this in the background."
@@ -105,7 +106,7 @@ export function UploadStep() {
             <h2 id="cv-heading" className="text-h3 text-ink">
               Your CV
             </h2>
-            <Uploader
+            <FileUpload
               label="Upload your CV"
               hint={`${TYPES_HINT} Got a Word file? Save it as PDF first.`}
               accept={ACCEPT}
@@ -128,14 +129,20 @@ export function UploadStep() {
                 them later too.
               </p>
             </div>
-            <Select
-              label="What are you adding?"
-              options={OPTIONAL_KINDS}
-              value={kind}
-              onChange={(event) => setKind(event.target.value as DocumentKind)}
-              className="max-w-sm"
-            />
-            <Uploader
+            <Field className="max-w-sm">
+              <FieldLabel>What are you adding?</FieldLabel>
+              <NativeSelect
+                value={kind}
+                onChange={(event) => setKind(event.target.value as DocumentKind)}
+              >
+                {OPTIONAL_KINDS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <FileUpload
               label="Upload documents"
               hint={TYPES_HINT}
               accept={ACCEPT}

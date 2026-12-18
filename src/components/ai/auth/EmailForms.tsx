@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/shadcn/ui/input-otp";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { PasswordInput } from "@/components/shadcn/ui/password-input";
 import { ApiError } from "@/lib/api";
 import { emailSignIn, emailSignUp, type SignedIn } from "@/lib/ai/auth";
 import { Button } from "../Button";
-import { Checkbox } from "../choice";
 import { InlineAlert } from "../feedback";
-import { TextField } from "../fields";
-import { OTPInput } from "../OTPInput";
 import { TextLink } from "../TextLink";
 
 const OFFLINE = "We couldn't reach Nasuru AI. Check your connection and try again.";
@@ -63,32 +65,47 @@ export function EmailSignIn({ onSignedIn }: { onSignedIn: (result: SignedIn) => 
           <p className="text-body text-muted">
             Enter the 6-digit code from your authenticator app, or a recovery code.
           </p>
-          <OTPInput
-            label="Authenticator code"
-            value={otp}
-            onChange={setOtp}
-            onComplete={(value) => void submit(value)}
-            disabled={busy}
-          />
+          <Field>
+            <FieldLabel>Authenticator code</FieldLabel>
+            <InputOTP
+              maxLength={6}
+              value={otp}
+              onChange={setOtp}
+              onComplete={(value) => void submit(value)}
+              disabled={busy}
+            >
+              <InputOTPGroup>
+                <InputOTPSlot index={0} />
+                <InputOTPSlot index={1} />
+                <InputOTPSlot index={2} />
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
+              </InputOTPGroup>
+            </InputOTP>
+          </Field>
         </>
       ) : (
         <>
-          <TextField
-            label="Email address"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <TextField
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+          <Field>
+            <FieldLabel>Email address</FieldLabel>
+            <Input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </Field>
+          <Field>
+            <FieldLabel>Password</FieldLabel>
+            <PasswordInput
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </Field>
           <p className="-mt-2 text-body-s">
             <TextLink href="/ai/forgot-password">Forgotten your password?</TextLink>
           </p>
@@ -140,50 +157,42 @@ export function EmailSignUp({ onSignedIn }: { onSignedIn: (result: SignedIn) => 
     <form noValidate onSubmit={submit} className="space-y-5">
       {error && <InlineAlert tone="danger" title={error} />}
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          label="First name"
-          autoComplete="given-name"
-          value={form.first_name}
-          onChange={set("first_name")}
-          error={first(fieldErrors, "first_name")}
-        />
-        <TextField
-          label="Last name"
-          optional
-          autoComplete="family-name"
-          value={form.last_name}
-          onChange={set("last_name")}
-          error={first(fieldErrors, "last_name")}
-        />
+        <Field data-invalid={Boolean(first(fieldErrors, "first_name"))}>
+          <FieldLabel>First name</FieldLabel>
+          <Input autoComplete="given-name" value={form.first_name} onChange={set("first_name")} />
+          <FieldError>{first(fieldErrors, "first_name")}</FieldError>
+        </Field>
+        <Field data-invalid={Boolean(first(fieldErrors, "last_name"))}>
+          <FieldLabel>
+            Last name<span className="font-normal text-muted"> (optional)</span>
+          </FieldLabel>
+          <Input autoComplete="family-name" value={form.last_name} onChange={set("last_name")} />
+          <FieldError>{first(fieldErrors, "last_name")}</FieldError>
+        </Field>
       </div>
-      <TextField
-        label="Email address"
-        type="email"
-        autoComplete="email"
-        value={form.email}
-        onChange={set("email")}
-        error={first(fieldErrors, "email")}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        helper="At least 10 characters. Not a common password."
-        value={form.password}
-        onChange={set("password")}
-        error={first(fieldErrors, "password")}
-      />
-      <div>
-        <Checkbox
-          checked={terms}
-          onChange={setTerms}
-          label={
-            <>
-              I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
-              <TextLink href="/privacy">privacy policy</TextLink>
-            </>
-          }
+      <Field data-invalid={Boolean(first(fieldErrors, "email"))}>
+        <FieldLabel>Email address</FieldLabel>
+        <Input type="email" autoComplete="email" value={form.email} onChange={set("email")} />
+        <FieldError>{first(fieldErrors, "email")}</FieldError>
+      </Field>
+      <Field data-invalid={Boolean(first(fieldErrors, "password"))}>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput
+          autoComplete="new-password"
+          value={form.password}
+          onChange={set("password")}
         />
+        <FieldError>{first(fieldErrors, "password")}</FieldError>
+        <FieldDescription>At least 10 characters. Not a common password.</FieldDescription>
+      </Field>
+      <div>
+        <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+          <Checkbox checked={terms} onCheckedChange={(checked) => setTerms(checked === true)} />
+          <FieldLabel className="text-body font-normal">
+            I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
+            <TextLink href="/privacy">privacy policy</TextLink>
+          </FieldLabel>
+        </Field>
         {first(fieldErrors, "accept_terms") && (
           <p role="alert" className="mt-1 text-body-s text-danger">
             {first(fieldErrors, "accept_terms")}

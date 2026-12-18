@@ -2,6 +2,8 @@
 
 import { ChevronDown, ChevronUp, Loader2, Sparkles, Undo2 } from "lucide-react";
 import { useState } from "react";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { ApiError } from "@/lib/api";
 import {
   type CvBullet,
@@ -12,7 +14,6 @@ import {
   useToggleBullet,
 } from "@/lib/ai/cv";
 import { Button } from "../Button";
-import { Checkbox } from "../choice";
 import { cx } from "../cx";
 import { InlineAlert } from "../feedback";
 
@@ -56,12 +57,12 @@ function BulletRow({
   return (
     <li className={cx("py-2", !bullet.included && "opacity-60")}>
       <div className="flex items-start gap-2">
-        <Checkbox
-          label={<span className={cx(!bullet.included && "line-through")}>{bullet.text}</span>}
-          checked={bullet.included}
-          onChange={() => run(toggle)}
-          className="flex-1 py-0"
-        />
+        <Field orientation="horizontal" className="min-h-11 items-start py-2.5 flex-1 py-0">
+          <Checkbox checked={bullet.included} onCheckedChange={() => run(toggle)} />
+          <FieldLabel className="text-body font-normal">
+            <span className={cx(!bullet.included && "line-through")}>{bullet.text}</span>
+          </FieldLabel>
+        </Field>
         <div className="flex shrink-0 gap-0.5 pt-1.5">
           <button
             type="button"

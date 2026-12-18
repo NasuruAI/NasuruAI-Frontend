@@ -18,6 +18,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shadcn/ui/alert-dialog";
+import { formatBytes } from "@/components/shadcn/ui/file-upload";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { PasswordInput } from "@/components/shadcn/ui/password-input";
 import { ApiError } from "@/lib/api";
 import {
   downloadExport,
@@ -26,10 +30,8 @@ import {
   useRequestExport,
 } from "@/lib/ai/account";
 import { Button } from "../../Button";
-import { formatBytes } from "../../Uploader";
 import { formatDate } from "../../evidence/format";
 import { InlineAlert, Skeleton } from "../../feedback";
-import { TextField } from "../../fields";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Preparing…",
@@ -103,17 +105,14 @@ function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="space-y-3">
-          <TextField
-            label="Your password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <TextField
-            label='Type "DELETE MY DATA" to confirm'
-            value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
-          />
+          <Field>
+            <FieldLabel>Your password</FieldLabel>
+            <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} />
+          </Field>
+          <Field>
+            <FieldLabel>{'Type "DELETE MY DATA" to confirm'}</FieldLabel>
+            <Input value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+          </Field>
           {error && <InlineAlert tone="danger" title={error} />}
         </div>
         <AlertDialogFooter>

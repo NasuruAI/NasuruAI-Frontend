@@ -7,7 +7,19 @@
  * and that provenance and date are kept and shown on the card afterwards.
  */
 
+import { Textarea } from "@/components/shadcn/ui/textarea";
+import {
+  Field,
+  FieldContent,
+  FieldCounter,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/shadcn/ui/field";
+
 import { useState } from "react";
+
 import {
   Dialog,
   DialogContent,
@@ -16,12 +28,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+
+import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
+
 import type { ConfirmedVia, Todo } from "@/lib/ai/plan";
 import { Button } from "../Button";
-import { RadioGroup } from "../choice";
 
-import { TextArea } from "../fields";
 import { InlineAlert } from "../feedback";
+
 import { EvidencePicker } from "./EvidencePicker";
 
 export type ConfirmPayload = {
@@ -78,26 +92,45 @@ export function ConfirmRequirementDialog({
             your plan and your family&apos;s view will show.
           </InlineAlert>
 
-          <RadioGroup
-            legend="How can you back this?"
-            value={via}
-            onChange={(value) => {
-              setVia(value);
-              setTouched(false);
-            }}
-            options={[
-              {
-                value: "document",
-                label: "Attach a document",
-                description: "Point to a file in your vault — the strongest proof.",
-              },
-              {
-                value: "self",
-                label: "I confirm I have this",
-                description: "No file to hand — your explicit confirmation, kept with the date.",
-              },
-            ]}
-          />
+          <FieldSet>
+            <FieldLegend variant="label">How can you back this?</FieldLegend>
+            <RadioGroup
+              value={via ?? ""}
+              onValueChange={(value) => {
+                setVia(value);
+                setTouched(false);
+              }}
+            >
+              {[
+                {
+                  value: "document",
+                  label: "Attach a document",
+                  description: "Point to a file in your vault — the strongest proof.",
+                },
+                {
+                  value: "self",
+                  label: "I confirm I have this",
+                  description: "No file to hand — your explicit confirmation, kept with the date.",
+                },
+              ].map((option) => (
+                <Field
+                  key={option.value}
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <RadioGroupItem value={option.value} />
+                  {option.description ? (
+                    <FieldContent>
+                      <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                      <FieldDescription>{option.description}</FieldDescription>
+                    </FieldContent>
+                  ) : (
+                    <FieldLabel className="text-body font-normal">{option.label}</FieldLabel>
+                  )}
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
 
           {via === "document" && (
             <EvidencePicker
@@ -116,15 +149,22 @@ export function ConfirmRequirementDialog({
             />
           )}
 
-          <TextArea
-            label="Add a note"
-            optional
-            rows={2}
-            maxChars={300}
-            value={note}
-            onChange={(event) => setNote(event.target.value.slice(0, 300))}
-            helper='e.g. "Offer from Siemens, starts March 2027".'
-          />
+          <Field>
+            <div className="flex items-baseline justify-between gap-3">
+              <FieldLabel>
+                Add a note<span className="font-normal text-muted"> (optional)</span>
+              </FieldLabel>
+              <FieldCounter length={note.length} max={300} />
+            </div>
+            <Textarea
+              rows={2}
+              value={note}
+              onChange={(event) => setNote(event.target.value.slice(0, 300))}
+            />
+            <FieldDescription>
+              e.g. &ldquo;Offer from Siemens, starts March 2027&rdquo;.
+            </FieldDescription>
+          </Field>
         </div>
         <DialogFooter>
           <Button variant="tertiary" onClick={onClose}>

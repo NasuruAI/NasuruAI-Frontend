@@ -10,6 +10,9 @@
 import { Check, KanbanSquare, List, Mail, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/shadcn/ui/toggle-group";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import {
   type ApplicationState,
@@ -22,11 +25,9 @@ import {
 } from "@/lib/ai/track";
 import { Button } from "../Button";
 import { Pill, type Tone } from "../Chip";
-import { SegmentedControl } from "../choice";
 import { cx } from "../cx";
 import { CountdownChip } from "../evidence/Status";
 import { EmptyState, Skeleton } from "../feedback";
-import { Select } from "../Select";
 
 const STAGE_TONE: Record<ApplicationState, Tone> = {
   saved: "neutral",
@@ -75,22 +76,29 @@ function MoveSelect({ card, onMoved }: { card: Card; onMoved: (label: string) =>
   const options = card.next_states.map((s) => ({ value: s.state, label: `Move to ${s.label}` }));
   if (!options.length) return null;
   return (
-    <Select
-      label={`Move ${card.title}`}
-      hideLabel
-      options={options}
-      placeholder="Move to…"
-      value=""
-      disabled={move.isPending}
-      onChange={(event) => {
-        const to = event.target.value as ApplicationState;
-        if (!to) return;
-        const label = STATE_LABEL[to];
-        move.mutate({ card, to }, { onSuccess: () => onMoved(label) });
-        event.target.value = "";
-      }}
-      className="w-auto"
-    />
+    <Field className="w-auto">
+      <FieldLabel className="sr-only">{`Move ${card.title}`}</FieldLabel>
+      <NativeSelect
+        value=""
+        disabled={move.isPending}
+        onChange={(event) => {
+          const to = event.target.value as ApplicationState;
+          if (!to) return;
+          const label = STATE_LABEL[to];
+          move.mutate({ card, to }, { onSuccess: () => onMoved(label) });
+          event.target.value = "";
+        }}
+      >
+        <NativeSelectOption value="" disabled>
+          Move to…
+        </NativeSelectOption>
+        {options.map((option) => (
+          <NativeSelectOption key={option.value} value={option.value}>
+            {option.label}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </Field>
   );
 }
 
@@ -258,31 +266,29 @@ export function TrackBoard() {
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <SegmentedControl
-          label="Board or list view"
+        <ToggleGroup
+          type="single"
+          spacing={1}
+          aria-label="Board or list view"
           value={view}
-          onChange={setView}
-          options={[
-            {
-              value: "board",
-              label: (
-                <>
-                  <span className="sr-only">Board view</span>
-                  <KanbanSquare aria-hidden className="size-4" />
-                </>
-              ),
-            },
-            {
-              value: "list",
-              label: (
-                <>
-                  <span className="sr-only">List view</span>
-                  <List aria-hidden className="size-4" />
-                </>
-              ),
-            },
-          ]}
-        />
+          onValueChange={(value) => value && setView(value as "board" | "list")}
+          className="inline-flex rounded-r-md border border-field-line bg-sunken p-0.5"
+        >
+          <ToggleGroupItem
+            value="board"
+            className="h-9 rounded-r-sm px-3 text-body-s font-semibold text-muted hover:bg-transparent hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-e1"
+          >
+            <span className="sr-only">Board view</span>
+            <KanbanSquare aria-hidden className="size-4" />
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="list"
+            className="h-9 rounded-r-sm px-3 text-body-s font-semibold text-muted hover:bg-transparent hover:text-ink data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-e1"
+          >
+            <span className="sr-only">List view</span>
+            <List aria-hidden className="size-4" />
+          </ToggleGroupItem>
+        </ToggleGroup>
         <p className="hidden text-caption text-subtle sm:block">
           <kbd className="rounded border border-line px-1">j</kbd>/
           <kbd className="rounded border border-line px-1">k</kbd> to move between cards,{" "}

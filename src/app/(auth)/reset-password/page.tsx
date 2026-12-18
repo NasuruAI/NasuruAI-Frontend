@@ -11,7 +11,9 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Button, InlineAlert, TextField, TextLink } from "@/components/ai";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { PasswordInput } from "@/components/shadcn/ui/password-input";
+import { Button, InlineAlert, TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { confirmPasswordReset } from "@/lib/auth/client";
@@ -87,25 +89,27 @@ function ResetPasswordForm() {
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
           {error && <InlineAlert tone="danger" title={error} />}
-          <TextField
-            label="New password"
-            type="password"
-            required
-            minLength={MIN_LENGTH}
-            autoComplete="new-password"
-            helper={`At least ${MIN_LENGTH} characters. Avoid your name or a common word.`}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldError || undefined}
-          />
-          <TextField
-            label="Confirm new password"
-            type="password"
-            required
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-          />
+          <Field data-invalid={Boolean(fieldError || undefined)}>
+            <FieldLabel>New password</FieldLabel>
+            <PasswordInput
+              required
+              minLength={MIN_LENGTH}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <FieldError>{fieldError || undefined}</FieldError>
+            <FieldDescription>{`At least ${MIN_LENGTH} characters. Avoid your name or a common word.`}</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Confirm new password</FieldLabel>
+            <PasswordInput
+              required
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+          </Field>
           <Button type="submit" size="lg" className="w-full" loading={busy}>
             Save new password
           </Button>

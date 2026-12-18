@@ -4,6 +4,8 @@ import { ArrowLeft, ChevronDown, ChevronUp, Download, FileWarning, Trash2 } from
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   atsReport,
@@ -21,7 +23,6 @@ import {
 import { downloadDocument, useDocument } from "@/lib/ai/packs";
 import { Button } from "../Button";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextArea } from "../fields";
 import { AtsScoreCard } from "./AtsScoreCard";
 import { CvBuildingState } from "./CvBuildingState";
 import { CvRoleEditor } from "./CvBulletEditor";
@@ -125,12 +126,10 @@ function TextEditor({
 
   return (
     <div className="rounded-r-md border border-line p-4">
-      <TextArea
-        label={label}
-        rows={6}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-      />
+      <Field>
+        <FieldLabel>{label}</FieldLabel>
+        <Textarea rows={6} value={draft} onChange={(event) => setDraft(event.target.value)} />
+      </Field>
       {error && (
         <p role="alert" className="mt-1 text-body-s text-danger">
           {error}

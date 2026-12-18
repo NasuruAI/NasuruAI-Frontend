@@ -50,6 +50,10 @@ if (!Element.prototype.hasPointerCapture) {
   Element.prototype.setPointerCapture = () => {};
   Element.prototype.releasePointerCapture = () => {};
 }
+// cmdk (under Combobox) scrolls the active option into view.
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {};
+}
 
 /**
  * Sonner keeps its toasts in module state, outside any React tree, so a toast

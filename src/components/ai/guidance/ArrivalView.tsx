@@ -14,15 +14,17 @@ import {
   useArrival,
   useSetArrivalDone,
 } from "@/lib/ai/guidance";
+import { DatePicker } from "@/components/shadcn/ui/date-picker";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { useDestination } from "@/lib/ai/shell";
 import { PageHeader } from "../PageHeader";
-import { Checkbox } from "../choice";
 import { COUNTRY_NAMES } from "../Flag";
 import { daysBetween, formatDate, relativeDays } from "../evidence/format";
 import { SourceLine } from "../evidence/Source";
 import { EmptyState, Skeleton } from "../feedback";
-import { Select } from "../Select";
-import { TextField } from "../fields";
 
 const CATEGORY_LABEL: Record<ArrivalCategory, string> = {
   registration: "Registration",
@@ -53,13 +55,21 @@ function Item({
           : "rounded-r-md border border-line p-4"
       }
     >
-      <Checkbox
-        label={item.title}
-        description={item.detail}
-        checked={Boolean(item.done_at)}
-        disabled={loading}
-        onChange={onToggle}
-      />
+      <Field
+        orientation="horizontal"
+        className="min-h-11 items-start py-2.5"
+        data-disabled={loading}
+      >
+        <Checkbox
+          checked={Boolean(item.done_at)}
+          onCheckedChange={(checked) => onToggle(checked === true)}
+          disabled={loading}
+        />
+        <FieldContent>
+          <FieldLabel className="text-body font-normal">{item.title}</FieldLabel>
+          <FieldDescription>{item.detail}</FieldDescription>
+        </FieldContent>
+      </Field>
       {item.scam_warning && (
         <p className="mt-2 flex items-center gap-1.5 text-body-s font-semibold text-warning">
           <TriangleAlert aria-hidden className="size-4" /> Known scam pattern: read this carefully.
@@ -101,26 +111,39 @@ export function ArrivalView() {
       />
 
       <div className="mt-6 grid max-w-xl gap-4 sm:grid-cols-3">
-        <Select
-          label="Country"
-          placeholder="Choose a country"
-          value={active}
-          onChange={(event) => setCountry(event.target.value)}
-          options={COUNTRIES.map((code) => ({ value: code, label: COUNTRY_NAMES[code] ?? code }))}
-        />
-        <TextField
-          label="City"
-          optional
-          value={city}
-          onChange={(event) => setCity(event.target.value)}
-        />
-        <TextField
-          label="Arrival date"
-          type="date"
-          optional
-          value={arrivedOn}
-          onChange={(event) => setArrivedOn(event.target.value)}
-        />
+        <Field>
+          <FieldLabel>Country</FieldLabel>
+          <NativeSelect value={active} onChange={(event) => setCountry(event.target.value)}>
+            <NativeSelectOption value="" disabled>
+              Choose a country
+            </NativeSelectOption>
+            {COUNTRIES.map((code) => ({ value: code, label: COUNTRY_NAMES[code] ?? code })).map(
+              (option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ),
+            )}
+          </NativeSelect>
+        </Field>
+        <Field>
+          <FieldLabel>
+            City<span className="font-normal text-muted"> (optional)</span>
+          </FieldLabel>
+          <Input value={city} onChange={(event) => setCity(event.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel>
+            Arrival date<span className="font-normal text-muted"> (optional)</span>
+          </FieldLabel>
+          <DatePicker
+            value={arrivedOn}
+            onValueChange={setArrivedOn}
+            clearable
+            fromYear={new Date().getFullYear() - 2}
+            toYear={new Date().getFullYear() + 3}
+          />
+        </Field>
       </div>
 
       <div className="mt-6">

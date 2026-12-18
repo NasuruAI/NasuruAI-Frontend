@@ -8,6 +8,7 @@
 import { Briefcase, FileSearch, MapPin, Plus } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import { Combobox, type ComboboxOption } from "@/components/shadcn/ui/combobox";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import {
@@ -23,7 +24,6 @@ import { Button } from "../Button";
 import { FactCard } from "../evidence/cards";
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 import { COUNTRY_NAMES } from "../Flag";
-import { Combobox, type ComboboxOption } from "../Select";
 import { factView, FactEditor, KIND_LABEL } from "../onboarding/facts";
 
 const ORDER = ["work", "education", "certification", "test_score", "language", "skill"];
@@ -66,11 +66,10 @@ function OccupationCard() {
       )}
       <div className="mt-3">
         <Combobox
-          label="Search for your occupation"
-          hideLabel
+          aria-label="Search for your occupation"
           placeholder="Search by job title…"
           value={searched}
-          onChange={(option) => {
+          onValueChange={(option) => {
             setSearched(option);
             if (option) {
               const [system, code] = option.value.split(":");

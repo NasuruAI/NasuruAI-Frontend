@@ -3,14 +3,15 @@
 import { useMutation } from "@tanstack/react-query";
 import { Compass } from "lucide-react";
 import { useState } from "react";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { EligibilityResult } from "@/lib/ai/onboarding";
 import { Button } from "../Button";
 import { ButtonLink } from "../Button";
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
-import { Select } from "../Select";
 import { ToolShell } from "./ToolShell";
 
 type EligibilityResponse = { country: string; results: EligibilityResult[] };
@@ -105,57 +106,82 @@ export function EligibilityToolView() {
   const form = (
     <form onSubmit={submit} className="space-y-5 rounded-r-md border border-line bg-surface p-5">
       <p className="text-body-s text-muted">{answered} of 7 answered</p>
-      <Select
-        label="Where do you want to go?"
-        options={COUNTRIES}
-        value={v.country}
-        onChange={(e) => set("country", e.target.value)}
-      />
-      <TextField
-        label="Your age"
-        type="number"
-        inputMode="numeric"
-        min={16}
-        max={100}
-        value={v.age ?? ""}
-        onChange={(e) => set("age", e.target.value)}
-      />
-      <Select
-        label="Highest education"
-        options={EDUCATION}
-        value={v.education ?? ""}
-        onChange={(e) => set("education", e.target.value)}
-      />
-      <TextField
-        label="Years of skilled work experience"
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={50}
-        value={v.work_years ?? ""}
-        onChange={(e) => set("work_years", e.target.value)}
-      />
-      <Select
-        label="English level"
-        options={ENGLISH}
-        value={v.english ?? ""}
-        onChange={(e) => set("english", e.target.value)}
-      />
-      <Select
-        label="Savings available"
-        options={SAVINGS}
-        value={v.savings_band ?? ""}
-        onChange={(e) => set("savings_band", e.target.value)}
-      />
-      <TextField
-        label="Dependants travelling with you"
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={20}
-        value={v.dependants ?? ""}
-        onChange={(e) => set("dependants", e.target.value)}
-      />
+      <Field>
+        <FieldLabel>Where do you want to go?</FieldLabel>
+        <NativeSelect value={v.country} onChange={(e) => set("country", e.target.value)}>
+          {COUNTRIES.map((option) => (
+            <NativeSelectOption key={option.value} value={option.value}>
+              {option.label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field>
+        <FieldLabel>Your age</FieldLabel>
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={16}
+          max={100}
+          value={v.age ?? ""}
+          onChange={(e) => set("age", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>Highest education</FieldLabel>
+        <NativeSelect value={v.education ?? ""} onChange={(e) => set("education", e.target.value)}>
+          {EDUCATION.map((option) => (
+            <NativeSelectOption key={option.value} value={option.value}>
+              {option.label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field>
+        <FieldLabel>Years of skilled work experience</FieldLabel>
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={50}
+          value={v.work_years ?? ""}
+          onChange={(e) => set("work_years", e.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel>English level</FieldLabel>
+        <NativeSelect value={v.english ?? ""} onChange={(e) => set("english", e.target.value)}>
+          {ENGLISH.map((option) => (
+            <NativeSelectOption key={option.value} value={option.value}>
+              {option.label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field>
+        <FieldLabel>Savings available</FieldLabel>
+        <NativeSelect
+          value={v.savings_band ?? ""}
+          onChange={(e) => set("savings_band", e.target.value)}
+        >
+          {SAVINGS.map((option) => (
+            <NativeSelectOption key={option.value} value={option.value}>
+              {option.label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field>
+        <FieldLabel>Dependants travelling with you</FieldLabel>
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={20}
+          value={v.dependants ?? ""}
+          onChange={(e) => set("dependants", e.target.value)}
+        />
+      </Field>
       <Button type="submit" loading={check.isPending} disabled={!v.country} className="w-full">
         Check my routes
       </Button>

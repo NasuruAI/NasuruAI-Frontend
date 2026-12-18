@@ -19,6 +19,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
   ADMISSIBILITY_STATUS,
@@ -31,7 +35,7 @@ import {
   useRequestHandoff,
 } from "@/lib/ai/study";
 import { Button } from "../Button";
-import { Checkbox } from "../choice";
+
 import { cx } from "../cx";
 
 import { CostBreakdown } from "../evidence/Money";
@@ -42,8 +46,7 @@ import { CheckList } from "../evidence/Trust";
 const PROGRAMME_PHOTO =
   "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=70";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextArea } from "../fields";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
+
 import { toast } from "sonner";
 
 type Tab = "overview" | "admissibility" | "cost" | "deadlines" | "apply" | "after";
@@ -104,18 +107,25 @@ function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose:
               <div className="max-h-48 overflow-y-auto rounded-r-md border border-line bg-sunken p-3 text-body-s whitespace-pre-line text-ink">
                 {disclosure.data?.text}
               </div>
-              <Checkbox
-                label="I've read this and agree to share my details with the agency for this programme."
-                checked={read}
-                onChange={setRead}
-              />
-              <TextArea
-                label="Anything you want them to know"
-                optional
-                rows={3}
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-              />
+              <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+                <Checkbox checked={read} onCheckedChange={(checked) => setRead(checked === true)} />
+                <FieldLabel className="text-body font-normal">
+                  {
+                    "I've read this and agree to share my details with the agency for this programme."
+                  }
+                </FieldLabel>
+              </Field>
+              <Field>
+                <FieldLabel>
+                  Anything you want them to know
+                  <span className="font-normal text-muted"> (optional)</span>
+                </FieldLabel>
+                <Textarea
+                  rows={3}
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                />
+              </Field>
             </>
           )}
         </div>

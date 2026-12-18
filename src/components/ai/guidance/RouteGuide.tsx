@@ -23,6 +23,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/shadcn/ui/sheet";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
 import { Button } from "../Button";
@@ -30,7 +32,6 @@ import { cx } from "../cx";
 
 import { SourceLine } from "../evidence/Source";
 import { InlineAlert, ProgressBar, Skeleton } from "../feedback";
-import { TextArea } from "../fields";
 
 export function ChecklistPanel({ code }: { code: string }) {
   const checklist = useChecklist(code);
@@ -188,14 +189,16 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
           <div className="flex-1 overflow-y-auto px-4 py-4">
             <div className="space-y-6">
               <form noValidate onSubmit={submit} className="space-y-3">
-                <TextArea
-                  label="Your question"
-                  rows={3}
-                  maxLength={500}
-                  value={question}
-                  error={error ?? undefined}
-                  onChange={(event) => setQuestion(event.target.value)}
-                />
+                <Field data-invalid={Boolean(error ?? undefined)}>
+                  <FieldLabel>Your question</FieldLabel>
+                  <Textarea
+                    rows={3}
+                    maxLength={500}
+                    value={question}
+                    onChange={(event) => setQuestion(event.target.value)}
+                  />
+                  <FieldError>{error ?? undefined}</FieldError>
+                </Field>
                 <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
                   Ask
                 </Button>

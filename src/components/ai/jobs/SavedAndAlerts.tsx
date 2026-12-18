@@ -2,6 +2,9 @@
 
 import { ArrowLeft, Bell, Bookmark, Search } from "lucide-react";
 import Link from "next/link";
+import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import {
   filterChips,
@@ -20,11 +23,9 @@ import {
 import { useMe } from "@/lib/ai/shell";
 import { Button } from "../Button";
 import { Pill } from "../Chip";
-import { Switch } from "../choice";
 import { JobCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { Select } from "../Select";
 import { SalaryText, SourceCredit } from "./parts";
 
 function Back() {
@@ -149,15 +150,15 @@ function SavedSearches({ enabled }: { enabled: boolean }) {
                 <p className="font-semibold text-ink">{search.name}</p>
                 <p className="text-body-s text-muted">{summary(search)}</p>
               </div>
-              <Switch
-                label={
-                  <>
-                    <span className="sr-only">{search.name}: </span>Alerts
-                  </>
-                }
-                checked={Boolean(search.alerts)}
-                onChange={(alerts) => update.mutate({ id: search.id, alerts })}
-              />
+              <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+                <FieldLabel className="text-body font-normal">
+                  <span className="sr-only">{search.name}: </span>Alerts
+                </FieldLabel>
+                <Switch
+                  checked={Boolean(search.alerts)}
+                  onCheckedChange={(alerts) => update.mutate({ id: search.id, alerts })}
+                />
+              </Field>
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={`/ai/jobs?search=${search.id}`}
@@ -216,25 +217,41 @@ export function JobAlertsView() {
           <h2 id="alert-settings" className="sr-only">
             Settings
           </h2>
-          <Switch
-            label="Send me job alerts"
-            checked={Boolean(data.enabled)}
-            onChange={(enabled) => update.mutate({ enabled })}
-          />
-          <Select
-            label="Only jobs with a fit of"
-            options={MIN_FIT}
-            value={String(data.min_fit ?? 70)}
-            disabled={!data.enabled}
-            onChange={(event) => update.mutate({ min_fit: Number(event.target.value) })}
-          />
-          <Select
-            label="At most, per digest"
-            options={MAX_JOBS}
-            value={String(data.max_jobs ?? 5)}
-            disabled={!data.enabled}
-            onChange={(event) => update.mutate({ max_jobs: Number(event.target.value) })}
-          />
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldLabel className="text-body font-normal">Send me job alerts</FieldLabel>
+            <Switch
+              checked={Boolean(data.enabled)}
+              onCheckedChange={(enabled) => update.mutate({ enabled })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel>Only jobs with a fit of</FieldLabel>
+            <NativeSelect
+              value={String(data.min_fit ?? 70)}
+              disabled={!data.enabled}
+              onChange={(event) => update.mutate({ min_fit: Number(event.target.value) })}
+            >
+              {MIN_FIT.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field>
+            <FieldLabel>At most, per digest</FieldLabel>
+            <NativeSelect
+              value={String(data.max_jobs ?? 5)}
+              disabled={!data.enabled}
+              onChange={(event) => update.mutate({ max_jobs: Number(event.target.value) })}
+            >
+              {MAX_JOBS.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
           <p className="text-body-s text-muted">
             Choose WhatsApp, push or email in{" "}
             <Link

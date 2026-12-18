@@ -23,6 +23,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/ui/input-group";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
@@ -49,15 +54,15 @@ import {
 import { useMe } from "@/lib/ai/shell";
 import { Button, ButtonLink } from "../Button";
 import { Chip } from "../Chip";
-import { Switch } from "../choice";
+
 import { cx } from "../cx";
 
 import { JobCard } from "../evidence/cards";
 import { CheckList, TrustMeter } from "../evidence/Trust";
 import { EmptyState, InlineAlert, Skeleton } from "../feedback";
-import { TextField } from "../fields";
+
 import { COUNTRY_NAMES } from "../Flag";
-import { Select } from "../Select";
+
 import { ContextPanel, useIsXl } from "../shell/ContextPanel";
 import { FitBreakdown, PrepareButton, SalaryText, SourceCredit } from "./parts";
 import { toast } from "sonner";
@@ -183,18 +188,21 @@ function SaveSearchDialog({
         </DialogHeader>
         <div className="space-y-3 pb-2">
           {error && <InlineAlert tone="danger" title={error} />}
-          <TextField
-            label="Name"
-            maxLength={80}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <Switch
-            label="Send me alerts for new jobs like these"
-            description="In your daily job digest. With any search alerting, the digest follows only those."
-            checked={alerts}
-            onChange={setAlerts}
-          />
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <Input maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldContent>
+              <FieldLabel className="text-body font-normal">
+                Send me alerts for new jobs like these
+              </FieldLabel>
+              <FieldDescription>
+                In your daily job digest. With any search alerting, the digest follows only those.
+              </FieldDescription>
+            </FieldContent>
+            <Switch checked={alerts} onCheckedChange={setAlerts} />
+          </Field>
         </div>
         <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
@@ -460,35 +468,49 @@ export function JobsView({
         }}
         className="space-y-3 rounded-r-md border border-line bg-surface p-4 shadow-e1"
       >
-        <TextField
-          ref={search}
-          label="Search job titles"
-          hideLabel
-          type="search"
-          placeholder="Search job titles, e.g. data analyst  ( / )"
-          leading={<Search aria-hidden className="size-4" />}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
+        <Field>
+          <FieldLabel className="sr-only">Search job titles</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <Search aria-hidden className="size-4" />
+            </InputGroupAddon>
+            <InputGroupInput
+              ref={search}
+              type="search"
+              placeholder="Search job titles, e.g. data analyst  ( / )"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </InputGroup>
+        </Field>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Switch
-            label="Remote only"
-            checked={filters.remote}
-            onChange={(remote) => update({ remote })}
-          />
-          <Switch
-            label="Include caution jobs"
-            description="Trust 40–59, shown with their warnings"
-            checked={filters.include_caution}
-            onChange={(include_caution) => update({ include_caution })}
-          />
-          <Select
-            label="Sort"
-            options={SORTS}
-            value={filters.sort}
-            onChange={(event) => update({ sort: event.target.value as JobFilters["sort"] })}
-            className="w-44"
-          />
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldLabel className="text-body font-normal">Remote only</FieldLabel>
+            <Switch checked={filters.remote} onCheckedChange={(remote) => update({ remote })} />
+          </Field>
+          <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+            <FieldContent>
+              <FieldLabel className="text-body font-normal">Include caution jobs</FieldLabel>
+              <FieldDescription>Trust 40–59, shown with their warnings</FieldDescription>
+            </FieldContent>
+            <Switch
+              checked={filters.include_caution}
+              onCheckedChange={(include_caution) => update({ include_caution })}
+            />
+          </Field>
+          <Field className="w-44">
+            <FieldLabel>Sort</FieldLabel>
+            <NativeSelect
+              value={filters.sort}
+              onChange={(event) => update({ sort: event.target.value as JobFilters["sort"] })}
+            >
+              {SORTS.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
         </div>
 
         {moreOpen && (
@@ -496,48 +518,82 @@ export function JobsView({
             id={panelId}
             className="grid gap-x-6 gap-y-3 border-t border-line pt-3 sm:grid-cols-2"
           >
-            <TextField
-              label="Places"
-              helper="A city or region. Separate several with commas."
-              value={placesDraft}
-              onChange={(event) => setPlacesDraft(event.target.value)}
-            />
-            <Select
-              label="Visa route"
-              helper="Jobs that meet the route's salary rule, where we check it."
-              options={[
-                { value: "", label: "Any route" },
-                ...(routes.data ?? []).map((route) => ({ value: route.code, label: route.name })),
-              ]}
-              value={filters.route}
-              onChange={(event) => update({ route: event.target.value })}
-            />
-            <Select
-              label="Posted"
-              options={POSTED_OPTIONS}
-              value={filters.posted_within ? String(filters.posted_within) : ""}
-              onChange={(event) =>
-                update({ posted_within: event.target.value ? Number(event.target.value) : null })
-              }
-            />
-            <Select
-              label="Sponsor evidence"
-              options={SPONSOR_OPTIONS}
-              value={filters.sponsor}
-              onChange={(event) => update({ sponsor: event.target.value as SponsorEvidence })}
-            />
-            <Switch
-              label="Meets the visa salary threshold"
-              description="The salary passed our threshold check"
-              checked={filters.meets_salary_threshold}
-              onChange={(meets_salary_threshold) => update({ meets_salary_threshold })}
-            />
-            <Switch
-              label="English-speaking jobs only"
-              description="Leaves out jobs that ask for German"
-              checked={filters.language === "english"}
-              onChange={(english) => update({ language: english ? "english" : "any" })}
-            />
+            <Field>
+              <FieldLabel>Places</FieldLabel>
+              <Input value={placesDraft} onChange={(event) => setPlacesDraft(event.target.value)} />
+              <FieldDescription>A city or region. Separate several with commas.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel>Visa route</FieldLabel>
+              <NativeSelect
+                value={filters.route}
+                onChange={(event) => update({ route: event.target.value })}
+              >
+                {[
+                  { value: "", label: "Any route" },
+                  ...(routes.data ?? []).map((route) => ({ value: route.code, label: route.name })),
+                ].map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <FieldDescription>
+                {"Jobs that meet the route's salary rule, where we check it."}
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel>Posted</FieldLabel>
+              <NativeSelect
+                value={filters.posted_within ? String(filters.posted_within) : ""}
+                onChange={(event) =>
+                  update({ posted_within: event.target.value ? Number(event.target.value) : null })
+                }
+              >
+                {POSTED_OPTIONS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field>
+              <FieldLabel>Sponsor evidence</FieldLabel>
+              <NativeSelect
+                value={filters.sponsor}
+                onChange={(event) => update({ sponsor: event.target.value as SponsorEvidence })}
+              >
+                {SPONSOR_OPTIONS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">
+                  Meets the visa salary threshold
+                </FieldLabel>
+                <FieldDescription>The salary passed our threshold check</FieldDescription>
+              </FieldContent>
+              <Switch
+                checked={filters.meets_salary_threshold}
+                onCheckedChange={(meets_salary_threshold) => update({ meets_salary_threshold })}
+              />
+            </Field>
+            <Field orientation="horizontal" className="min-h-11 justify-between gap-4 py-2">
+              <FieldContent>
+                <FieldLabel className="text-body font-normal">
+                  English-speaking jobs only
+                </FieldLabel>
+                <FieldDescription>Leaves out jobs that ask for German</FieldDescription>
+              </FieldContent>
+              <Switch
+                checked={filters.language === "english"}
+                onCheckedChange={(english) => update({ language: english ? "english" : "any" })}
+              />
+            </Field>
           </div>
         )}
 

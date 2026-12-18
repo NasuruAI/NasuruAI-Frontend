@@ -15,15 +15,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ApiError } from "@/lib/api";
 import { countries } from "@/lib/ai/countries";
 import { type FactKind, type ProfileFact, useAddFact, useFactAction } from "@/lib/ai/onboarding";
 import { Button } from "../Button";
-import { Checkbox } from "../choice";
 
 import { InlineAlert } from "../feedback";
-import { TextField } from "../fields";
-import { Select } from "../Select";
 
 type Data = Record<string, unknown>;
 
@@ -289,16 +290,25 @@ export function FactEditor({
         <form id="fact-editor" noValidate onSubmit={save} className="space-y-4">
           {error && <InlineAlert tone="danger" title={error} />}
           {!fact && (
-            <Select
-              label="What is it?"
-              options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))}
-              value={kind}
-              onChange={(event) => {
-                setKind(event.target.value as FactKind);
-                setData({});
-                setMissing([]);
-              }}
-            />
+            <Field>
+              <FieldLabel>What is it?</FieldLabel>
+              <NativeSelect
+                value={kind}
+                onChange={(event) => {
+                  setKind(event.target.value as FactKind);
+                  setData({});
+                  setMissing([]);
+                }}
+              >
+                {Object.entries(KIND_LABEL)
+                  .map(([value, label]) => ({ value, label }))
+                  .map((option) => (
+                    <NativeSelectOption key={option.value} value={option.value}>
+                      {option.label}
+                    </NativeSelectOption>
+                  ))}
+              </NativeSelect>
+            </Field>
           )}
           {fields.map((field) => {
             const value = data[field.key];
@@ -309,54 +319,80 @@ export function FactEditor({
               : undefined;
             if (field.kind === "check") {
               return (
-                <Checkbox
+                <Field
                   key={field.key}
-                  label={field.label}
-                  checked={Boolean(value)}
-                  onChange={set}
-                />
+                  orientation="horizontal"
+                  className="min-h-11 items-start py-2.5"
+                >
+                  <Checkbox
+                    checked={Boolean(value)}
+                    onCheckedChange={(checked) => set(checked === true)}
+                  />
+                  <FieldLabel className="text-body font-normal">{field.label}</FieldLabel>
+                </Field>
               );
             }
             if (field.kind === "country") {
               return (
-                <Select
-                  key={field.key}
-                  label={field.label}
-                  optional
-                  options={[
-                    { value: "", label: "Not given" },
-                    ...list.map((c) => ({ value: c.code, label: c.name })),
-                  ]}
-                  value={str(value) ?? ""}
-                  onChange={(event) => set(event.target.value)}
-                />
+                <Field key={field.key}>
+                  <FieldLabel>
+                    {field.label}
+                    <span className="font-normal text-muted"> (optional)</span>
+                  </FieldLabel>
+                  <NativeSelect
+                    value={str(value) ?? ""}
+                    onChange={(event) => set(event.target.value)}
+                  >
+                    {[
+                      { value: "", label: "Not given" },
+                      ...list.map((c) => ({ value: c.code, label: c.name })),
+                    ].map((option) => (
+                      <NativeSelectOption key={option.value} value={option.value}>
+                        {option.label}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                </Field>
               );
             }
             if (field.kind === "select") {
               return (
-                <Select
-                  key={field.key}
-                  label={field.label}
-                  placeholder="Choose"
-                  options={field.options}
-                  value={str(value) ?? ""}
-                  error={fieldError}
-                  onChange={(event) => set(event.target.value)}
-                />
+                <Field key={field.key} data-invalid={Boolean(fieldError)}>
+                  <FieldLabel>{field.label}</FieldLabel>
+                  <NativeSelect
+                    value={str(value) ?? ""}
+                    onChange={(event) => set(event.target.value)}
+                  >
+                    <NativeSelectOption value="" disabled>
+                      Choose
+                    </NativeSelectOption>
+                    {field.options.map((option) => (
+                      <NativeSelectOption key={option.value} value={option.value}>
+                        {option.label}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                  <FieldError>{fieldError}</FieldError>
+                </Field>
               );
             }
             if (field.key === "end" && data.current) return null;
             return (
-              <TextField
-                key={field.key}
-                label={field.label}
-                type={field.kind === "month" ? "month" : "text"}
-                optional={!field.required}
-                helper={field.helper ?? (field.kind === "month" ? "Month and year" : undefined)}
-                value={str(value) ?? ""}
-                error={fieldError}
-                onChange={(event) => set(event.target.value)}
-              />
+              <Field key={field.key} data-invalid={Boolean(fieldError)}>
+                <FieldLabel>
+                  {field.label}
+                  {!field.required && <span className="font-normal text-muted"> (optional)</span>}
+                </FieldLabel>
+                <Input
+                  type={field.kind === "month" ? "month" : "text"}
+                  value={str(value) ?? ""}
+                  onChange={(event) => set(event.target.value)}
+                />
+                <FieldError>{fieldError}</FieldError>
+                <FieldDescription>
+                  {field.helper ?? (field.kind === "month" ? "Month and year" : undefined)}
+                </FieldDescription>
+              </Field>
             );
           })}
         </form>
