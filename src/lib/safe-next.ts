@@ -3,7 +3,7 @@
  * accepted: anything else (`https://evil.example`, `//evil.example`,
  * `/\evil.example`) would make the login page an open redirect.
  */
-export function safeNext(raw: string | null | undefined, fallback = "/dashboard"): string {
+export function safeNext(raw: string | null | undefined, fallback = "/ai"): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\"))
     return fallback;
   try {

@@ -189,8 +189,8 @@ export function EmailSignUp({ onSignedIn }: { onSignedIn: (result: SignedIn) => 
         <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
           <Checkbox checked={terms} onCheckedChange={(checked) => setTerms(checked === true)} />
           <FieldLabel className="text-body font-normal">
-            I agree to the <TextLink href="/terms">terms</TextLink> and the{" "}
-            <TextLink href="/privacy">privacy policy</TextLink>
+            I agree to the <TextLink href="/ai/terms">terms</TextLink> and the{" "}
+            <TextLink href="/ai/privacy">privacy policy</TextLink>
           </FieldLabel>
         </Field>
         {first(fieldErrors, "accept_terms") && (

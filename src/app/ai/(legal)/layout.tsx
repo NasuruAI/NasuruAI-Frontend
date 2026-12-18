@@ -12,7 +12,7 @@ import Link from "next/link";
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl px-6 py-12 sm:py-16">
-      <Link href="/" className="text-sm text-muted hover:text-ink">
+      <Link href="/ai" className="text-sm text-muted hover:text-ink">
         ← Nasuru
       </Link>
 
@@ -20,16 +20,16 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
 
       <footer className="mt-16 border-t border-line pt-8 text-sm text-subtle">
         <nav aria-label="Policies" className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/privacy" className="hover:underline">
+          <Link href="/ai/privacy" className="hover:underline">
             Privacy policy
           </Link>
-          <Link href="/terms" className="hover:underline">
+          <Link href="/ai/terms" className="hover:underline">
             Terms of service
           </Link>
-          <Link href="/refund-policy" className="hover:underline">
+          <Link href="/ai/refund-policy" className="hover:underline">
             Refund policy
           </Link>
-          <Link href="/contact" className="hover:underline">
+          <Link href="/ai/contact" className="hover:underline">
             Contact
           </Link>
         </nav>

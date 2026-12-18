@@ -81,7 +81,7 @@ export default async function RefundPolicyPage() {
       <Clause heading="How to ask for a refund">
         <p>
           Write to us through the{" "}
-          <Link href="/contact" className="underline underline-offset-2">
+          <Link href="/ai/contact" className="underline underline-offset-2">
             contact page
           </Link>{" "}
           with the email address on your account and the payment reference. We will acknowledge

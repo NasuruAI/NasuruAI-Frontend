@@ -10,7 +10,6 @@
 import { ArrowRight, ChevronRight, ChevronsUpDown, Crown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { buttonClasses } from "@/components/ui/buttonStyles";
 import {
   Collapsible,
   CollapsibleContent,
@@ -29,7 +28,8 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/shadcn/ui/sidebar";
-import { BrandLockup } from "@/components/ui/Brand";
+import { buttonVariants } from "@/components/shadcn/ui/button";
+import { BrandLockup } from "@/components/ai/Brand";
 import { isActive, NAV_MODULES } from "./nav";
 
 /**
@@ -129,7 +129,10 @@ export function AppSidebar({
           <p className="mt-0.5 text-xs leading-snug text-brand-gold-deep">
             Get exclusive perks and better deals.
           </p>
-          <Link href="/ai/billing" className={buttonClasses("gold", "sm", "mt-3 w-full")}>
+          <Link
+            href="/ai/billing"
+            className={buttonVariants({ variant: "gold", size: "sm", className: "mt-3 w-full" })}
+          >
             Upgrade Now
             <ArrowRight aria-hidden className="size-4" />
           </Link>

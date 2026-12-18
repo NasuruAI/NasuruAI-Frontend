@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/shadcn/ui/badge";
 import { Alert, AlertAction, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
-import { Button } from "@/components/shadcn/ui/button";
+import { Button, buttonVariants } from "@/components/shadcn/ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Award, GraduationCap, SlidersHorizontal, X } from "lucide-react";
@@ -31,7 +31,6 @@ import {
   useMyGrade,
   useProgrammes,
 } from "@/lib/ai/study";
-import { buttonClasses } from "@/components/ui/buttonStyles";
 import { COUNTRY_NAMES } from "../Flag";
 import { ProgrammeCard } from "../evidence/cards";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
@@ -153,7 +152,10 @@ export function ProgrammeSearchView() {
               Ranked by total cost after scholarships, not by who pays us.
             </p>
           </div>
-          <Link href="/ai/study/scholarships" className={buttonClasses("gold", "sm", "shrink-0")}>
+          <Link
+            href="/ai/study/scholarships"
+            className={buttonVariants({ variant: "gold", size: "sm", className: "shrink-0" })}
+          >
             <Award aria-hidden className="size-4" />
             Scholarships
           </Link>

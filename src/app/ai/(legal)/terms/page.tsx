@@ -70,7 +70,7 @@ export default async function TermsPage() {
         <p>
           You can change your mind: a full refund is available within {REFUND.coolingOffDays} days
           of paying, provided we have not yet reviewed one of your documents. The{" "}
-          <Link href="/refund-policy" className="underline underline-offset-2">
+          <Link href="/ai/refund-policy" className="underline underline-offset-2">
             refund policy
           </Link>{" "}
           sets out every case in full.
@@ -117,7 +117,7 @@ export default async function TermsPage() {
       <Clause heading="Ending your account">
         <p>
           You can ask us to close your account at any time through the{" "}
-          <Link href="/contact" className="underline underline-offset-2">
+          <Link href="/ai/contact" className="underline underline-offset-2">
             contact page
           </Link>
           . We may suspend an account that breaches these terms, and will tell you why.

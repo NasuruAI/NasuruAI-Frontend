@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Clause, LegalDocument, NeedsSignOff, Points } from "@/components/legal";
-import { ScrollableX } from "@/components/ui";
 import {
   COMPANY,
   DATA_PROTECTION,
@@ -144,7 +143,8 @@ export default function PrivacyPage() {
           These companies handle data on our behalf. They may only use it to provide the service to
           us, never for their own purposes.
         </p>
-        <ScrollableX label="Sub-processors">
+        {/* Focusable so keyboard users can scroll the table sideways. */}
+        <div tabIndex={0} role="region" aria-label="Sub-processors" className="overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left text-sm">
             <thead>
               <tr className="border-b border-line">
@@ -169,7 +169,7 @@ export default function PrivacyPage() {
               ))}
             </tbody>
           </table>
-        </ScrollableX>
+        </div>
         {SUB_PROCESSORS.some((p) => isPending(p.name) || isPending(p.location)) && (
           <NeedsSignOff>
             Rows marked PENDING are deployment choices that have not been made. Naming the wrong
@@ -202,7 +202,7 @@ export default function PrivacyPage() {
             {DATA_PROTECTION.contactEmail}
           </a>{" "}
           or use the{" "}
-          <Link href="/contact" className="underline underline-offset-2">
+          <Link href="/ai/contact" className="underline underline-offset-2">
             contact page
           </Link>
           . We will respond within {DATA_PROTECTION.responseDays} days.

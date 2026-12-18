@@ -14,13 +14,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, useEffect } from "react";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
-import { BrandLockup } from "@/components/ui/Brand";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import {
-  CommandPalette,
-  type PaletteResult,
-  useCommandPalette,
-} from "@/components/staff/CommandPalette";
+import { BrandLockup } from "@/components/ai/Brand";
+import { ThemeToggle } from "@/components/ai/ThemeToggle";
+import { CommandPalette, type PaletteResult, useCommandPalette } from "./CommandPalette";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
