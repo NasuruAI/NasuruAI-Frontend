@@ -15,10 +15,13 @@ import { ArrowLeft, ExternalLink, FileText, Link2, Sparkles } from "lucide-react
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { isBuilding, type PackSummary, usePackFromUrl, usePacks } from "@/lib/ai/packs";
+import { applyServerErrors, rules, useZodForm } from "@/lib/forms";
 import { PageHeader } from "../PageHeader";
 import { formatDate } from "../evidence/format";
 
@@ -119,34 +122,30 @@ const WHY: Record<string, { title: string; tone: "info" | "warning" }> = {
   failed_checks: { title: "This job didn't pass our checks", tone: "warning" },
 };
 
+const linkSchema = z.object({ url: rules.required("Paste the job's link first.") });
+
 /** /ai/packs/new (web.md §8.2): paste any job link. */
 export function NewPackView() {
   const router = useRouter();
   const fromUrl = usePackFromUrl();
-  const [url, setUrl] = useState("");
+  const form = useZodForm(linkSchema, { url: "" });
   const [problem, setProblem] = useState<ApiError | null>(null);
   const [tried, setTried] = useState("");
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    const link = url.trim();
-    if (!link) {
-      setProblem(
-        new ApiError("Paste the job's link first.", 400, { url: ["Paste the job's link first."] }),
-      );
-      return;
-    }
+  const submit = form.handleSubmit(({ url: link }) => {
     setProblem(null);
+    // The API accepts a bare domain and adds https:// itself.
     setTried(link.includes("://") ? link : `https://${link}`);
-    fromUrl.mutate(link, {
-      onSuccess: (pack) => router.push(`/ai/packs/${pack.id}`),
-      onError: (err) =>
-        setProblem(err instanceof ApiError ? err : new ApiError("That didn't work. Try again.", 0)),
-    });
-  }
+    return fromUrl.mutateAsync(link).then(
+      (pack) => router.push(`/ai/packs/${pack.id}`),
+      (err: unknown) => {
+        if (applyServerErrors(form, err)) return;
+        setProblem(err instanceof ApiError ? err : new ApiError("That didn't work. Try again.", 0));
+      },
+    );
+  });
 
   const why = problem?.code ? WHY[problem.code] : undefined;
-  const fieldError = problem?.fieldErrors?.url?.[0];
 
   return (
     <>
@@ -163,25 +162,30 @@ export function NewPackView() {
       </p>
 
       <form noValidate onSubmit={submit} className="max-w-2xl space-y-4">
-        <Field data-invalid={Boolean(fieldError)}>
-          <FieldLabel>Job link</FieldLabel>
-          <Input
-            type="url"
-            inputMode="url"
-            autoComplete="url"
-            placeholder="https://boards.greenhouse.io/…"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-          />
-          <FieldError>{fieldError}</FieldError>
-        </Field>
+        <Controller
+          control={form.control}
+          name="url"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Job link</FieldLabel>
+              <Input
+                type="url"
+                inputMode="url"
+                autoComplete="url"
+                placeholder="https://boards.greenhouse.io/…"
+                {...field}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
         <Button type="submit" size="lg" loading={fromUrl.isPending}>
           <Sparkles aria-hidden className="size-4" />
           Prepare answers
         </Button>
       </form>
 
-      {problem && !fieldError && (
+      {problem && (
         <div className="mt-6 max-w-2xl">
           {problem.status === 402 ? (
             <Alert variant="warning">

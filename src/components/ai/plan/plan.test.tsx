@@ -203,7 +203,7 @@ describe("RequirementCard", () => {
 });
 
 describe("ConfirmRequirementDialog", () => {
-  it("a self-confirmation passes 'self' and the note", () => {
+  it("a self-confirmation passes 'self' and the note", async () => {
     const onConfirm = vi.fn();
     wrap(
       <ConfirmRequirementDialog open todo={todo("a")} onClose={vi.fn()} onConfirm={onConfirm} />,
@@ -213,11 +213,13 @@ describe("ConfirmRequirementDialog", () => {
       target: { value: "Degree from 2024" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Confirm I have this/ }));
-    expect(onConfirm).toHaveBeenCalledWith({
-      confirmedVia: "self",
-      evidenceDocumentId: null,
-      evidenceNote: "Degree from 2024",
-    });
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith({
+        confirmedVia: "self",
+        evidenceDocumentId: null,
+        evidenceNote: "Degree from 2024",
+      }),
+    );
   });
 
   it("won't confirm with a document until one is chosen (forcing step)", async () => {

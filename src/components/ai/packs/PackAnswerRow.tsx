@@ -16,8 +16,16 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
 import { Textarea } from "@/components/shadcn/ui/textarea";
-import { counterTone, Field, FieldCounter, FieldLabel } from "@/components/shadcn/ui/field";
+import {
+  counterTone,
+  Field,
+  FieldCounter,
+  FieldError,
+  FieldLabel,
+} from "@/components/shadcn/ui/field";
 import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
@@ -28,6 +36,7 @@ import {
   useMakeDocument,
   useRegenerate,
 } from "@/lib/ai/packs";
+import { useZodForm } from "@/lib/forms";
 import { cx } from "../cx";
 import { COPIED_MS } from "../evidence/AnswerRow";
 
@@ -254,45 +263,15 @@ export function PackAnswerRow({
       </header>
 
       {editing ? (
-        <form
-          className="mt-3 space-y-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            save(text);
-          }}
-        >
-          <Field data-invalid={Boolean(limit && text.length > limit)}>
-            <div className="flex items-baseline justify-between gap-3">
-              <FieldLabel className="sr-only">Your answer to {answer.field.label}</FieldLabel>
-              {limit ? <FieldCounter length={text.length} max={limit} className="ml-auto" /> : null}
-            </div>
-            <Textarea
-              rows={limit && limit <= 255 ? 2 : 6}
-              value={text}
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just chose Edit
-              autoFocus
-              onChange={(event) => setText(event.target.value)}
-            />
-          </Field>
-          {error && (
-            <p role="alert" className="text-body-s text-danger">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              loading={edit.isPending}
-              disabled={Boolean(limit && text.length > limit)}
-            >
-              Save
-            </Button>
-            <Button type="button" size="sm" variant="tertiary" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
+        <AnswerEditor
+          label={answer.field.label}
+          limit={limit}
+          initial={text}
+          pending={edit.isPending}
+          error={error}
+          onSave={save}
+          onCancel={() => setEditing(false)}
+        />
       ) : answer.kind === "upload" ? (
         <>
           <p className="mt-2 text-body text-ink">{answer.guidance}</p>
@@ -444,5 +423,73 @@ export function PackAnswerRow({
         </p>
       )}
     </article>
+  );
+}
+
+/** Editing one answer in place, held to the form field's own length limit. */
+function AnswerEditor({
+  label,
+  limit,
+  initial,
+  pending,
+  error,
+  onSave,
+  onCancel,
+}: {
+  label: string;
+  limit: number | undefined;
+  initial: string;
+  pending: boolean;
+  error: string | null;
+  onSave: (value: string) => void;
+  onCancel: () => void;
+}) {
+  const schema = z.object({
+    value: limit
+      ? z.string().max(limit, { error: `The form allows ${limit} characters at most.` })
+      : z.string(),
+  });
+  const form = useZodForm(schema, { value: initial });
+  const length = useWatch({ control: form.control, name: "value" }).length;
+
+  return (
+    <form
+      noValidate
+      className="mt-3 space-y-2"
+      onSubmit={form.handleSubmit(({ value }) => onSave(value))}
+    >
+      <Controller
+        control={form.control}
+        name="value"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid || Boolean(limit && length > limit)}>
+            <div className="flex items-baseline justify-between gap-3">
+              <FieldLabel className="sr-only">Your answer to {label}</FieldLabel>
+              {limit ? <FieldCounter length={length} max={limit} className="ml-auto" /> : null}
+            </div>
+            <Textarea
+              rows={limit && limit <= 255 ? 2 : 6}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- the person just chose Edit
+              autoFocus
+              {...field}
+            />
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )}
+      />
+      {error && (
+        <p role="alert" className="text-body-s text-danger">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" loading={pending}>
+          Save
+        </Button>
+        <Button type="button" size="sm" variant="tertiary" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }

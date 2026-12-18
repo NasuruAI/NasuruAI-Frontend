@@ -365,7 +365,7 @@ describe("JobsView", () => {
 });
 
 describe("ReportDialog", () => {
-  it("reports anonymously by default", () => {
+  it("reports anonymously by default", async () => {
     const onSubmit = vi.fn();
     render(
       wrap(
@@ -384,6 +384,7 @@ describe("ReportDialog", () => {
       target: { value: " Asked for a fee " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit).toHaveBeenCalledWith({
       details: "Asked for a fee",
       anonymous: true,

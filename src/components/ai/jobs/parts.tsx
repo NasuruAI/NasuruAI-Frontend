@@ -11,7 +11,9 @@ import { Button, type ButtonProps } from "@/components/shadcn/ui/button";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +23,13 @@ import {
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/shadcn/ui/field";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import {
@@ -33,6 +41,7 @@ import {
   useRequestPack,
 } from "@/lib/ai/jobs";
 
+import { useZodForm } from "@/lib/forms";
 import { cx } from "../cx";
 
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
@@ -185,6 +194,12 @@ export function PrepareButton({
   );
 }
 
+const reportSchema = z.object({
+  details: z.string().trim().max(5000, { error: "Keep it under 5,000 characters." }),
+  anonymous: z.boolean(),
+  consent_to_publish: z.boolean(),
+});
+
 /** Report a job or an offer as a scam (US-205). Anonymous by default. */
 export function ReportDialog({
   open,
@@ -203,9 +218,12 @@ export function ReportDialog({
   done: boolean;
   error: string | null;
 }) {
-  const [details, setDetails] = useState("");
-  const [anonymous, setAnonymous] = useState(true);
-  const [publish, setPublish] = useState(false);
+  const form = useZodForm(reportSchema, {
+    details: "",
+    anonymous: true,
+    consent_to_publish: false,
+  });
+  const formId = useId();
 
   return (
     <Dialog
@@ -229,47 +247,68 @@ export function ReportDialog({
             look into it.
           </p>
         ) : (
-          <div className="space-y-4">
+          <form
+            id={formId}
+            noValidate
+            onSubmit={form.handleSubmit((values) => onSubmit(values))}
+            className="space-y-4"
+          >
             {error && <ErrorToast title={error} />}
-            <Field>
-              <FieldLabel>
-                What happened?<span className="font-normal text-muted"> (optional)</span>
-              </FieldLabel>
-              <Textarea
-                rows={3}
-                maxLength={5000}
-                value={details}
-                onChange={(event) => setDetails(event.target.value)}
-              />
-              <FieldDescription>
-                {"For example: they asked for a fee, or the email doesn't match the company."}
-              </FieldDescription>
-            </Field>
-            <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
-              <Checkbox
-                checked={anonymous}
-                onCheckedChange={(checked) => setAnonymous(checked === true)}
-              />
-              <FieldContent>
-                <FieldLabel className="text-body font-normal">Report anonymously</FieldLabel>
-                <FieldDescription>Staff see the report, not who sent it.</FieldDescription>
-              </FieldContent>
-            </Field>
-            <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
-              <Checkbox
-                checked={publish}
-                onCheckedChange={(checked) => setPublish(checked === true)}
-              />
-              <FieldContent>
-                <FieldLabel className="text-body font-normal">
-                  Add it to the public scam list once confirmed
-                </FieldLabel>
-                <FieldDescription>
-                  {"Only the company's details are published, never yours."}
-                </FieldDescription>
-              </FieldContent>
-            </Field>
-          </div>
+            <Controller
+              control={form.control}
+              name="details"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel>
+                    What happened?<span className="font-normal text-muted"> (optional)</span>
+                  </FieldLabel>
+                  <Textarea rows={3} maxLength={5000} {...field} />
+                  <FieldError errors={[fieldState.error]} />
+                  <FieldDescription>
+                    {"For example: they asked for a fee, or the email doesn't match the company."}
+                  </FieldDescription>
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="anonymous"
+              render={({ field }) => (
+                <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+                  <Checkbox
+                    ref={field.ref}
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                  />
+                  <FieldContent>
+                    <FieldLabel className="text-body font-normal">Report anonymously</FieldLabel>
+                    <FieldDescription>Staff see the report, not who sent it.</FieldDescription>
+                  </FieldContent>
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="consent_to_publish"
+              render={({ field }) => (
+                <Field orientation="horizontal" className="min-h-11 items-start py-2.5">
+                  <Checkbox
+                    ref={field.ref}
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                  />
+                  <FieldContent>
+                    <FieldLabel className="text-body font-normal">
+                      Add it to the public scam list once confirmed
+                    </FieldLabel>
+                    <FieldDescription>
+                      {"Only the company's details are published, never yours."}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              )}
+            />
+          </form>
         )}
         <DialogFooter>
           {done ? (
@@ -279,13 +318,7 @@ export function ReportDialog({
               <Button variant="outline" onClick={onClose}>
                 Cancel
               </Button>
-              <Button
-                variant="destructive"
-                loading={pending}
-                onClick={() =>
-                  onSubmit({ details: details.trim(), anonymous, consent_to_publish: publish })
-                }
-              >
+              <Button type="submit" form={formId} variant="destructive" loading={pending}>
                 Send report
               </Button>
             </>

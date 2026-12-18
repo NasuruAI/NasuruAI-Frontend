@@ -6,12 +6,14 @@ import { Button } from "@/components/shadcn/ui/button";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useMutation } from "@tanstack/react-query";
 import { Compass } from "lucide-react";
-import { useState } from "react";
-import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Controller, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { EligibilityResult } from "@/lib/ai/onboarding";
+import { useZodForm } from "@/lib/forms";
 import { StatusPill, type StatusKind } from "../evidence/Status";
 import { ToolShell } from "./ToolShell";
 
@@ -72,117 +74,109 @@ function useEligibilityTool() {
   });
 }
 
+/** A blank answer is fine; a typed one must be a whole number in range. */
+const count = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (raw) =>
+        raw === "" || (Number.isInteger(Number(raw)) && Number(raw) >= min && Number(raw) <= max),
+      {
+        error: `Enter a whole number from ${min} to ${max}.`,
+      },
+    );
+
+const eligibilitySchema = z.object({
+  country: z.string().min(1, { error: "Choose where you want to go." }),
+  age: count(16, 100),
+  education: z.string(),
+  work_years: count(0, 50),
+  english: z.string(),
+  savings_band: z.string(),
+  dependants: count(0, 20),
+});
+type EligibilityValues = z.infer<typeof eligibilitySchema>;
+type NumberKey = "age" | "work_years" | "dependants";
+type SelectKey = "country" | "education" | "english" | "savings_band";
+
+const BLANK: EligibilityValues = {
+  country: "",
+  age: "",
+  education: "",
+  work_years: "",
+  english: "",
+  savings_band: "",
+  dependants: "",
+};
+
 export function EligibilityToolView() {
   const check = useEligibilityTool();
-  const [v, setV] = useState<Record<string, string>>({ country: "" });
+  const answers = useZodForm(eligibilitySchema, BLANK);
+  const v = useWatch({ control: answers.control });
+  const answered = Object.values(v).filter(Boolean).length;
 
-  function set(key: string, value: string) {
-    setV((current) => ({ ...current, [key]: value }));
-  }
-
-  const answered = [
-    "country",
-    "age",
-    "education",
-    "work_years",
-    "english",
-    "savings_band",
-    "dependants",
-  ].filter((k) => v[k]).length;
-
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    const body: Record<string, unknown> = { country: v.country };
-    if (v.age) body.age = Number(v.age);
-    if (v.education) body.education = v.education;
-    if (v.work_years) body.work_years = Number(v.work_years);
-    if (v.english) body.english = v.english;
-    if (v.savings_band) body.savings_band = v.savings_band;
-    if (v.dependants) body.dependants = Number(v.dependants);
+  const submit = answers.handleSubmit((values) => {
+    const body: Record<string, unknown> = { country: values.country };
+    if (values.age) body.age = Number(values.age);
+    if (values.education) body.education = values.education;
+    if (values.work_years) body.work_years = Number(values.work_years);
+    if (values.english) body.english = values.english;
+    if (values.savings_band) body.savings_band = values.savings_band;
+    if (values.dependants) body.dependants = Number(values.dependants);
     check.mutate(body);
-  }
+  });
+
+  const select = (name: SelectKey, label: string, options: { value: string; label: string }[]) => (
+    <Controller
+      control={answers.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid}>
+          <FieldLabel>{label}</FieldLabel>
+          <NativeSelect {...field}>
+            {options.map((option) => (
+              <NativeSelectOption key={option.value} value={option.value}>
+                {option.label}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <FieldError errors={[fieldState.error]} />
+        </Field>
+      )}
+    />
+  );
+
+  const number = (name: NumberKey, label: string, min: number, max: number) => (
+    <Controller
+      control={answers.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid}>
+          <FieldLabel>{label}</FieldLabel>
+          <Input type="number" inputMode="numeric" min={min} max={max} {...field} />
+          <FieldError errors={[fieldState.error]} />
+        </Field>
+      )}
+    />
+  );
 
   const results = check.data?.results ?? [];
 
   const form = (
-    <form onSubmit={submit} className="space-y-5 rounded-r-md border border-line bg-surface p-5">
+    <form
+      noValidate
+      onSubmit={submit}
+      className="space-y-5 rounded-r-md border border-line bg-surface p-5"
+    >
       <p className="text-body-s text-muted">{answered} of 7 answered</p>
-      <Field>
-        <FieldLabel>Where do you want to go?</FieldLabel>
-        <NativeSelect value={v.country} onChange={(e) => set("country", e.target.value)}>
-          {COUNTRIES.map((option) => (
-            <NativeSelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <FieldLabel>Your age</FieldLabel>
-        <Input
-          type="number"
-          inputMode="numeric"
-          min={16}
-          max={100}
-          value={v.age ?? ""}
-          onChange={(e) => set("age", e.target.value)}
-        />
-      </Field>
-      <Field>
-        <FieldLabel>Highest education</FieldLabel>
-        <NativeSelect value={v.education ?? ""} onChange={(e) => set("education", e.target.value)}>
-          {EDUCATION.map((option) => (
-            <NativeSelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <FieldLabel>Years of skilled work experience</FieldLabel>
-        <Input
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={50}
-          value={v.work_years ?? ""}
-          onChange={(e) => set("work_years", e.target.value)}
-        />
-      </Field>
-      <Field>
-        <FieldLabel>English level</FieldLabel>
-        <NativeSelect value={v.english ?? ""} onChange={(e) => set("english", e.target.value)}>
-          {ENGLISH.map((option) => (
-            <NativeSelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <FieldLabel>Savings available</FieldLabel>
-        <NativeSelect
-          value={v.savings_band ?? ""}
-          onChange={(e) => set("savings_band", e.target.value)}
-        >
-          {SAVINGS.map((option) => (
-            <NativeSelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <FieldLabel>Dependants travelling with you</FieldLabel>
-        <Input
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={20}
-          value={v.dependants ?? ""}
-          onChange={(e) => set("dependants", e.target.value)}
-        />
-      </Field>
+      {select("country", "Where do you want to go?", COUNTRIES)}
+      {number("age", "Your age", 16, 100)}
+      {select("education", "Highest education", EDUCATION)}
+      {number("work_years", "Years of skilled work experience", 0, 50)}
+      {select("english", "English level", ENGLISH)}
+      {select("savings_band", "Savings available", SAVINGS)}
+      {number("dependants", "Dependants travelling with you", 0, 20)}
       <Button type="submit" loading={check.isPending} disabled={!v.country} className="w-full">
         Check my routes
       </Button>

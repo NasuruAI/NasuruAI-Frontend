@@ -7,6 +7,8 @@ import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/sh
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check, Copy, Gift } from "lucide-react";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -14,10 +16,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
-import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { useReferrals, useRequestPayout } from "@/lib/ai/referrals";
+import { applyServerErrors, rules, useZodForm } from "@/lib/forms";
 import { PageHeader } from "../PageHeader";
 import { cx } from "../cx";
 
@@ -43,26 +46,33 @@ const EVENT_LABEL: Record<string, string> = {
   enrolled: "enrolled",
 };
 
+const payoutSchema = z.object({
+  bank_name: rules.required("Enter your bank."),
+  account_number: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, { error: "Enter the 10-digit account number (NUBAN)." }),
+  account_name: rules.required("Enter the name on the account."),
+});
+
 function PayoutDialog({ onClose }: { onClose: () => void }) {
   const payout = useRequestPayout();
-  const [form, setForm] = useState({ bank_name: "", account_number: "", account_name: "" });
-  const [error, setError] = useState<string | null>(null);
+  const form = useZodForm(payoutSchema, { bank_name: "", account_number: "", account_name: "" });
+  const rootError = form.formState.errors.root?.message;
 
-  function submit() {
-    setError(null);
-    payout.mutate(form, {
-      onSuccess: () => {
+  const submit = form.handleSubmit((values) =>
+    payout.mutateAsync(values).then(
+      () => {
         onClose();
         toast("Payout requested.");
       },
-      onError: (err) =>
-        setError(
-          err instanceof ApiError
-            ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message)
-            : "We couldn't submit that request.",
-        ),
-    });
-  }
+      (err: unknown) => {
+        if (!applyServerErrors(form, err) && !(err instanceof ApiError)) {
+          form.setError("root", { message: "We couldn't submit that request." });
+        }
+      },
+    ),
+  );
 
   return (
     <Dialog
@@ -75,47 +85,48 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>Payout details</DialogTitle>
         </DialogHeader>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-          className="space-y-4 pb-2"
-        >
-          {error && <ErrorToast title={error} />}
-          <Field>
-            <FieldLabel>Bank</FieldLabel>
-            <Input
-              required
-              value={form.bank_name}
-              onChange={(event) => setForm({ ...form, bank_name: event.target.value })}
-            />
-          </Field>
-          <Field>
-            <FieldLabel>Account number</FieldLabel>
-            <Input
-              required
-              inputMode="numeric"
-              pattern="\d{10}"
-              value={form.account_number}
-              onChange={(event) => setForm({ ...form, account_number: event.target.value })}
-            />
-            <FieldDescription>10 digits.</FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel>Account name</FieldLabel>
-            <Input
-              required
-              value={form.account_name}
-              onChange={(event) => setForm({ ...form, account_name: event.target.value })}
-            />
-          </Field>
+        <form id="payout" noValidate onSubmit={submit} className="space-y-4 pb-2">
+          {rootError && <ErrorToast title={rootError} />}
+          <Controller
+            control={form.control}
+            name="bank_name"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Bank</FieldLabel>
+                <Input autoComplete="off" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="account_number"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Account number</FieldLabel>
+                <Input inputMode="numeric" maxLength={10} {...field} />
+                <FieldError errors={[fieldState.error]} />
+                <FieldDescription>10 digits.</FieldDescription>
+              </Field>
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="account_name"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Account name</FieldLabel>
+                <Input {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button loading={payout.isPending} onClick={submit}>
+          <Button type="submit" form="payout" loading={payout.isPending}>
             Request payout
           </Button>
         </DialogFooter>

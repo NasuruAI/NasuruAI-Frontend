@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import {
   Sheet,
   SheetContent,
@@ -31,6 +33,7 @@ import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
+import { useZodForm } from "@/lib/forms";
 import { cx } from "../cx";
 
 import { SourceLine } from "../evidence/Source";
@@ -110,12 +113,19 @@ export function ChecklistPanel({ code }: { code: string }) {
   );
 }
 
+const askSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(8, { error: "Ask a full question, e.g. “Can my spouse work on this visa?”" })
+    .max(500, { error: "Keep it under 500 characters." }),
+});
+
 export function GuideQA({ code, summary }: { code: string; summary?: string }) {
   const ask = useAsk();
   const [open, setOpen] = useState(false);
-  const [question, setQuestion] = useState("");
+  const form = useZodForm(askSchema, { question: "" });
   const [answerId, setAnswerId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const answer = useAnswer(answerId);
   const data = answer.data ?? ask.data;
   const disclaimer = (data as { disclaimer?: string } | undefined)?.disclaimer;
@@ -124,22 +134,16 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
   const working = data?.status === "answering" || ask.isPending;
   const hasAnswer = Boolean(data) && !working;
 
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (question.trim().length < 8) {
-      setError("Ask a full question, e.g. “Can my spouse work on this visa?”");
-      return;
-    }
-    setError(null);
-    ask.mutate(
-      { route: code, question: question.trim() },
-      {
-        onSuccess: (result) => setAnswerId(result.id),
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "We couldn't send that. Try again."),
-      },
-    );
-  }
+  const submit = form.handleSubmit(({ question }) =>
+    ask.mutateAsync({ route: code, question }).then(
+      (result) => setAnswerId(result.id),
+      (err: unknown) =>
+        form.setError("question", {
+          type: "server",
+          message: err instanceof ApiError ? err.message : "We couldn't send that. Try again.",
+        }),
+    ),
+  );
 
   return (
     <div className="space-y-6">
@@ -189,16 +193,17 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
           <div className="flex-1 overflow-y-auto px-4 py-4">
             <div className="space-y-6">
               <form noValidate onSubmit={submit} className="space-y-3">
-                <Field data-invalid={Boolean(error ?? undefined)}>
-                  <FieldLabel>Your question</FieldLabel>
-                  <Textarea
-                    rows={3}
-                    maxLength={500}
-                    value={question}
-                    onChange={(event) => setQuestion(event.target.value)}
-                  />
-                  <FieldError>{error ?? undefined}</FieldError>
-                </Field>
+                <Controller
+                  control={form.control}
+                  name="question"
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel>Your question</FieldLabel>
+                      <Textarea rows={3} maxLength={500} {...field} />
+                      <FieldError errors={[fieldState.error]} />
+                    </Field>
+                  )}
+                />
                 <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
                   Ask
                 </Button>

@@ -14,6 +14,8 @@ import { ArrowLeft, Mic, RotateCcw, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import {
   type Attempt,
   type InterviewKind,
@@ -23,7 +25,8 @@ import {
   useStartSession,
   useSubmitAnswer,
 } from "@/lib/ai/coaching";
-import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { useZodForm } from "@/lib/forms";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import { cx } from "../cx";
 import { TaskProgress } from "../evidence/Progress";
@@ -109,6 +112,15 @@ function FeedbackCard({ attempt, kind }: { attempt: Attempt; kind: InterviewKind
   );
 }
 
+const typedSchema = z.object({
+  answer: z
+    .string()
+    .trim()
+    .refine((text) => text.split(/\s+/).length >= 3, {
+      error: "Say a little more: answer as you would in the interview.",
+    }),
+});
+
 function AnswerControls({
   onSubmit,
   loading,
@@ -117,7 +129,7 @@ function AnswerControls({
   loading: boolean;
 }) {
   const recorder = useSpeechRecorder();
-  const [typed, setTyped] = useState("");
+  const form = useZodForm(typedSchema, { answer: "" });
   const [typing, setTyping] = useState(!recorder.supported);
 
   function submitRecorded() {
@@ -127,31 +139,36 @@ function AnswerControls({
 
   if (typing) {
     return (
-      <div className="space-y-3">
-        <Field>
-          <FieldLabel className="sr-only">Your answer</FieldLabel>
-          <Textarea
-            rows={5}
-            placeholder="Type your answer…"
-            value={typed}
-            onChange={(event) => setTyped(event.target.value)}
-          />
-        </Field>
+      <form
+        noValidate
+        className="space-y-3"
+        // About 12 typed characters a second stands in for speaking time.
+        onSubmit={form.handleSubmit(({ answer }) =>
+          onSubmit(answer, Math.max(1, Math.round(answer.length / 12))),
+        )}
+      >
+        <Controller
+          control={form.control}
+          name="answer"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel className="sr-only">Your answer</FieldLabel>
+              <Textarea rows={5} placeholder="Type your answer…" {...field} />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
         <div className="flex flex-wrap gap-2">
-          <Button
-            disabled={typed.trim().split(/\s+/).length < 3}
-            loading={loading}
-            onClick={() => onSubmit(typed.trim(), Math.max(1, Math.round(typed.length / 12)))}
-          >
+          <Button type="submit" loading={loading}>
             Submit answer
           </Button>
           {recorder.supported && (
-            <Button variant="tertiary" onClick={() => setTyping(false)}>
+            <Button type="button" variant="tertiary" onClick={() => setTyping(false)}>
               Speak instead
             </Button>
           )}
         </div>
-      </div>
+      </form>
     );
   }
 

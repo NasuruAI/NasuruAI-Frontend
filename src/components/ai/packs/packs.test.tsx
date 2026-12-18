@@ -306,10 +306,10 @@ describe("NewPackView", () => {
     );
   });
 
-  it("asks for a link before sending anything", () => {
+  it("asks for a link before sending anything", async () => {
     render(wrap(<NewPackView />));
     fireEvent.click(screen.getByRole("button", { name: "Prepare answers" }));
-    expect(screen.getByText("Paste the job's link first.")).toBeInTheDocument();
+    expect(await screen.findByText("Paste the job's link first.")).toBeInTheDocument();
     expect(api.POST).not.toHaveBeenCalled();
   });
 });
