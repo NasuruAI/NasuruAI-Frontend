@@ -1,5 +1,15 @@
 "use client";
 
+import { Alert, AlertAction, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Calculator, Check, Compass, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -16,11 +26,9 @@ import {
   useAddTodo,
 } from "@/lib/ai/routes";
 import { useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { RouteCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { COUNTRY_NAMES } from "../Flag";
 import { toast } from "sonner";
 
@@ -111,7 +119,7 @@ function Unlocks({ unlocks }: { unlocks: Unlock[] }) {
       <p className="mt-1 text-body-s text-muted">
         The gaps that stand between you and the most routes.
       </p>
-      {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+      {error && <ErrorToast title={error} />}
       <ol className="mt-3 space-y-3">
         {unlocks.map((unlock) => (
           <li key={unlock.key} className="rounded-r-md border border-line bg-surface p-4">
@@ -138,11 +146,11 @@ function Unlocks({ unlocks }: { unlocks: Unlock[] }) {
               ) : (
                 <Button
                   size="sm"
-                  variant="secondary"
-                  icon={<Plus aria-hidden className="size-4" />}
+                  variant="outline"
                   loading={add.isPending && add.variables?.key === `unlock:${unlock.key}`}
                   onClick={() => addToPlan(unlock)}
                 >
+                  <Plus aria-hidden className="size-4" />
                   Add to plan
                 </Button>
               )}
@@ -171,17 +179,18 @@ export function RoutesView() {
 
   if (me.data && !country) {
     return (
-      <EmptyState
-        icon={<Compass />}
-        title="Choose a destination first"
-        action={
-          <ButtonLink href="/ai/compare" variant="primary">
-            Compare countries
-          </ButtonLink>
-        }
-      >
-        Routes are worked out for one country at a time.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Compass />
+        </EmptyMedia>
+        <EmptyTitle>Choose a destination first</EmptyTitle>
+        <EmptyDescription>Routes are worked out for one country at a time.</EmptyDescription>
+        <EmptyContent>
+          <Button asChild>
+            <Link href="/ai/compare">Compare countries</Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   }
 
@@ -197,21 +206,19 @@ export function RoutesView() {
         }
         actions={
           <>
-            <ButtonLink
-              href="/ai/compare"
-              size="sm"
-              icon={<Scale aria-hidden className="size-4" />}
-            >
-              Compare countries
-            </ButtonLink>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/ai/compare">
+                <Scale aria-hidden className="size-4" />
+                Compare countries
+              </Link>
+            </Button>
             {calculator && (
-              <ButtonLink
-                href={`/ai/calculators/${calculator}`}
-                size="sm"
-                icon={<Calculator aria-hidden className="size-4" />}
-              >
-                {CALCULATORS[calculator].title}
-              </ButtonLink>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/ai/calculators/${calculator}`}>
+                  <Calculator aria-hidden className="size-4" />
+                  {CALCULATORS[calculator].title}
+                </Link>
+              </Button>
             )}
           </>
         }
@@ -227,19 +234,27 @@ export function RoutesView() {
           <Skeleton className="h-40 w-full" />
         </div>
       ) : eligibility.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your routes."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void eligibility.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load your routes." />
+          <Alert variant="danger">
+            <AlertTitle>{"We couldn't load your routes."}</AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void eligibility.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : results.length === 0 ? (
-        <EmptyState icon={<Compass />} title={`No routes for ${name} yet`}>
-          Our researchers haven&apos;t published this country&apos;s routes yet.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Compass />
+          </EmptyMedia>
+          <EmptyTitle>{`No routes for ${name} yet`}</EmptyTitle>
+          <EmptyDescription>
+            Our researchers haven&apos;t published this country&apos;s routes yet.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <div className="space-y-8">
           {blocked.length > 0 && (

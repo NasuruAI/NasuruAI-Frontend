@@ -1,9 +1,11 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
 import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
-import { Button, InlineAlert, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { requestPasswordReset } from "@/lib/auth/client";
@@ -49,9 +51,12 @@ export function ForgotPassword() {
     >
       {sent ? (
         <div className="space-y-5">
-          <InlineAlert tone="success" title="Check your email">
-            {sent} The link works for an hour. Check your spam folder if it doesn&apos;t arrive.
-          </InlineAlert>
+          <Alert variant="success">
+            <AlertTitle>Check your email</AlertTitle>
+            <AlertDescription>
+              {sent} The link works for an hour. Check your spam folder if it doesn&apos;t arrive.
+            </AlertDescription>
+          </Alert>
           <TextLink href="/ai/login" standalone>
             Back to sign in
           </TextLink>

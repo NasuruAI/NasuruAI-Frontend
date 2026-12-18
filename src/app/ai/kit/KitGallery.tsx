@@ -1,5 +1,24 @@
 "use client";
 
+import { Toggle } from "@/components/shadcn/ui/toggle";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  Banner,
+} from "@/components/shadcn/ui/alert";
+import { Badge, CountBadge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton, SkeletonText } from "@/components/shadcn/ui/skeleton";
 import { FileUpload } from "@/components/shadcn/ui/file-upload";
 import { Combobox, type ComboboxOption } from "@/components/shadcn/ui/combobox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/shadcn/ui/input-otp";
@@ -34,23 +53,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shadcn/ui/alert-dialog";
-import { Bell, CircleCheck, FileSearch, Plus, Search } from "lucide-react";
+import { Bell, CircleCheck, FileSearch, Plus, Search, X } from "lucide-react";
 import { useCallback, useId, useState } from "react";
-import {
-  Banner,
-  Button,
-  Chip,
-  CountBadge,
-  EmptyState,
-  IconButton,
-  InlineAlert,
-  Pill,
-  ProgressBar,
-  Skeleton,
-  SkeletonText,
-  Stepper,
-  TextLink,
-} from "@/components/ai";
+import { Stepper, TextLink } from "@/components/ai";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
 import { Input } from "@/components/shadcn/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/ui/input-group";
@@ -80,7 +85,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function ToastDemo() {
   return (
     <Button
-      variant="secondary"
+      variant="outline"
       onClick={() => toast("To-do ticked", { action: { label: "Undo", onClick: () => {} } })}
     >
       Show a toast
@@ -110,9 +115,9 @@ export function KitGallery() {
   return (
     <>
       <Banner
-        tone="warning"
+        variant="warning"
         action={
-          <Button size="sm" variant="secondary">
+          <Button size="sm" variant="outline">
             See what changed
           </Button>
         }
@@ -128,20 +133,30 @@ export function KitGallery() {
 
         <Section title="Buttons">
           <div className="flex flex-wrap items-center gap-3">
-            <Button icon={<Plus aria-hidden className="size-5" />}>Prepare answers</Button>
-            <Button variant="secondary">Save</Button>
+            <Button>
+              <Plus aria-hidden className="size-5" />
+              Prepare answers
+            </Button>
+            <Button variant="outline">Save</Button>
             <Button variant="tertiary">See details</Button>
-            <Button variant="danger">Delete account</Button>
+            <Button variant="destructive">Delete account</Button>
             <Button loading>Checking</Button>
             <Button disabled>Disabled</Button>
             <Button size="sm">Small</Button>
             <Button size="lg">Large</Button>
-            <IconButton label="Notifications">
+            <Button variant="ghost" size="icon" aria-label="Notifications" title="Notifications">
               <Bell aria-hidden className="size-5" />
-            </IconButton>
-            <IconButton label="Search" variant="outlined" selected>
+            </Button>
+            <Toggle
+              variant="chip"
+              size="default"
+              aria-label="Search"
+              title="Search"
+              defaultPressed
+              className="size-11 px-0"
+            >
               <Search aria-hidden className="size-5" />
-            </IconButton>
+            </Toggle>
             <TextLink href="#" standalone>
               How ranking works
             </TextLink>
@@ -344,17 +359,23 @@ export function KitGallery() {
             </TabsList>
           </Tabs>
           <div className="flex flex-wrap items-center gap-2">
-            <Chip selected>Berlin</Chip>
-            <Chip>Munich</Chip>
-            <Chip onRemove={() => {}}>Salary ≥ threshold</Chip>
-            <Pill tone="success" icon={<CircleCheck aria-hidden className="size-3.5" />}>
+            <Toggle variant="chip" defaultPressed>
+              Berlin
+            </Toggle>
+            <Toggle variant="chip">Munich</Toggle>
+            <Badge variant="outline" className="h-9 gap-1.5 pr-0 pl-3 text-body-s">
+              Salary ≥ threshold
+              <Button variant="ghost" size="icon-sm" aria-label="Remove Salary ≥ threshold">
+                <X aria-hidden />
+              </Button>
+            </Badge>
+            <Badge variant="success">
+              <CircleCheck aria-hidden className="size-3.5" />
               Eligible
-            </Pill>
-            <Pill tone="info">Eligible if…</Pill>
-            <Pill tone="warning">Awaiting re-check</Pill>
-            <Pill tone="danger" solid>
-              Blocked for your nationality
-            </Pill>
+            </Badge>
+            <Badge variant="info">Eligible if…</Badge>
+            <Badge variant="warning">Awaiting re-check</Badge>
+            <Badge variant="destructive">Blocked for your nationality</Badge>
             <CountBadge count={3} label="unread notifications" />
           </div>
         </Section>
@@ -363,23 +384,23 @@ export function KitGallery() {
           <div className="flex flex-wrap items-center gap-3">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="secondary">Hover or focus me</Button>
+                <Button variant="outline">Hover or focus me</Button>
               </TooltipTrigger>
               <TooltipContent>Trust 92 out of 100, high trust</TooltipContent>
             </Tooltip>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="secondary">Germany ▾</Button>
+                <Button variant="outline">Germany ▾</Button>
               </PopoverTrigger>
               <PopoverContent aria-label="Destination" className="flex w-56 flex-col p-2">
                 <Button variant="tertiary">Compare all 7</Button>
                 <Button variant="tertiary">Switch destination…</Button>
               </PopoverContent>
             </Popover>
-            <Button variant="secondary" onClick={() => setDialog(true)}>
+            <Button variant="outline" onClick={() => setDialog(true)}>
               Open dialog
             </Button>
-            <Button variant="secondary" onClick={() => setSheet(true)}>
+            <Button variant="outline" onClick={() => setSheet(true)}>
               Open sheet
             </Button>
             <ToastDemo />
@@ -448,27 +469,25 @@ export function KitGallery() {
 
         <Section title="Feedback">
           <div className="space-y-3">
-            <InlineAlert tone="info" title="Checked against rules as of 21 Sep 2026" />
-            <InlineAlert tone="success" title="Answers ready">
-              Copy them into the form, then mark it applied.
-            </InlineAlert>
-            <InlineAlert
-              tone="warning"
-              title="3 figures are awaiting re-check"
-              onDismiss={() => {}}
-            />
-            <InlineAlert
-              tone="danger"
-              title="We couldn't reach the Greenhouse form"
-              code="ats_unreachable"
-              action={
-                <Button size="sm" variant="secondary">
+            <Alert>
+              <AlertTitle>Checked against rules as of 21 Sep 2026</AlertTitle>
+            </Alert>
+            <Alert variant="success">
+              <AlertTitle>Answers ready</AlertTitle>
+              <AlertDescription>Copy them into the form, then mark it applied.</AlertDescription>
+            </Alert>
+            <Alert variant="warning" onDismiss={() => {}}>
+              <AlertTitle>3 figures are awaiting re-check</AlertTitle>
+            </Alert>
+            <Alert variant="danger">
+              <AlertTitle>{"We couldn't reach the Greenhouse form"}</AlertTitle>
+              <AlertDescription>Try again, or use the extension on your laptop.</AlertDescription>
+              <AlertAction>
+                <Button size="sm" variant="outline">
                   Try again
                 </Button>
-              }
-            >
-              Try again, or use the extension on your laptop.
-            </InlineAlert>
+              </AlertAction>
+            </Alert>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-3 rounded-r-md border border-line p-5">
@@ -476,7 +495,7 @@ export function KitGallery() {
               <SkeletonText lines={3} />
             </div>
             <div className="space-y-5">
-              <ProgressBar label="Profile completeness" value={64} />
+              <Progress label="Profile completeness" value={64} />
               <Stepper
                 steps={[
                   "Welcome",
@@ -492,13 +511,18 @@ export function KitGallery() {
               />
             </div>
           </div>
-          <EmptyState
-            icon={<FileSearch />}
-            title="No saved jobs yet"
-            action={<Button variant="secondary">Search jobs</Button>}
-          >
-            Save a job to keep it here, even after the posting closes.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <FileSearch />
+            </EmptyMedia>
+            <EmptyTitle>No saved jobs yet</EmptyTitle>
+            <EmptyDescription>
+              Save a job to keep it here, even after the posting closes.
+            </EmptyDescription>
+            <EmptyContent>
+              <Button variant="outline">Search jobs</Button>
+            </EmptyContent>
+          </Empty>
         </Section>
 
         <Section title="File upload">

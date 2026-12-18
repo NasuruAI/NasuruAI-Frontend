@@ -1,5 +1,17 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { FileSearch, Plus, Quote } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
@@ -13,8 +25,6 @@ import {
   useFactAction,
   useFacts,
 } from "@/lib/ai/onboarding";
-import { Button, ButtonLink } from "../Button";
-import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 import { FactCard } from "../evidence/cards";
 import { TaskProgress } from "../evidence/Progress";
 import { factView, FactEditor, KIND_LABEL } from "./facts";
@@ -152,14 +162,14 @@ export function FactsStep() {
         <div className="min-w-0">
           {list.length > 0 && (
             <div className="mb-5 space-y-3">
-              <ProgressBar
+              <Progress
                 value={confirmedCount}
                 max={list.length}
                 label={`${confirmedCount} of ${list.length} confirmed`}
               />
             </div>
           )}
-          {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
+          {error && <ErrorToast title={error} />}
           {facts.isPending ? (
             <div className="space-y-3">
               <Skeleton className="h-36 w-full" />
@@ -175,21 +185,22 @@ export function FactsStep() {
               ]}
             />
           ) : list.length === 0 ? (
-            <EmptyState
-              icon={<FileSearch />}
-              title="Nothing to check yet"
-              action={
-                <Button
-                  icon={<Plus aria-hidden className="size-4" />}
-                  onClick={() => setEditing("new")}
-                >
+            <Empty>
+              <EmptyMedia>
+                <FileSearch />
+              </EmptyMedia>
+              <EmptyTitle>Nothing to check yet</EmptyTitle>
+              <EmptyDescription>
+                We didn&apos;t find details to confirm. Add your work and education so the rules can
+                see them.
+              </EmptyDescription>
+              <EmptyContent>
+                <Button onClick={() => setEditing("new")}>
+                  <Plus aria-hidden className="size-4" />
                   Add your work and education
                 </Button>
-              }
-            >
-              We didn&apos;t find details to confirm. Add your work and education so the rules can
-              see them.
-            </EmptyState>
+              </EmptyContent>
+            </Empty>
           ) : (
             <>
               <h2 className="sr-only">Your details</h2>
@@ -235,11 +246,8 @@ export function FactsStep() {
           )}
           {list.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Button
-                variant="secondary"
-                icon={<Plus aria-hidden className="size-4" />}
-                onClick={() => setEditing("new")}
-              >
+              <Button variant="outline" onClick={() => setEditing("new")}>
+                <Plus aria-hidden className="size-4" />
                 Add something we missed
               </Button>
               {unconfirmed.length > 0 && (
@@ -285,9 +293,9 @@ export function FactsStep() {
             {unconfirmed.length === 1 ? "it" : "them"}.
           </span>
         )}
-        <ButtonLink href={stepHref("occupation")} variant="primary" size="lg">
-          Continue
-        </ButtonLink>
+        <Button asChild size="lg">
+          <Link href={stepHref("occupation")}>Continue</Link>
+        </Button>
       </StepActions>
       {editing && (
         <FactEditor

@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Combobox, type ComboboxOption } from "@/components/shadcn/ui/combobox";
 import {
   Field,
@@ -21,8 +25,6 @@ import {
   useOccupationSuggestions,
   useSetOccupation,
 } from "@/lib/ai/onboarding";
-import { ButtonLink } from "../Button";
-import { InlineAlert, Skeleton } from "../feedback";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
 export const SYSTEM_LABEL: Record<string, string> = {
@@ -187,7 +189,7 @@ export function OccupationStep() {
           </FieldDescription>
         </Field>
 
-        {error && <InlineAlert tone="danger" title={error} />}
+        {error && <ErrorToast title={error} />}
 
         {current && (
           <section
@@ -206,17 +208,20 @@ export function OccupationStep() {
           </section>
         )}
 
-        <InlineAlert tone="info" title="Why these codes matter">
-          The UK checks your job against its SOC code, Canada against NOC and TEER, Germany against
-          KldB. The wrong code can put you on the wrong salary floor or miss a shortage list. You
-          can change it later in your profile.
-        </InlineAlert>
+        <Alert>
+          <AlertTitle>Why these codes matter</AlertTitle>
+          <AlertDescription>
+            The UK checks your job against its SOC code, Canada against NOC and TEER, Germany
+            against KldB. The wrong code can put you on the wrong salary floor or miss a shortage
+            list. You can change it later in your profile.
+          </AlertDescription>
+        </Alert>
       </div>
       <StepActions back={stepHref("facts")}>
         {current ? (
-          <ButtonLink href={stepHref("destination")} variant="primary" size="lg">
-            Continue
-          </ButtonLink>
+          <Button asChild size="lg">
+            <Link href={stepHref("destination")}>Continue</Link>
+          </Button>
         ) : (
           <span className="text-body-s text-muted">Choose an occupation to continue.</span>
         )}

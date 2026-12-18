@@ -6,6 +6,11 @@
  * started it, where the pack and CV live.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Mic } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -14,14 +19,11 @@ import { Textarea } from "@/components/shadcn/ui/textarea";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { ApiError } from "@/lib/api";
 import { STAGES, STATE_LABEL, useCard, useEditNotes } from "@/lib/ai/track";
-import { Button, ButtonLink } from "../Button";
-import { Pill, type Tone } from "../Chip";
 import { daysBetween, formatDate, relativeDays } from "../evidence/format";
 import { CountdownChip } from "../evidence/Status";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { MoveSelect, SuggestionGhost } from "./TrackBoard";
 
-const STAGE_TONE: Record<string, Tone> = {
+const STAGE_TONE: Record<string, BadgeVariant> = {
   saved: "neutral",
   pack_ready: "info",
   applied: "info",
@@ -70,9 +72,13 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
 
   if (card.isError || !card.data) {
     return (
-      <EmptyState icon={<ArrowLeft aria-hidden />} title="We couldn't find that application">
-        It may have been removed from your board.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <ArrowLeft aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>{"We couldn't find that application"}</EmptyTitle>
+        <EmptyDescription>It may have been removed from your board.</EmptyDescription>
+      </Empty>
     );
   }
 
@@ -110,7 +116,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-h1 text-balance text-ink">{data.title}</h1>
-          <Pill tone={STAGE_TONE[data.state ?? "saved"]}>{data.state_label}</Pill>
+          <Badge variant={STAGE_TONE[data.state ?? "saved"]}>{data.state_label}</Badge>
         </div>
         <p className="mt-1 text-body text-muted">
           {data.organisation}
@@ -119,18 +125,23 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {data.deadline && <CountdownChip date={data.deadline} label="Deadline" />}
           <MoveSelect card={data} onMoved={(label) => announce(`Moved to ${label}`)} />
-          {data.job && <ButtonLink href={`/ai/jobs/${data.job}`}>Open the job</ButtonLink>}
+          {data.job && (
+            <Button asChild variant="outline">
+              <Link href={`/ai/jobs/${data.job}`}>Open the job</Link>
+            </Button>
+          )}
           {data.programme && (
-            <ButtonLink href={`/ai/study/${data.programme}`}>Open the programme</ButtonLink>
+            <Button asChild variant="outline">
+              <Link href={`/ai/study/${data.programme}`}>Open the programme</Link>
+            </Button>
           )}
           {(data.state === "interview" || data.state === "applied") && (
-            <ButtonLink
-              variant="secondary"
-              href={`/ai/interview${data.job ? `?job=${data.job}` : ""}`}
-              icon={<Mic aria-hidden className="size-4" />}
-            >
-              Prepare for interview
-            </ButtonLink>
+            <Button asChild variant="outline">
+              <Link href={`/ai/interview${data.job ? `?job=${data.job}` : ""}`}>
+                <Mic aria-hidden className="size-4" />
+                Prepare for interview
+              </Link>
+            </Button>
           )}
         </div>
       </div>
@@ -182,11 +193,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
             maxLength={10000}
           />
         </Field>
-        {error && (
-          <InlineAlert tone="danger" title="Couldn't save">
-            {error}
-          </InlineAlert>
-        )}
+        {error && <ErrorToast title="Couldn't save">{error}</ErrorToast>}
         <div className="mt-2 flex items-center gap-3">
           <Button
             onClick={saveNotes}

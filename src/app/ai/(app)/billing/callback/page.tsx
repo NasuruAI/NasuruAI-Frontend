@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { BillingCallback } from "@/components/ai/account/BillingCallback";
-import { Skeleton } from "@/components/ai/feedback";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 
 export const metadata = { title: "Confirming payment · Nasuru AI" };
 

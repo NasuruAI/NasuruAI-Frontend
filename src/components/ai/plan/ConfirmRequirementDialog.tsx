@@ -7,6 +7,8 @@
  * and that provenance and date are kept and shown on the card afterwards.
  */
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import {
   Field,
@@ -32,9 +34,6 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 
 import type { ConfirmedVia, Todo } from "@/lib/ai/plan";
-import { Button } from "../Button";
-
-import { InlineAlert } from "../feedback";
 
 import { EvidencePicker } from "./EvidencePicker";
 
@@ -87,10 +86,13 @@ export function ConfirmRequirementDialog({
           <DialogDescription>{todo.title}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <InlineAlert tone="info" title="This is your own record">
-            Nasuru doesn&apos;t review it. Confirming says you genuinely have this — it&apos;s what
-            your plan and your family&apos;s view will show.
-          </InlineAlert>
+          <Alert>
+            <AlertTitle>This is your own record</AlertTitle>
+            <AlertDescription>
+              Nasuru doesn&apos;t review it. Confirming says you genuinely have this — it&apos;s
+              what your plan and your family&apos;s view will show.
+            </AlertDescription>
+          </Alert>
 
           <FieldSet>
             <FieldLegend variant="label">How can you back this?</FieldLegend>
@@ -143,10 +145,11 @@ export function ConfirmRequirementDialog({
           )}
 
           {touched && needsDocument && (
-            <InlineAlert
-              tone="warning"
-              title="Choose a document to attach, or switch to confirming it yourself."
-            />
+            <Alert variant="warning">
+              <AlertTitle>
+                Choose a document to attach, or switch to confirming it yourself.
+              </AlertTitle>
+            </Alert>
           )}
 
           <Field>

@@ -1,5 +1,15 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Compass, ClockAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,10 +23,8 @@ import {
   usePathways,
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
 import { PathwayCard, RouteCard } from "../evidence/cards";
 import type { TimelineStep } from "../evidence/Progress";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { COUNTRY_NAMES } from "../Flag";
 import { StepActions } from "./OnboardingFrame";
 
@@ -67,15 +75,16 @@ export function ResultsStep() {
 
   if (me.data && !country) {
     return (
-      <EmptyState
-        icon={<Compass />}
-        title="Choose a destination first"
-        action={
+      <Empty>
+        <EmptyMedia>
+          <Compass />
+        </EmptyMedia>
+        <EmptyTitle>Choose a destination first</EmptyTitle>
+        <EmptyDescription>Your results are worked out for one country at a time.</EmptyDescription>
+        <EmptyContent>
           <Button onClick={() => router.push(stepHref("destination"))}>Choose a destination</Button>
-        }
-      >
-        Your results are worked out for one country at a time.
-      </EmptyState>
+        </EmptyContent>
+      </Empty>
     );
   }
 
@@ -92,10 +101,13 @@ export function ResultsStep() {
       </div>
 
       {stale && (
-        <InlineAlert tone="warning" title="Some rules are awaiting a re-check" className="mb-4">
-          A source changed and our researchers are checking it. Results that use it are marked on
-          the route page.
-        </InlineAlert>
+        <Alert variant="warning" className="mb-4">
+          <AlertTitle>Some rules are awaiting a re-check</AlertTitle>
+          <AlertDescription>
+            A source changed and our researchers are checking it. Results that use it are marked on
+            the route page.
+          </AlertDescription>
+        </Alert>
       )}
 
       {eligibility.isPending ? (
@@ -104,15 +116,18 @@ export function ResultsStep() {
           <Skeleton className="h-40 w-full" />
         </div>
       ) : eligibility.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your results. Reload the page to try again."
-        />
+        <ErrorToast title="We couldn't load your results. Reload the page to try again." />
       ) : results.length === 0 ? (
-        <EmptyState icon={<ClockAlert />} title={`No routes for ${name} yet`}>
-          Our researchers haven&apos;t published the routes for this country yet. Your plan will
-          fill in as soon as they do.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <ClockAlert />
+          </EmptyMedia>
+          <EmptyTitle>{`No routes for ${name} yet`}</EmptyTitle>
+          <EmptyDescription>
+            Our researchers haven&apos;t published the routes for this country yet. Your plan will
+            fill in as soon as they do.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <h2 className="sr-only">Routes</h2>
@@ -160,7 +175,7 @@ export function ResultsStep() {
         </section>
       )}
 
-      {error && <InlineAlert tone="danger" title={error} className="mt-6" />}
+      {error && <ErrorToast title={error} />}
       <StepActions back={stepHref("destination")}>
         <Button size="lg" onClick={build} loading={finish.isPending}>
           Build my plan

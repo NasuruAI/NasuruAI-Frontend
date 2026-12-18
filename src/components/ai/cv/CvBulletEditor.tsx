@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { ChevronDown, ChevronUp, Loader2, Sparkles, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
@@ -13,9 +15,7 @@ import {
   useTightenBullet,
   useToggleBullet,
 } from "@/lib/ai/cv";
-import { Button } from "../Button";
 import { cx } from "../cx";
-import { InlineAlert } from "../feedback";
 
 function move<T>(items: T[], from: number, to: number): T[] {
   const next = [...items];
@@ -97,9 +97,9 @@ function BulletRow({
             variant="tertiary"
             disabled={bullet.tightenings_left === 0}
             loading={tighten.isPending}
-            icon={<Sparkles aria-hidden className="size-3.5" />}
             onClick={() => run(tighten)}
           >
+            <Sparkles aria-hidden className="size-3.5" />
             Tighten this bullet
             {bullet.tightenings_left > 0 && (
               <span className="font-normal text-muted"> ({bullet.tightenings_left} left)</span>
@@ -124,19 +124,22 @@ function BulletRow({
           <Button
             size="sm"
             variant="tertiary"
-            icon={<Undo2 aria-hidden className="size-3.5" />}
             loading={restore.isPending}
             onClick={() => run(restore)}
           >
+            <Undo2 aria-hidden className="size-3.5" />
             Restore this wording
           </Button>
         </div>
       )}
 
       {bullet.flagged && (
-        <InlineAlert tone="warning" title="Check this before you use it" className="mt-2 ml-8">
-          The tightened wording couldn&apos;t be fully verified against the original.
-        </InlineAlert>
+        <Alert variant="warning" className="mt-2 ml-8">
+          <AlertTitle>Check this before you use it</AlertTitle>
+          <AlertDescription>
+            The tightened wording couldn&apos;t be fully verified against the original.
+          </AlertDescription>
+        </Alert>
       )}
       {error && (
         <p role="alert" className="ml-8 mt-1 text-body-s text-danger">

@@ -4,6 +4,8 @@
  * Notifications bell and avatar menu (web.md §1.1).
  */
 
+import { CountBadge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
 import {
   Bell,
   CreditCard,
@@ -27,8 +29,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { inboxGroup, type InboxItem, useInbox, useMarkAllRead } from "@/lib/ai/shell";
-import { Button } from "../Button";
-import { CountBadge } from "../Chip";
 import { cx } from "../cx";
 import {
   AVATAR_BUTTON_CLASS,

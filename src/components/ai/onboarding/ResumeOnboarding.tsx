@@ -1,10 +1,10 @@
 "use client";
 
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { resumeStep, stepHref, useOccupation } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
-import { Skeleton } from "../feedback";
 
 export function ResumeOnboarding() {
   const router = useRouter();

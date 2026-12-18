@@ -1,5 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { FileCheck2, FileSearch, RotateCcw, ShieldAlert } from "lucide-react";
 import { Fragment, useId, useState } from "react";
 import { FileUpload, type UploadItem } from "@/components/shadcn/ui/file-upload";
@@ -19,12 +28,10 @@ import {
   useStartOfferCheck,
 } from "@/lib/ai/jobs";
 import { DESTINATIONS, useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
-import { InlineAlert } from "../feedback";
 import { ReportDialog } from "./parts";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg";
@@ -158,13 +165,12 @@ function SaveOffer({ check, verdict }: { check: OfferCheck; verdict: Verdict }) 
   const [error, setError] = useState<string | null>(null);
   if (check.saved_document) {
     return (
-      <ButtonLink
-        href="/ai/documents"
-        size="sm"
-        icon={<FileCheck2 aria-hidden className="size-4" />}
-      >
-        In your documents
-      </ButtonLink>
+      <Button asChild variant="outline" size="sm">
+        <Link href="/ai/documents">
+          <FileCheck2 aria-hidden className="size-4" />
+          In your documents
+        </Link>
+      </Button>
     );
   }
   // A scam's letter isn't something to keep with real offers; report it instead.
@@ -174,7 +180,7 @@ function SaveOffer({ check, verdict }: { check: OfferCheck; verdict: Verdict }) 
     <>
       <Button
         size="sm"
-        variant={genuine ? "primary" : "tertiary"}
+        variant={genuine ? "default" : "tertiary"}
         loading={save.isPending}
         onClick={() => {
           setError(null);
@@ -233,17 +239,22 @@ export function CheckResult({ check, onAgain }: { check: OfferCheck; onAgain: ()
   }
   if (check.status === "failed") {
     return (
-      <InlineAlert
-        tone="danger"
-        title="We couldn't check this offer"
-        action={
-          <Button size="sm" variant="secondary" onClick={onAgain}>
-            Try again
-          </Button>
-        }
-      >
-        {check.error || "Something went wrong reading it. Try pasting the text instead."}
-      </InlineAlert>
+      <>
+        <ErrorToast title="We couldn't check this offer">
+          {check.error || "Something went wrong reading it. Try pasting the text instead."}
+        </ErrorToast>
+        <Alert variant="danger">
+          <AlertTitle>{"We couldn't check this offer"}</AlertTitle>
+          <AlertDescription>
+            {check.error || "Something went wrong reading it. Try pasting the text instead."}
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={onAgain}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     );
   }
 
@@ -259,25 +270,21 @@ export function CheckResult({ check, onAgain }: { check: OfferCheck; onAgain: ()
           <div className="flex flex-wrap gap-2">
             {verdict !== "genuine" && (
               <Button
-                variant="danger"
+                variant="destructive"
                 size="sm"
-                icon={<ShieldAlert aria-hidden className="size-4" />}
                 onClick={() => {
                   report.reset();
                   setError(null);
                   setReporting(true);
                 }}
               >
+                <ShieldAlert aria-hidden className="size-4" />
                 Report as scam
               </Button>
             )}
             <SaveOffer check={check} verdict={verdict} />
-            <Button
-              size="sm"
-              variant="tertiary"
-              icon={<RotateCcw aria-hidden className="size-4" />}
-              onClick={onAgain}
-            >
+            <Button size="sm" variant="tertiary" onClick={onAgain}>
+              <RotateCcw aria-hidden className="size-4" />
               Check another offer
             </Button>
           </div>
@@ -389,7 +396,7 @@ export function CheckOfferView() {
         <CheckResult check={check.data} onAgain={again} />
       ) : (
         <form noValidate onSubmit={submit} className="max-w-2xl space-y-4">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           <Field>
             <FieldLabel>The offer</FieldLabel>
             <Textarea rows={8} value={text} onChange={(event) => setText(event.target.value)} />

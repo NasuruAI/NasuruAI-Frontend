@@ -6,6 +6,9 @@
  * exact phrase before it does anything.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Download, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import {
@@ -29,9 +32,7 @@ import {
   useRequestErasure,
   useRequestExport,
 } from "@/lib/ai/account";
-import { Button } from "../../Button";
 import { formatDate } from "../../evidence/format";
-import { InlineAlert, Skeleton } from "../../feedback";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Preparing…",
@@ -113,7 +114,7 @@ function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }
             <FieldLabel>{'Type "DELETE MY DATA" to confirm'}</FieldLabel>
             <Input value={confirm} onChange={(event) => setConfirm(event.target.value)} />
           </Field>
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={erase.isPending}>Cancel</AlertDialogCancel>
@@ -148,10 +149,10 @@ export function DataPanel() {
         </p>
         <Button
           className="mt-3"
-          icon={<Download aria-hidden className="size-4" />}
           loading={requestExport.isPending}
           onClick={() => requestExport.mutate()}
         >
+          <Download aria-hidden className="size-4" />
           Request an export
         </Button>
         {exports.isPending ? (
@@ -170,7 +171,7 @@ export function DataPanel() {
                   </p>
                 </div>
                 {item.status === "ready" && (
-                  <Button variant="secondary" size="sm" onClick={() => downloadExport(item.id)}>
+                  <Button variant="outline" size="sm" onClick={() => downloadExport(item.id)}>
                     Download
                   </Button>
                 )}
@@ -186,12 +187,8 @@ export function DataPanel() {
           Deletes your Nasuru AI profile, documents and everything built from them. This can&apos;t
           be undone.
         </p>
-        <Button
-          className="mt-3"
-          variant="danger"
-          icon={<ShieldAlert aria-hidden className="size-4" />}
-          onClick={() => setErasing(true)}
-        >
+        <Button className="mt-3" variant="destructive" onClick={() => setErasing(true)}>
+          <ShieldAlert aria-hidden className="size-4" />
           Erase my data
         </Button>
       </section>

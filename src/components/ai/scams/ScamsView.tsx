@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldAlert } from "lucide-react";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { components } from "@/lib/ai/schema";
-import { ButtonLink } from "../Button";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 type PublicScam = components["schemas"]["PublicScam"];
 
@@ -42,15 +45,15 @@ export function ScamsView() {
             Sign up and paste it into the offer checker — we&rsquo;ll tell you if it looks genuine
             before you pay anyone.
           </p>
-          <ButtonLink href="/ai/signup" size="sm" className="mt-3">
-            Check an offer
-          </ButtonLink>
+          <Button asChild variant="outline" size="sm" className="mt-3">
+            <Link href="/ai/signup">Check an offer</Link>
+          </Button>
         </div>
 
         <section className="mt-10" aria-label="Confirmed scams">
           <h2 className="font-display text-h3">Confirmed scams</h2>
           {scams.isError ? (
-            <InlineAlert tone="danger" title="We couldn't load the scam list." className="mt-4" />
+            <ErrorToast title="We couldn't load the scam list." />
           ) : scams.isPending ? (
             <div className="mt-4 space-y-3">
               <Skeleton className="h-20" />
@@ -58,9 +61,15 @@ export function ScamsView() {
             </div>
           ) : rows.length === 0 ? (
             <div className="mt-4">
-              <EmptyState icon={<ShieldAlert aria-hidden />} title="No confirmed scams listed yet">
-                When our team confirms a reported scam, it appears here.
-              </EmptyState>
+              <Empty>
+                <EmptyMedia>
+                  <ShieldAlert aria-hidden />
+                </EmptyMedia>
+                <EmptyTitle>No confirmed scams listed yet</EmptyTitle>
+                <EmptyDescription>
+                  When our team confirms a reported scam, it appears here.
+                </EmptyDescription>
+              </Empty>
             </div>
           ) : (
             <ul className="mt-4 space-y-3">

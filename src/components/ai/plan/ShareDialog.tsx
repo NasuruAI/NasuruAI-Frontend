@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { Check, Copy, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -14,9 +16,6 @@ import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { useAnnouncer } from "@/components/ui/Announcer";
 import { type PlanResponse, useShareLink } from "@/lib/ai/plan";
-import { Button } from "../Button";
-
-import { InlineAlert } from "../feedback";
 
 /** The public page a parent or sponsor opens (web.md §13, web-build F15). */
 export function shareUrl(token: string, origin = window.location.origin): string {
@@ -80,7 +79,7 @@ export function ShareDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           <ul className="list-disc space-y-1 pl-5 text-body text-muted">
             <li>
               They see your pathway, costs, deadlines and which applications are at which stage.
@@ -95,17 +94,12 @@ export function ShareDialog({
                   <FieldLabel>Link</FieldLabel>
                   <Input readOnly value={url} onFocus={(e) => e.target.select()} />
                 </Field>
-                <Button
-                  variant="secondary"
-                  onClick={copy}
-                  icon={
-                    copied ? (
-                      <Check aria-hidden className="size-4 text-success" />
-                    ) : (
-                      <Copy aria-hidden className="size-4" />
-                    )
-                  }
-                >
+                <Button variant="outline" onClick={copy}>
+                  {copied ? (
+                    <Check aria-hidden className="size-4 text-success" />
+                  ) : (
+                    <Copy aria-hidden className="size-4" />
+                  )}
                   {copied ? "Copied" : "Copy"}
                 </Button>
               </div>
@@ -139,7 +133,7 @@ export function ShareDialog({
                 Stop sharing
               </Button>
               <Button
-                variant="secondary"
+                variant="outline"
                 loading={create.isPending}
                 onClick={() => {
                   setError(null);

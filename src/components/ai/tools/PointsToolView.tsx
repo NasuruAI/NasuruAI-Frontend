@@ -1,5 +1,8 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useMutation } from "@tanstack/react-query";
 import { Calculator } from "lucide-react";
 import { useState } from "react";
@@ -10,9 +13,7 @@ import { Switch } from "@/components/shadcn/ui/switch";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { PointsResult } from "@/lib/ai/routes";
 import { buildInputs, type PointsTool } from "@/lib/ai/tools";
-import { Button } from "../Button";
 import { PointsBreakdown } from "../evidence/Money";
-import { InlineAlert, Skeleton } from "../feedback";
 import { ToolShell } from "./ToolShell";
 
 const CLB_OPTIONS = [
@@ -133,9 +134,7 @@ export function PointsToolView({ tool }: { tool: PointsTool }) {
           <Skeleton className="mt-4 h-40" />
         </div>
       ) : points.isError ? (
-        <InlineAlert tone="danger" title="We couldn't work that out">
-          Check your answers and try again.
-        </InlineAlert>
+        <ErrorToast title="We couldn't work that out">Check your answers and try again.</ErrorToast>
       ) : result ? (
         <PointsBreakdown
           scheme={tool.title}

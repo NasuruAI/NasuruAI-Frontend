@@ -5,12 +5,13 @@
  * channel gets which kind of message, quiet hours, and the daily cap.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useState } from "react";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { Switch } from "@/components/shadcn/ui/switch";
 import { usePreferences, useSetPreference, useSetQuietHours } from "@/lib/ai/account";
-import { InlineAlert, Skeleton } from "../../feedback";
 
 export function NotificationsPanel() {
   const preferences = usePreferences();
@@ -20,7 +21,7 @@ export function NotificationsPanel() {
 
   if (preferences.isPending) return <Skeleton className="h-60" />;
   if (preferences.isError || !preferences.data) {
-    return <InlineAlert tone="danger" title="We couldn't load your notification settings." />;
+    return <ErrorToast title="We couldn't load your notification settings." />;
   }
   const { channels, categories, quiet_hours, daily_cap } = preferences.data;
 
@@ -39,7 +40,7 @@ export function NotificationsPanel() {
         <p className="mt-1 text-body-s text-muted">
           Up to {daily_cap} notifications a day in total, whichever channels you choose below.
         </p>
-        {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+        {error && <ErrorToast title={error} />}
         <div className="mt-4 space-y-5">
           {categories.map((category) => (
             <div key={category.category} className="rounded-r-md border border-line p-4">

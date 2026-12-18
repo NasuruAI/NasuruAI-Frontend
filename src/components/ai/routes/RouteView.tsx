@@ -1,5 +1,18 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shadcn/ui/table";
 import {
   ArrowLeft,
   Check,
@@ -25,13 +38,11 @@ import {
   useRouteDetail,
 } from "@/lib/ai/routes";
 import { useRuleChanges } from "@/lib/ai/shell";
-import { Button } from "../Button";
 import { ChecklistPanel, GuideQA } from "../guidance/RouteGuide";
 import { cx } from "../cx";
 import { formatDate } from "../evidence/format";
 import { DiffView, SourceLine } from "../evidence/Source";
 import { StatusPill, type StatusKind } from "../evidence/Status";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { toast } from "sonner";
 
 type Tab = "requirements" | "gaps" | "checklist" | "guide" | "changes";
@@ -87,94 +98,91 @@ function Requirements({ trace, rules }: { trace: TraceLine[] | null; rules: Publ
   }
   return (
     <div className="space-y-5">
-      {gates.map((gate) => (
-        <InlineAlert
-          key={gate.gate}
-          tone={gate.effect === "blocked" ? "danger" : "warning"}
-          title={
-            gate.effect === "blocked" ? "Closed to your nationality" : "A nationality rule applies"
-          }
-        >
-          {gate.note}
-          <SourceLine
-            className="mt-1"
-            source={{
-              name: gate.source_name,
-              url: gate.source_url,
-              checkedOn: gate.verified_at,
-              stale: gate.is_stale,
-            }}
-          />
-        </InlineAlert>
-      ))}
-      <div className="relative overflow-x-auto rounded-r-md border border-line">
-        <table className="w-full min-w-[40rem] text-left text-body-s">
-          <caption className="sr-only">
-            Each requirement, your value and whether you meet it
-          </caption>
-          <thead className="bg-sunken text-muted">
-            <tr>
-              <th scope="col" className="px-4 py-2 font-semibold">
-                Requirement
-              </th>
+      {gates.map((gate) =>
+        gate.effect === "blocked" ? (
+          <ErrorToast key={gate.gate} title="Closed to your nationality">
+            {gate.note}
+            <SourceLine
+              className="mt-1"
+              source={{
+                name: gate.source_name,
+                url: gate.source_url,
+                checkedOn: gate.verified_at,
+                stale: gate.is_stale,
+              }}
+            />
+          </ErrorToast>
+        ) : (
+          <Alert key={gate.gate} variant="warning">
+            <AlertTitle>A nationality rule applies</AlertTitle>
+            <AlertDescription>
+              {gate.note}
+              <SourceLine
+                className="mt-1"
+                source={{
+                  name: gate.source_name,
+                  url: gate.source_url,
+                  checkedOn: gate.verified_at,
+                  stale: gate.is_stale,
+                }}
+              />
+            </AlertDescription>
+          </Alert>
+        ),
+      )}
+      <Table containerClassName="rounded-r-md border border-line" className="min-w-[40rem]">
+        <TableCaption className="sr-only">
+          Each requirement, your value and whether you meet it
+        </TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Requirement</TableHead>
+            {lines && <TableHead scope="col">You</TableHead>}
+            {lines && <TableHead scope="col">Result</TableHead>}
+            <TableHead scope="col">Source</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {(lines ?? rules).map((rule) => (
+            <TableRow key={rule.key} className="align-top">
+              <TableCell>
+                <span className="block">{rule.description}</span>
+                {rule.value !== null && rule.value !== undefined && rule.value !== "" && (
+                  <span className="mt-0.5 block text-caption text-muted">
+                    Needs: {formatValue(rule.value, rule.unit)}
+                  </span>
+                )}
+              </TableCell>
               {lines && (
-                <th scope="col" className="px-4 py-2 font-semibold">
-                  You
-                </th>
+                <TableCell>
+                  {Object.keys((rule as TraceRule).inputs ?? {}).length
+                    ? Object.entries((rule as TraceRule).inputs).map(([key, value]) => (
+                        <span key={key} className="block">
+                          <span className="text-muted">{humanise(key)}:</span> {formatValue(value)}
+                        </span>
+                      ))
+                    : "—"}
+                </TableCell>
               )}
               {lines && (
-                <th scope="col" className="px-4 py-2 font-semibold">
-                  Result
-                </th>
+                <TableCell>
+                  <Outcome outcome={(rule as TraceRule).outcome} />
+                </TableCell>
               )}
-              <th scope="col" className="px-4 py-2 font-semibold">
-                Source
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {(lines ?? rules).map((rule) => (
-              <tr key={rule.key} className="align-top">
-                <td className="px-4 py-3 text-ink">
-                  <span className="block">{rule.description}</span>
-                  {rule.value !== null && rule.value !== undefined && rule.value !== "" && (
-                    <span className="mt-0.5 block text-caption text-muted">
-                      Needs: {formatValue(rule.value, rule.unit)}
-                    </span>
-                  )}
-                </td>
-                {lines && (
-                  <td className="px-4 py-3 text-ink">
-                    {Object.keys((rule as TraceRule).inputs ?? {}).length
-                      ? Object.entries((rule as TraceRule).inputs).map(([key, value]) => (
-                          <span key={key} className="block">
-                            <span className="text-muted">{humanise(key)}:</span>{" "}
-                            {formatValue(value)}
-                          </span>
-                        ))
-                      : "—"}
-                  </td>
-                )}
-                {lines && (
-                  <td className="px-4 py-3">
-                    <Outcome outcome={(rule as TraceRule).outcome} />
-                  </td>
-                )}
-                <td className="px-4 py-3">
-                  <SourceLine
-                    source={{
-                      name: rule.source_name,
-                      url: rule.source_url,
-                      checkedOn: rule.verified_at,
-                      stale: rule.is_stale,
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              <TableCell>
+                <SourceLine
+                  source={{
+                    name: rule.source_name,
+                    url: rule.source_url,
+                    checkedOn: rule.verified_at,
+                    stale: rule.is_stale,
+                  }}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       {lines && lines.length > 0 && (
         <details className="rounded-r-md border border-line">
           <summary className="cursor-pointer px-4 py-3 text-body-s font-semibold text-accent">
@@ -233,16 +241,19 @@ function Gaps({
 
   if (!own.length) {
     return (
-      <EmptyState
-        icon={<CircleCheck />}
-        title={status === "eligible" ? "No gaps" : "Nothing you can close"}
-      >
-        {status === "eligible"
-          ? "You meet every requirement we check for this route."
-          : status === "blocked"
-            ? "This route is closed to your nationality, so there's nothing to add."
-            : "What stands in the way can't be changed by you. The requirements tab says why."}
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <CircleCheck />
+        </EmptyMedia>
+        <EmptyTitle>{status === "eligible" ? "No gaps" : "Nothing you can close"}</EmptyTitle>
+        <EmptyDescription>
+          {status === "eligible"
+            ? "You meet every requirement we check for this route."
+            : status === "blocked"
+              ? "This route is closed to your nationality, so there's nothing to add."
+              : "What stands in the way can't be changed by you. The requirements tab says why."}
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -268,7 +279,7 @@ function Gaps({
 
   return (
     <div className="space-y-3">
-      {error && <InlineAlert tone="danger" title={error} />}
+      {error && <ErrorToast title={error} />}
       {own.map((gap) => (
         <article key={gap.key} className="rounded-r-md border border-line p-4">
           <h2 className="flex items-start gap-2 font-semibold text-ink">
@@ -292,11 +303,11 @@ function Gaps({
             ) : (
               <Button
                 size="sm"
-                variant="secondary"
-                icon={<Plus aria-hidden className="size-4" />}
+                variant="outline"
                 loading={add.isPending && add.variables?.key === `${code}:${gap.key}`}
                 onClick={() => addGap(gap)}
               >
+                <Plus aria-hidden className="size-4" />
                 Add to plan
               </Button>
             )}
@@ -383,12 +394,18 @@ export function RouteView({ code }: { code: string }) {
   }
   if (route.isError) {
     return (
-      <EmptyState icon={<CircleHelp />} title="We couldn't find that route">
-        It may have been retired, or the link is wrong.{" "}
-        <Link href="/ai/routes" className="text-accent underline underline-offset-3">
-          See your routes
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <CircleHelp />
+        </EmptyMedia>
+        <EmptyTitle>{"We couldn't find that route"}</EmptyTitle>
+        <EmptyDescription>
+          It may have been retired, or the link is wrong.{" "}
+          <Link href="/ai/routes" className="text-accent underline underline-offset-3">
+            See your routes
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -436,9 +453,12 @@ export function RouteView({ code }: { code: string }) {
           </p>
         )}
         {result?.uses_stale_rules && (
-          <InlineAlert tone="warning" title="Uses a rule awaiting a re-check" className="mt-3">
-            A source changed and a researcher is checking it. The result may move.
-          </InlineAlert>
+          <Alert variant="warning" className="mt-3">
+            <AlertTitle>Uses a rule awaiting a re-check</AlertTitle>
+            <AlertDescription>
+              A source changed and a researcher is checking it. The result may move.
+            </AlertDescription>
+          </Alert>
         )}
       </header>
 

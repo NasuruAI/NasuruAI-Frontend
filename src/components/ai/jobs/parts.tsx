@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button, type ButtonProps } from "@/components/shadcn/ui/button";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,13 +32,11 @@ import {
   useFxRate,
   useRequestPack,
 } from "@/lib/ai/jobs";
-import { Button, type ButtonProps } from "../Button";
 
 import { cx } from "../cx";
 
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { FitScore, WhyRankPanel } from "../evidence/Trust";
-import { InlineAlert } from "../feedback";
 
 const PERIOD: Record<string, string> = {
   year: "a year",
@@ -154,32 +160,26 @@ export function PrepareButton({
 
   return (
     <div className="space-y-2">
-      <Button
-        {...props}
-        icon={<Sparkles aria-hidden className="size-4" />}
-        loading={request.isPending}
-        onClick={prepare}
-      >
+      <Button loading={request.isPending} onClick={prepare} {...props}>
+        <Sparkles aria-hidden className="size-4" />
         {props.children ?? "Prepare answers"}
       </Button>
       {error &&
         (error.status === 402 ? (
-          <InlineAlert
-            tone="warning"
-            title="You've used this month's free answer packs"
-            action={
+          <Alert variant="warning">
+            <AlertTitle>{"You've used this month's free answer packs"}</AlertTitle>
+            <AlertDescription>{error.message}</AlertDescription>
+            <AlertAction>
               <Link
                 href="/ai/billing"
                 className="font-semibold text-accent underline underline-offset-3"
               >
                 See plans
               </Link>
-            }
-          >
-            {error.message}
-          </InlineAlert>
+            </AlertAction>
+          </Alert>
         ) : (
-          <InlineAlert tone="danger" title={error.message} />
+          <ErrorToast title={error.message} />
         ))}
     </div>
   );
@@ -230,7 +230,7 @@ export function ReportDialog({
           </p>
         ) : (
           <div className="space-y-4">
-            {error && <InlineAlert tone="danger" title={error} />}
+            {error && <ErrorToast title={error} />}
             <Field>
               <FieldLabel>
                 What happened?<span className="font-normal text-muted"> (optional)</span>
@@ -276,11 +276,11 @@ export function ReportDialog({
             <Button onClick={onClose}>Close</Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={onClose}>
+              <Button variant="outline" onClick={onClose}>
                 Cancel
               </Button>
               <Button
-                variant="danger"
+                variant="destructive"
                 loading={pending}
                 onClick={() =>
                   onSubmit({ details: details.trim(), anonymous, consent_to_publish: publish })

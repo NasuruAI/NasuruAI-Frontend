@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import Image from "next/image";
@@ -8,8 +11,6 @@ import { ai, unwrap } from "@/lib/ai/client";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import type { components } from "@/lib/ai/schema";
-import { ButtonLink } from "../Button";
-import { InlineAlert, Skeleton } from "../feedback";
 
 type RouteDetail = components["schemas"]["RouteDetail"];
 type Requirement = {
@@ -145,11 +146,9 @@ export function GuideView({ code }: { code: string }) {
       <section className="mt-10" aria-label="Requirements">
         <h2 className="font-display text-h3">What it takes</h2>
         {requirements.length === 0 ? (
-          <InlineAlert
-            tone="info"
-            title="Requirements for this route aren't published yet."
-            className="mt-3"
-          />
+          <Alert className="mt-3">
+            <AlertTitle>{"Requirements for this route aren't published yet."}</AlertTitle>
+          </Alert>
         ) : (
           <ul className="mt-4 space-y-3">
             {requirements.map((req) => (
@@ -195,9 +194,9 @@ export function GuideView({ code }: { code: string }) {
       )}
 
       <div className="mt-10">
-        <ButtonLink href="/ai/tools/eligibility" size="lg">
-          Check if I qualify — free
-        </ButtonLink>
+        <Button asChild variant="outline" size="lg">
+          <Link href="/ai/tools/eligibility">Check if I qualify — free</Link>
+        </Button>
       </div>
     </Shell>
   );

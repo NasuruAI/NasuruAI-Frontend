@@ -7,6 +7,10 @@
  * data — list is the accessible default on small screens.
  */
 
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check, KanbanSquare, List, Mail, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -23,13 +27,10 @@ import {
   useMoveCard,
   useSuggestionDecision,
 } from "@/lib/ai/track";
-import { Button } from "../Button";
-import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
 import { CountdownChip } from "../evidence/Status";
-import { EmptyState, Skeleton } from "../feedback";
 
-const STAGE_TONE: Record<ApplicationState, Tone> = {
+const STAGE_TONE: Record<ApplicationState, BadgeVariant> = {
   saved: "neutral",
   pack_ready: "info",
   applied: "info",
@@ -253,9 +254,15 @@ export function TrackBoard() {
 
   if (!cards.length) {
     return (
-      <EmptyState icon={<KanbanSquare aria-hidden />} title="Nothing on your board yet">
-        Save a job or track a study intake and it shows up here, moved along as you apply.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <KanbanSquare aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>Nothing on your board yet</EmptyTitle>
+        <EmptyDescription>
+          Save a job or track a study intake and it shows up here, moved along as you apply.
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -317,7 +324,7 @@ export function TrackBoard() {
                   </Link>
                   <p className="text-body-s text-muted">
                     {card.organisation} ·{" "}
-                    <Pill tone={STAGE_TONE[card.state ?? "saved"]}>{card.state_label}</Pill>
+                    <Badge variant={STAGE_TONE[card.state ?? "saved"]}>{card.state_label}</Badge>
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

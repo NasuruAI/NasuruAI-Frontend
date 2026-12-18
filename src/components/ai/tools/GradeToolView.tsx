@@ -1,13 +1,14 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useMutation } from "@tanstack/react-query";
 import { GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { ai, unwrap } from "@/lib/ai/client";
-import { Button } from "../Button";
-import { InlineAlert, Skeleton } from "../feedback";
 import { ToolShell } from "./ToolShell";
 
 type GradeResult = {
@@ -76,9 +77,9 @@ export function GradeToolView() {
           <Skeleton className="mt-4 h-24" />
         </div>
       ) : grade.isError ? (
-        <InlineAlert tone="danger" title="We couldn't convert that">
+        <ErrorToast title="We couldn't convert that">
           Try a CGPA like “4.2 / 5.0” or a class name.
-        </InlineAlert>
+        </ErrorToast>
       ) : result ? (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2">

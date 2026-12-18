@@ -1,5 +1,10 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check, Copy, Gift } from "lucide-react";
 import { useState } from "react";
 import {
@@ -13,16 +18,12 @@ import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/fiel
 import { Input } from "@/components/shadcn/ui/input";
 import { ApiError } from "@/lib/api";
 import { useReferrals, useRequestPayout } from "@/lib/ai/referrals";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
-import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
-
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 import { toast } from "sonner";
 
-const REWARD_TONE: Record<string, Tone> = {
+const REWARD_TONE: Record<string, BadgeVariant> = {
   pending: "info",
   approved: "info",
   paid: "success",
@@ -81,7 +82,7 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
           }}
           className="space-y-4 pb-2"
         >
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           <Field>
             <FieldLabel>Bank</FieldLabel>
             <Input
@@ -111,7 +112,7 @@ function PayoutDialog({ onClose }: { onClose: () => void }) {
           </Field>
         </form>
         <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={payout.isPending} onClick={submit}>
@@ -149,7 +150,7 @@ export function ReferralsView() {
     );
   }
   if (referrals.isError || !referrals.data) {
-    return <InlineAlert tone="danger" title="We couldn't load your referral details." />;
+    return <ErrorToast title="We couldn't load your referral details." />;
   }
 
   const data = referrals.data;
@@ -169,18 +170,12 @@ export function ReferralsView() {
           <code className="min-w-0 flex-1 truncate rounded-r-sm bg-sunken px-3 py-2 text-body-s">
             {data.summary.share_url}
           </code>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={
-              copied ? (
-                <Check aria-hidden className="size-4" />
-              ) : (
-                <Copy aria-hidden className="size-4" />
-              )
-            }
-            onClick={() => void copy()}
-          >
+          <Button variant="outline" size="sm" onClick={() => void copy()}>
+            {copied ? (
+              <Check aria-hidden className="size-4" />
+            ) : (
+              <Copy aria-hidden className="size-4" />
+            )}
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
@@ -224,9 +219,15 @@ export function ReferralsView() {
 
       {data.rewards.length === 0 && data.events.length === 0 && (
         <div className="mt-8">
-          <EmptyState icon={<Gift />} title="No activity yet">
-            Share your link above, and anyone who activates through it shows up here.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Gift />
+            </EmptyMedia>
+            <EmptyTitle>No activity yet</EmptyTitle>
+            <EmptyDescription>
+              Share your link above, and anyone who activates through it shows up here.
+            </EmptyDescription>
+          </Empty>
         </div>
       )}
 
@@ -244,9 +245,9 @@ export function ReferralsView() {
                     {new Date(reward.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                <Pill tone={REWARD_TONE[reward.status] ?? "neutral"}>
+                <Badge variant={REWARD_TONE[reward.status] ?? "neutral"}>
                   {REWARD_LABEL[reward.status] ?? reward.status}
-                </Pill>
+                </Badge>
               </li>
             ))}
           </ul>

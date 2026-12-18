@@ -8,15 +8,15 @@
  * A met card shows its provenance and the date, with one click to the source.
  */
 
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
 import { ArrowRight, CircleCheck, UserPen } from "lucide-react";
 import Link from "next/link";
 import { type CandidateDocument, downloadCandidateDocument } from "@/lib/ai/onboarding";
 import { evidenceOf, type Todo, useConfirmRequirement } from "@/lib/ai/plan";
-import { Button, ButtonLink } from "../Button";
-import { Pill } from "../Chip";
 import { cx } from "../cx";
 import { formatDate } from "../evidence/format";
-import { EmptyState } from "../feedback";
 import { toast } from "sonner";
 
 /** A plain-language reason the requirement is on the plan. */
@@ -107,13 +107,14 @@ export function RequirementCard({
           <span>{todo.title}</span>
         </h3>
         {done ? (
-          <Pill tone="success" icon={<CircleCheck aria-hidden className="size-3.5" />}>
+          <Badge variant="success">
+            <CircleCheck aria-hidden className="size-3.5" />
             Confirmed
-          </Pill>
+          </Badge>
         ) : todo.is_unknown ? (
-          <Pill tone="info">Needs your answer</Pill>
+          <Badge variant="info">Needs your answer</Badge>
         ) : (
-          <Pill tone="warning">To do</Pill>
+          <Badge variant="warning">To do</Badge>
         )}
       </div>
 
@@ -133,24 +134,20 @@ export function RequirementCard({
         ) : (
           <>
             {todo.is_unknown && (
-              <ButtonLink
-                href="/ai/profile"
-                size="sm"
-                variant="primary"
-                icon={<UserPen aria-hidden className="size-4" />}
-                className="w-full justify-center sm:w-auto"
-              >
-                Update your profile
-              </ButtonLink>
+              <Button asChild size="sm" className="w-full justify-center sm:w-auto">
+                <Link href="/ai/profile">
+                  <UserPen aria-hidden className="size-4" />
+                  Update your profile
+                </Link>
+              </Button>
             )}
             <Button
               size="sm"
-              variant={todo.is_unknown ? "secondary" : "primary"}
-              icon={<CircleCheck aria-hidden className="size-4" />}
+              variant={todo.is_unknown ? "outline" : "default"}
               onClick={() => onConfirm(todo)}
               className="w-full justify-center sm:w-auto"
             >
-              I have this
+              <CircleCheck aria-hidden className="size-4" />I have this
             </Button>
             {todo.route_code && (
               <Link
@@ -170,9 +167,15 @@ export function RequirementCard({
 /** Nothing-open fallback used by PlanView when every requirement is met. */
 export function AllClear() {
   return (
-    <EmptyState icon={<CircleCheck />} title="You've met every requirement">
-      Nothing is open on your plan right now. New steps appear here when a rule or your profile
-      changes.
-    </EmptyState>
+    <Empty>
+      <EmptyMedia>
+        <CircleCheck />
+      </EmptyMedia>
+      <EmptyTitle>{"You've met every requirement"}</EmptyTitle>
+      <EmptyDescription>
+        Nothing is open on your plan right now. New steps appear here when a rule or your profile
+        changes.
+      </EmptyDescription>
+    </Empty>
   );
 }

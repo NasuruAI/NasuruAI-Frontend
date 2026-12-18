@@ -3,6 +3,8 @@
  * API data onto these props.
  */
 
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
 import {
   BadgeCheck,
   Bookmark,
@@ -36,8 +38,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
-import { Button, ButtonLink } from "../Button";
-import { Pill } from "../Chip";
 import { cx } from "../cx";
 import { daysBetween, formatDate, formatNaira } from "./format";
 import { type Foreign, MoneyText } from "./Money";
@@ -113,11 +113,11 @@ export function RouteCard({
       )}
       {source && <SourceLine source={source} className="mt-2" />}
       <div className="mt-4 flex flex-wrap gap-2">
-        <ButtonLink href={href} size="sm">
-          See details
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href={href}>See details</Link>
+        </Button>
         {onAddToPlan && (
-          <Button size="sm" variant="secondary" onClick={onAddToPlan}>
+          <Button size="sm" variant="outline" onClick={onAddToPlan}>
             Add to plan
           </Button>
         )}
@@ -330,11 +330,11 @@ export function PathwayCard({
                 ))}
               {onCostBreakdown && (
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   onClick={onCostBreakdown}
-                  icon={<Wallet aria-hidden className="size-4" />}
                   className="w-full justify-center"
                 >
+                  <Wallet aria-hidden className="size-4" />
                   See cost breakdown
                 </Button>
               )}
@@ -448,9 +448,10 @@ export function JobCard({
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <TrustMeter score={trust} compact />
         {sponsorLicensed && (
-          <Pill tone="success" icon={<BadgeCheck aria-hidden className="size-3.5" />}>
+          <Badge variant="success">
+            <BadgeCheck aria-hidden className="size-3.5" />
             Sponsor licence
-          </Pill>
+          </Badge>
         )}
         {days !== null && (
           <span className="text-caption text-subtle">
@@ -522,16 +523,18 @@ export function ProgrammeCard({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <StatusPill status={pill[admissible]} />
         {recommended && (
-          <Pill tone="accent" icon={<BadgeCheck aria-hidden className="size-3.5" />}>
+          <Badge variant="accent">
+            <BadgeCheck aria-hidden className="size-3.5" />
             Recommended
-          </Pill>
+          </Badge>
         )}
         {germanLevel && (
-          <Pill tone="info" icon={<Languages aria-hidden className="size-3.5" />}>
+          <Badge variant="info">
+            <Languages aria-hidden className="size-3.5" />
             German {germanLevel}
-          </Pill>
+          </Badge>
         )}
-        {postStudyWork && <Pill tone="accent">Leads to post-study work</Pill>}
+        {postStudyWork && <Badge variant="accent">Leads to post-study work</Badge>}
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         {trainingPay ? (
@@ -550,9 +553,9 @@ export function ProgrammeCard({
         {deadline && <CountdownChip date={deadline} label="Deadline" />}
       </div>
       <div className="mt-4">
-        <ButtonLink href={href} size="sm" variant="secondary">
-          See requirements
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href={href}>See requirements</Link>
+        </Button>
       </div>
     </Card>
   );
@@ -683,14 +686,15 @@ export function ApplyBoardProgrammeCard({
       {(visibleTags.length > 0 || instantSubmission) && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {visibleTags.map((tag) => (
-            <Pill key={tag} tone={tag === "Popular" ? "accent" : "success"}>
+            <Badge variant={tag === "Popular" ? "accent" : "success"} key={tag}>
               {tag}
-            </Pill>
+            </Badge>
           ))}
           {instantSubmission && (
-            <Pill tone="info" icon={<FileCheck2 aria-hidden className="size-3.5" />}>
+            <Badge variant="info">
+              <FileCheck2 aria-hidden className="size-3.5" />
               Fast application
-            </Pill>
+            </Badge>
           )}
         </div>
       )}
@@ -759,12 +763,12 @@ export function ApplyBoardProgrammeCard({
 
       <Button
         className="mt-4 w-full"
-        variant="secondary"
-        icon={<FileCheck2 aria-hidden className="size-4" />}
+        variant="outline"
         disabled={!selectedIntake.trim()}
         loading={creating}
         onClick={() => onCreate(selectedIntake)}
       >
+        <FileCheck2 aria-hidden className="size-4" />
         Create application
       </Button>
     </article>
@@ -801,16 +805,17 @@ export function ScholarshipCard({
           </span>
         )}
         {returnHome && (
-          <Pill tone="warning" icon={<Home aria-hidden className="size-3.5" />}>
+          <Badge variant="warning">
+            <Home aria-hidden className="size-3.5" />
             You must return home after
-          </Pill>
+          </Badge>
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         {deadline && <CountdownChip date={deadline} label="Closes" />}
-        <ButtonLink href={href} size="sm" variant="secondary">
-          Am I eligible?
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href={href}>Am I eligible?</Link>
+        </Button>
       </div>
     </Card>
   );
@@ -850,11 +855,12 @@ export function FactCard({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-overline text-muted uppercase">{kindLabel}</span>
         {confirmed ? (
-          <Pill tone="success" icon={<Check aria-hidden className="size-3.5" />}>
+          <Badge variant="success">
+            <Check aria-hidden className="size-3.5" />
             Confirmed
-          </Pill>
+          </Badge>
         ) : (
-          <Pill tone="info">Please confirm</Pill>
+          <Badge variant="info">Please confirm</Badge>
         )}
       </div>
       <Title>{title}</Title>
@@ -869,38 +875,26 @@ export function FactCard({
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         {!confirmed && onConfirm && (
-          <Button size="sm" onClick={onConfirm} icon={<Check aria-hidden className="size-4" />}>
+          <Button size="sm" onClick={onConfirm}>
+            <Check aria-hidden className="size-4" />
             Confirm
           </Button>
         )}
         {onEdit && (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={onEdit}
-            icon={<Pencil aria-hidden className="size-4" />}
-          >
+          <Button size="sm" variant="outline" onClick={onEdit}>
+            <Pencil aria-hidden className="size-4" />
             Edit
           </Button>
         )}
         {onDelete && (
-          <Button
-            size="sm"
-            variant="tertiary"
-            onClick={onDelete}
-            icon={<Trash2 aria-hidden className="size-4" />}
-          >
+          <Button size="sm" variant="tertiary" onClick={onDelete}>
+            <Trash2 aria-hidden className="size-4" />
             Delete
           </Button>
         )}
         {onSource && (
-          <Button
-            size="sm"
-            variant="tertiary"
-            aria-pressed={sourceShown}
-            onClick={onSource}
-            icon={<FileText aria-hidden className="size-4" />}
-          >
+          <Button size="sm" variant="tertiary" aria-pressed={sourceShown} onClick={onSource}>
+            <FileText aria-hidden className="size-4" />
             See source
           </Button>
         )}
@@ -954,7 +948,7 @@ export function DocumentCard({
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         {onView && (
-          <Button size="sm" variant="secondary" onClick={onView}>
+          <Button size="sm" variant="outline" onClick={onView}>
             View
           </Button>
         )}

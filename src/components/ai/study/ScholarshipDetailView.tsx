@@ -1,5 +1,8 @@
 "use client";
 
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Award, ExternalLink, Home } from "lucide-react";
 import Link from "next/link";
 import {
@@ -8,10 +11,8 @@ import {
   scholarshipValueText,
   useScholarship,
 } from "@/lib/ai/study";
-import { Pill } from "../Chip";
 import { CountdownChip, StatusPill } from "../evidence/Status";
 import { CheckList } from "../evidence/Trust";
-import { EmptyState, Skeleton } from "../feedback";
 
 /** /ai/study/scholarships/[id] (web.md §10.3): why you do or don't qualify. */
 export function ScholarshipDetailView({
@@ -35,11 +36,17 @@ export function ScholarshipDetailView({
   }
   if (scholarship.isError) {
     return (
-      <EmptyState icon={<Award />} title="We couldn't find that scholarship">
-        <Link href="/ai/study/scholarships" className="text-accent underline underline-offset-3">
-          See scholarships
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Award />
+        </EmptyMedia>
+        <EmptyTitle>{"We couldn't find that scholarship"}</EmptyTitle>
+        <EmptyDescription>
+          <Link href="/ai/study/scholarships" className="text-accent underline underline-offset-3">
+            See scholarships
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -62,9 +69,10 @@ export function ScholarshipDetailView({
         <p className="mt-2 text-h3 font-semibold text-ink">{scholarshipValueText(data)}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {data.return_home_required && (
-            <Pill tone="warning" icon={<Home aria-hidden className="size-3.5" />}>
+            <Badge variant="warning">
+              <Home aria-hidden className="size-3.5" />
               You must return home after
-            </Pill>
+            </Badge>
           )}
           {data.deadline && <CountdownChip date={data.deadline} label="Closes" />}
         </div>

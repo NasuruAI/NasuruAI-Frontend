@@ -8,12 +8,13 @@
  * message, not an app error.
  */
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { arrivalMonth } from "@/lib/ai/plan";
 import { type SharedPlan, useSharedPlan } from "@/lib/ai/share";
 import { ApiError } from "@/lib/api";
 import { formatNaira } from "../evidence/format";
 import { Timeline, type TimelineStep } from "../evidence/Progress";
-import { InlineAlert, Skeleton } from "../feedback";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -86,9 +87,12 @@ function Content({ data }: { data: SharedPlan }) {
       )}
 
       {!plan && (
-        <InlineAlert tone="info" title="No plan chosen yet" className="mt-6">
-          {shared_by} hasn&apos;t picked a pathway yet. Check back once they have.
-        </InlineAlert>
+        <Alert className="mt-6">
+          <AlertTitle>No plan chosen yet</AlertTitle>
+          <AlertDescription>
+            {shared_by} hasn&apos;t picked a pathway yet. Check back once they have.
+          </AlertDescription>
+        </Alert>
       )}
 
       {steps.length > 0 && (

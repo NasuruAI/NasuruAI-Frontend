@@ -6,6 +6,10 @@
  * admission interviews only) and pace, then the session's own summary.
  */
 
+import { Alert, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Mic, RotateCcw, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,9 +25,7 @@ import {
 } from "@/lib/ai/coaching";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { Textarea } from "@/components/shadcn/ui/textarea";
-import { Button } from "../Button";
 import { cx } from "../cx";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { TaskProgress } from "../evidence/Progress";
 import { useSpeechRecorder } from "./useSpeechRecorder";
 
@@ -68,7 +70,7 @@ function FeedbackCard({ attempt, kind }: { attempt: Attempt; kind: InterviewKind
     );
   }
   if (attempt.status === "failed" || !attempt.scores) {
-    return <InlineAlert tone="danger" title="We couldn't score that answer. Try again." />;
+    return <ErrorToast title="We couldn't score that answer. Try again." />;
   }
   const { scores } = attempt;
   return (
@@ -156,16 +158,13 @@ function AnswerControls({
   return (
     <div className="space-y-3">
       {recorder.status === "recording" ? (
-        <Button
-          variant="danger"
-          icon={<Square aria-hidden className="size-4" />}
-          onClick={submitRecorded}
-          loading={loading}
-        >
+        <Button variant="destructive" onClick={submitRecorded} loading={loading}>
+          <Square aria-hidden className="size-4" />
           Stop and submit
         </Button>
       ) : (
-        <Button icon={<Mic aria-hidden className="size-4" />} onClick={recorder.start}>
+        <Button onClick={recorder.start}>
+          <Mic aria-hidden className="size-4" />
           {recorder.status === "stopped" ? "Record again" : "Start speaking"}
         </Button>
       )}
@@ -174,7 +173,11 @@ function AnswerControls({
           {recorder.transcript || "Listening…"}
         </p>
       )}
-      {recorder.error && <InlineAlert tone="warning" title={recorder.error} />}
+      {recorder.error && (
+        <Alert variant="warning">
+          <AlertTitle>{recorder.error}</AlertTitle>
+        </Alert>
+      )}
       <div>
         <Button variant="tertiary" size="sm" onClick={() => setTyping(true)}>
           Type instead
@@ -207,7 +210,8 @@ function SessionSummary({ session, onRestart }: { session: Session; onRestart: (
       <p className="text-body-s text-muted">
         Weakest answer: Question {summary.weakest_question + 1}
       </p>
-      <Button icon={<RotateCcw aria-hidden className="size-4" />} onClick={onRestart}>
+      <Button onClick={onRestart}>
+        <RotateCcw aria-hidden className="size-4" />
         Practise again
       </Button>
     </div>
@@ -225,9 +229,13 @@ export function SessionView({ sessionId }: { sessionId: string }) {
   if (session.isPending) return <Skeleton className="h-60" />;
   if (session.isError || !session.data) {
     return (
-      <EmptyState icon={<Mic aria-hidden />} title="We couldn't find that session">
-        It may have been removed.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Mic aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>{"We couldn't find that session"}</EmptyTitle>
+        <EmptyDescription>It may have been removed.</EmptyDescription>
+      </Empty>
     );
   }
   const data = session.data;
@@ -250,9 +258,7 @@ export function SessionView({ sessionId }: { sessionId: string }) {
             steps={[{ label: "Reading what to ask you", state: "active" }]}
           />
         ) : (
-          <InlineAlert tone="danger" title="We couldn't prepare this session">
-            {data.error}
-          </InlineAlert>
+          <ErrorToast title="We couldn't prepare this session">{data.error}</ErrorToast>
         )}
       </div>
     );
@@ -334,10 +340,10 @@ export function SessionView({ sessionId }: { sessionId: string }) {
               {attempt.status !== "scoring" && data.status !== "complete" && (
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    variant="secondary"
-                    icon={<RotateCcw aria-hidden className="size-4" />}
+                    variant="outline"
                     onClick={() => setRetrying((current) => new Set(current).add(index))}
                   >
+                    <RotateCcw aria-hidden className="size-4" />
                     Try this question again
                   </Button>
                   {index < data.questions.length - 1 && (

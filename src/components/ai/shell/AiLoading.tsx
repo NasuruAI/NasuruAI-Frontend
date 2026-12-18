@@ -3,7 +3,7 @@
  * rather than showing a spinner, so the layout does not jump when data lands.
  */
 
-import { Skeleton } from "@/components/ai/feedback";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 
 export function AiLoading({ label = "Loading" }: { label?: string }) {
   return (

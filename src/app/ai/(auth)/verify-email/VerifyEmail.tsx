@@ -1,7 +1,9 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
-import { InlineAlert, Skeleton, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { verifyEmail } from "@/lib/auth/client";
@@ -47,20 +49,21 @@ export function VerifyEmail() {
         )}
         {state.kind === "done" && (
           <div className="space-y-5">
-            <InlineAlert tone="success" title="Email confirmed">
-              We&apos;ll send reminders and receipts there.
-            </InlineAlert>
+            <Alert variant="success">
+              <AlertTitle>Email confirmed</AlertTitle>
+              <AlertDescription>We&apos;ll send reminders and receipts there.</AlertDescription>
+            </Alert>
             <TextLink href={session ? "/ai/plan" : "/ai/login"} standalone>
               {session ? "Go to your plan" : "Sign in"}
             </TextLink>
           </div>
         )}
         {state.kind === "failed" && (
-          <InlineAlert tone="danger" title={state.message}>
+          <ErrorToast title={state.message}>
             {session
               ? "Ask for a new link from the banner at the top of your plan."
               : "Sign in, then ask for a new link from the banner at the top of your plan."}
-          </InlineAlert>
+          </ErrorToast>
         )}
       </div>
     </AuthFrame>

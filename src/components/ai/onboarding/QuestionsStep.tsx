@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   Field,
   FieldDescription,
@@ -32,8 +35,6 @@ import {
   useSaveQuestionnaire,
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
-import { InlineAlert, Skeleton } from "../feedback";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
 type Answers = QuestionnaireChanges;
@@ -214,13 +215,8 @@ function Languages() {
             ))}
           </NativeSelect>
         </Field>
-        <Button
-          type="button"
-          variant="secondary"
-          icon={<Plus aria-hidden className="size-4" />}
-          loading={add.isPending}
-          onClick={submit}
-        >
+        <Button type="button" variant="outline" loading={add.isPending} onClick={submit}>
+          <Plus aria-hidden className="size-4" />
           Add
         </Button>
       </div>
@@ -314,8 +310,7 @@ function Refusals({
       <Button
         type="button"
         size="sm"
-        variant="secondary"
-        icon={<Plus aria-hidden className="size-4" />}
+        variant="outline"
         onClick={() =>
           onChange(
             [...value, { country: "", year: new Date().getFullYear(), visa_type: "" }],
@@ -323,6 +318,7 @@ function Refusals({
           )
         }
       >
+        <Plus aria-hidden className="size-4" />
         Add a refusal
       </Button>
     </div>
@@ -394,10 +390,7 @@ export function QuestionsStep() {
       <>
         <StepIntro title="A few quick questions" />
         {questionnaire.isError ? (
-          <InlineAlert
-            tone="danger"
-            title="We couldn't load your answers. Reload the page to try again."
-          />
+          <ErrorToast title="We couldn't load your answers. Reload the page to try again." />
         ) : (
           <Skeleton className="h-64 w-full" />
         )}
@@ -603,10 +596,13 @@ export function QuestionsStep() {
               ))}
             </RadioGroup>
           </FieldSet>
-          <InlineAlert tone="info" title="Why we ask">
-            Most applications ask this. A refusal you declare is rarely a problem; one you leave out
-            can get you banned for years.
-          </InlineAlert>
+          <Alert>
+            <AlertTitle>Why we ask</AlertTitle>
+            <AlertDescription>
+              Most applications ask this. A refusal you declare is rarely a problem; one you leave
+              out can get you banned for years.
+            </AlertDescription>
+          </Alert>
           {answers.previous_refusals && (
             <Refusals
               value={answers.refusals ?? []}
@@ -693,20 +689,23 @@ export function QuestionsStep() {
       <p role="status" className="mt-4 min-h-6 text-body-s text-muted">
         {save.isPending ? "Saving…" : errors.form ? "" : save.isSuccess ? "Saved" : ""}
       </p>
-      {errors.form && <InlineAlert tone="danger" title={errors.form} />}
+      {errors.form && <ErrorToast title={errors.form} />}
       {showMissing && missing.length > 0 && (
         <div id="missing" tabIndex={-1} className="mt-4 outline-none">
-          <InlineAlert tone="warning" title="A few answers are still needed">
-            <ul className="mt-1 list-disc pl-5">
-              {missing.map((item) => (
-                <li key={item.field}>
-                  <a href={`#${item.anchor}`} className="underline underline-offset-3">
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </InlineAlert>
+          <Alert variant="warning">
+            <AlertTitle>A few answers are still needed</AlertTitle>
+            <AlertDescription>
+              <ul className="mt-1 list-disc pl-5">
+                {missing.map((item) => (
+                  <li key={item.field}>
+                    <a href={`#${item.anchor}`} className="underline underline-offset-3">
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
         </div>
       )}
       <StepActions back={stepHref("upload")}>

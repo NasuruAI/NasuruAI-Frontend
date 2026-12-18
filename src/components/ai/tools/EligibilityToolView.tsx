@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { Alert, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useMutation } from "@tanstack/react-query";
 import { Compass } from "lucide-react";
 import { useState } from "react";
@@ -8,10 +12,7 @@ import { Input } from "@/components/shadcn/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { EligibilityResult } from "@/lib/ai/onboarding";
-import { Button } from "../Button";
-import { ButtonLink } from "../Button";
 import { StatusPill, type StatusKind } from "../evidence/Status";
-import { InlineAlert, Skeleton } from "../feedback";
 import { ToolShell } from "./ToolShell";
 
 type EligibilityResponse = { country: string; results: EligibilityResult[] };
@@ -196,9 +197,7 @@ export function EligibilityToolView() {
           <Skeleton className="h-28" />
         </div>
       ) : check.isError ? (
-        <InlineAlert tone="danger" title="We couldn't check that">
-          Choose a destination and try again.
-        </InlineAlert>
+        <ErrorToast title="We couldn't check that">Choose a destination and try again.</ErrorToast>
       ) : check.isSuccess ? (
         results.length > 0 ? (
           <>
@@ -226,13 +225,15 @@ export function EligibilityToolView() {
               <p className="text-body-s text-ink">
                 Want all seven countries compared side by side, with costs and the exact rules?
               </p>
-              <ButtonLink href="/ai/signup" size="sm" className="mt-2">
-                See my full plan — free
-              </ButtonLink>
+              <Button asChild variant="outline" size="sm" className="mt-2">
+                <Link href="/ai/signup">See my full plan — free</Link>
+              </Button>
             </div>
           </>
         ) : (
-          <InlineAlert tone="info" title="No routes to show for that country yet" />
+          <Alert>
+            <AlertTitle>No routes to show for that country yet</AlertTitle>
+          </Alert>
         )
       ) : (
         <div className="rounded-r-md border border-line bg-surface p-5 py-8 text-center">

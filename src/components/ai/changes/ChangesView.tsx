@@ -1,11 +1,13 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { components } from "@/lib/ai/schema";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 type Change = components["schemas"]["PublicChange"];
 
@@ -46,7 +48,7 @@ export function ChangesView() {
 
         <section className="mt-10" aria-label="Rule changes">
           {changes.isError ? (
-            <InlineAlert tone="danger" title="We couldn't load the changelog." />
+            <ErrorToast title="We couldn't load the changelog." />
           ) : changes.isPending ? (
             <div className="space-y-3">
               <Skeleton className="h-24" />
@@ -54,9 +56,15 @@ export function ChangesView() {
               <Skeleton className="h-24" />
             </div>
           ) : rows.length === 0 ? (
-            <EmptyState icon={<ExternalLink aria-hidden />} title="No changes published yet">
-              When a rule changes, it appears here with its source.
-            </EmptyState>
+            <Empty>
+              <EmptyMedia>
+                <ExternalLink aria-hidden />
+              </EmptyMedia>
+              <EmptyTitle>No changes published yet</EmptyTitle>
+              <EmptyDescription>
+                When a rule changes, it appears here with its source.
+              </EmptyDescription>
+            </Empty>
           ) : (
             <ul className="space-y-3">
               {rows.map((change, index) => (

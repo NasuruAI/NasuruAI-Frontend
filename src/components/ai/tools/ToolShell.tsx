@@ -1,4 +1,5 @@
-import { ButtonLink } from "../Button";
+import Link from "next/link";
+import { Button } from "@/components/shadcn/ui/button";
 
 /**
  * The one layout every free tool shares (web.md §3.3): a question panel on the
@@ -50,9 +51,9 @@ export function ToolShell({
             Sign up and we&apos;ll keep your answers, check every route you qualify for, and show
             only employers who can actually sponsor you. No card needed.
           </p>
-          <ButtonLink href="/ai/signup" className="mt-4">
-            Check my full eligibility — free
-          </ButtonLink>
+          <Button asChild variant="outline" className="mt-4">
+            <Link href="/ai/signup">Check my full eligibility — free</Link>
+          </Button>
         </aside>
       </main>
     </div>

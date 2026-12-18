@@ -1,7 +1,7 @@
+import { Button } from "@/components/shadcn/ui/button";
 import { ArrowRight, Check, ClipboardCheck, FileCheck, Search, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ButtonLink } from "@/components/ai/Button";
 
 /** A warm arrivals-hall moment — the human end of the paperwork. */
 const HERO_PHOTO =
@@ -138,12 +138,12 @@ export default function HowItWorksPage() {
         </section>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/ai/tools/eligibility" size="lg" variant="primary">
-            Check if I qualify — free
-          </ButtonLink>
-          <ButtonLink href="/ai/pricing" size="lg" variant="secondary">
-            See pricing
-          </ButtonLink>
+          <Button asChild size="lg">
+            <Link href="/ai/tools/eligibility">Check if I qualify — free</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href="/ai/pricing">See pricing</Link>
+          </Button>
         </div>
       </main>
     </div>

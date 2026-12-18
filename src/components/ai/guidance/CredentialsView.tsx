@@ -6,6 +6,10 @@
  * status through to received.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check, Copy, GraduationCap, Search } from "lucide-react";
 import { useState } from "react";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
@@ -23,10 +27,8 @@ import {
   useCredentialRequests,
   useUpdateCredentialRequest,
 } from "@/lib/ai/guidance";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 const STATUS_LABEL: Record<CredentialStatus, string> = {
   planned: "Not started",
@@ -72,7 +74,7 @@ function LetterGenerator({ guide }: { guide: CredentialGuide }) {
         </Button>
         <Button
           size="sm"
-          variant="secondary"
+          variant="outline"
           loading={addRequest.isPending}
           onClick={() =>
             addRequest.mutate(
@@ -91,19 +93,12 @@ function LetterGenerator({ guide }: { guide: CredentialGuide }) {
       {show && letter.data && (
         <div className="rounded-r-sm bg-sunken p-4">
           <pre className="text-body-s whitespace-pre-wrap text-ink">{letter.data}</pre>
-          <Button
-            size="sm"
-            variant="tertiary"
-            icon={
-              copied ? (
-                <Check aria-hidden className="size-4" />
-              ) : (
-                <Copy aria-hidden className="size-4" />
-              )
-            }
-            onClick={copy}
-            className="mt-2"
-          >
+          <Button size="sm" variant="tertiary" onClick={copy} className="mt-2">
+            {copied ? (
+              <Check aria-hidden className="size-4" />
+            ) : (
+              <Copy aria-hidden className="size-4" />
+            )}
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
@@ -213,9 +208,15 @@ export function CredentialsView() {
           {guides.isPending && query.trim().length > 1 ? (
             <Skeleton className="h-24" />
           ) : query.trim().length > 1 && !guides.data?.length ? (
-            <EmptyState icon={<GraduationCap aria-hidden />} title="Nothing on record for that yet">
-              Our researchers haven&apos;t written this institution up yet.
-            </EmptyState>
+            <Empty>
+              <EmptyMedia>
+                <GraduationCap aria-hidden />
+              </EmptyMedia>
+              <EmptyTitle>Nothing on record for that yet</EmptyTitle>
+              <EmptyDescription>
+                Our researchers haven&apos;t written this institution up yet.
+              </EmptyDescription>
+            </Empty>
           ) : (
             <ul className="space-y-3">
               {guides.data?.map((guide) => (
@@ -239,7 +240,7 @@ export function CredentialsView() {
             ))}
           </ul>
         )}
-        {requests.isError && <InlineAlert tone="danger" title="We couldn't load your requests." />}
+        {requests.isError && <ErrorToast title="We couldn't load your requests." />}
       </section>
     </div>
   );

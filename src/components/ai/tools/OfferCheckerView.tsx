@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/shadcn/ui/field";
@@ -13,10 +21,8 @@ import {
   usePublicOfferCheck,
   useStartPublicOfferCheck,
 } from "@/lib/ai/jobs";
-import { Button } from "../Button";
 import { TaskProgress } from "../evidence/Progress";
 import { type Check, ScamVerdict, type Verdict } from "../evidence/Trust";
-import { InlineAlert } from "../feedback";
 import { ToolShell } from "./ToolShell";
 
 type Extracted = { company_name?: string; job_title?: string; red_flags?: string[] };
@@ -53,17 +59,22 @@ function Result({ check, onAgain }: { check: PublicOfferCheck; onAgain: () => vo
   }
   if (check.status === "failed") {
     return (
-      <InlineAlert
-        tone="danger"
-        title="We couldn't check this offer"
-        action={
-          <Button size="sm" variant="secondary" onClick={onAgain}>
-            Try again
-          </Button>
-        }
-      >
-        {check.error || "Something went wrong reading it. Try pasting it again."}
-      </InlineAlert>
+      <>
+        <ErrorToast title="We couldn't check this offer">
+          {check.error || "Something went wrong reading it. Try pasting it again."}
+        </ErrorToast>
+        <Alert variant="danger">
+          <AlertTitle>{"We couldn't check this offer"}</AlertTitle>
+          <AlertDescription>
+            {check.error || "Something went wrong reading it. Try pasting it again."}
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={onAgain}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     );
   }
 
@@ -81,12 +92,8 @@ function Result({ check, onAgain }: { check: PublicOfferCheck; onAgain: () => vo
         checks={toChecks(check)}
         reportRoutes={reportRoutes(steps)}
         actions={
-          <Button
-            size="sm"
-            variant="tertiary"
-            icon={<RotateCcw aria-hidden className="size-4" />}
-            onClick={onAgain}
-          >
+          <Button size="sm" variant="tertiary" onClick={onAgain}>
+            <RotateCcw aria-hidden className="size-4" />
             Check another offer
           </Button>
         }
@@ -143,7 +150,7 @@ export function OfferCheckerView() {
   const working = checkId !== null;
   const form = (
     <form noValidate onSubmit={submit} className="space-y-4">
-      {error && <InlineAlert tone="danger" title={error} />}
+      {error && <ErrorToast title={error} />}
       <Field>
         <FieldLabel>The offer</FieldLabel>
         <Textarea
@@ -159,7 +166,7 @@ export function OfferCheckerView() {
         </FieldDescription>
       </Field>
       {working ? (
-        <Button type="button" size="lg" variant="secondary" onClick={again}>
+        <Button type="button" size="lg" variant="outline" onClick={again}>
           Check another offer
         </Button>
       ) : (

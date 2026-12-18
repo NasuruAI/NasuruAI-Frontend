@@ -1,6 +1,16 @@
 "use client";
 
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import {
   ArrowLeft,
   CircleCheck,
   ClipboardCopy,
@@ -26,10 +36,8 @@ import {
   usePack,
   useRetryPack,
 } from "@/lib/ai/packs";
-import { Button, ButtonLink } from "../Button";
 import { TaskProgress, type ProgressStep } from "../evidence/Progress";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { ContextPanel } from "../shell/ContextPanel";
 import { PackAnswerRow } from "./PackAnswerRow";
 import { SourcePanel } from "./SourcePanel";
@@ -95,60 +103,63 @@ function Failed({ pack }: { pack: Pack }) {
   const [error, setError] = useState<string | null>(null);
   if (pack.error_code === "form_unsupported") {
     return (
-      <InlineAlert
-        tone="info"
-        title="This form needs the Nasuru extension"
-        action={
-          <ButtonLink href="/ai/settings/extension" size="sm">
-            Set up the extension
-          </ButtonLink>
-        }
-      >
-        {pack.error}
-      </InlineAlert>
+      <Alert>
+        <AlertTitle>This form needs the Nasuru extension</AlertTitle>
+        <AlertDescription>{pack.error}</AlertDescription>
+        <AlertAction>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/ai/settings/extension">Set up the extension</Link>
+          </Button>
+        </AlertAction>
+      </Alert>
     );
   }
   if (pack.error_code === "quota_exceeded") {
     return (
-      <InlineAlert
-        tone="warning"
-        title="You've used this month's answer packs"
-        action={
+      <Alert variant="warning">
+        <AlertTitle>{"You've used this month's answer packs"}</AlertTitle>
+        <AlertDescription>
+          {pack.error} You haven&apos;t been charged for this one.
+        </AlertDescription>
+        <AlertAction>
           <Link
             href="/ai/billing"
             className="font-semibold text-accent underline underline-offset-3"
           >
             See plans
           </Link>
-        }
-      >
-        {pack.error} You haven&apos;t been charged for this one.
-      </InlineAlert>
+        </AlertAction>
+      </Alert>
     );
   }
   return (
-    <InlineAlert
-      tone="danger"
-      title="We couldn't make this pack"
-      action={
-        <Button
-          size="sm"
-          variant="secondary"
-          loading={retry.isPending}
-          onClick={() =>
-            retry.mutate(pack.job, {
-              onSuccess: (next) => router.push(`/ai/packs/${next.id}`),
-              onError: (err) =>
-                setError(err instanceof ApiError ? err.message : "That didn't work. Try again."),
-            })
-          }
-        >
-          Try again
-        </Button>
-      }
-    >
-      {error ?? pack.error ?? "Something went wrong while reading the form."}
-    </InlineAlert>
+    <>
+      <ErrorToast title="We couldn't make this pack">
+        {error ?? pack.error ?? "Something went wrong while reading the form."}
+      </ErrorToast>
+      <Alert variant="danger">
+        <AlertTitle>{"We couldn't make this pack"}</AlertTitle>
+        <AlertDescription>
+          {error ?? pack.error ?? "Something went wrong while reading the form."}
+        </AlertDescription>
+        <AlertAction>
+          <Button
+            size="sm"
+            variant="outline"
+            loading={retry.isPending}
+            onClick={() =>
+              retry.mutate(pack.job, {
+                onSuccess: (next) => router.push(`/ai/packs/${next.id}`),
+                onError: (err) =>
+                  setError(err instanceof ApiError ? err.message : "That didn't work. Try again."),
+              })
+            }
+          >
+            Try again
+          </Button>
+        </AlertAction>
+      </Alert>
+    </>
   );
 }
 
@@ -173,11 +184,8 @@ function Finish({ pack }: { pack: Pack }) {
 
   return (
     <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-      <Button
-        variant="secondary"
-        icon={<ClipboardCopy aria-hidden className="size-4" />}
-        onClick={() => void copyAll()}
-      >
+      <Button variant="outline" onClick={() => void copyAll()}>
+        <ClipboardCopy aria-hidden className="size-4" />
         Copy all as text
       </Button>
       {applied ? (
@@ -187,7 +195,6 @@ function Finish({ pack }: { pack: Pack }) {
         </p>
       ) : (
         <Button
-          icon={<Send aria-hidden className="size-4" />}
           loading={mark.isPending}
           onClick={() => {
             setError(null);
@@ -199,6 +206,7 @@ function Finish({ pack }: { pack: Pack }) {
             });
           }}
         >
+          <Send aria-hidden className="size-4" />
           Mark as applied
         </Button>
       )}
@@ -230,12 +238,18 @@ export function PackView({ id }: { id: string }) {
   }
   if (pack.isError) {
     return (
-      <EmptyState icon={<FileWarning />} title="This pack isn't available">
-        It may have been removed.{" "}
-        <Link href="/ai/packs" className="text-accent underline underline-offset-3">
-          Your answer packs
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <FileWarning />
+        </EmptyMedia>
+        <EmptyTitle>{"This pack isn't available"}</EmptyTitle>
+        <EmptyDescription>
+          It may have been removed.{" "}
+          <Link href="/ai/packs" className="text-accent underline underline-offset-3">
+            Your answer packs
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -284,13 +298,10 @@ export function PackView({ id }: { id: string }) {
         </div>
       )}
       {data.form?.note && (
-        <InlineAlert
-          tone="info"
-          title="Some questions are only on the form itself"
-          className="mb-6"
-        >
-          {data.form.note}
-        </InlineAlert>
+        <Alert className="mb-6">
+          <AlertTitle>Some questions are only on the form itself</AlertTitle>
+          <AlertDescription>{data.form.note}</AlertDescription>
+        </Alert>
       )}
 
       <div className="space-y-8">

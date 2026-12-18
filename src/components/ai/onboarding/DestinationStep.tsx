@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -15,11 +19,9 @@ import {
 import { ApiError } from "@/lib/api";
 import { type CompareRow, stepHref, useCompare } from "@/lib/ai/onboarding";
 import { useChooseDestination, useDestination } from "@/lib/ai/shell";
-import { ButtonLink } from "../Button";
 import { cx } from "../cx";
 
 import { StatusPill, type StatusKind } from "../evidence/Status";
-import { InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
@@ -104,7 +106,7 @@ export function DestinationStep() {
         title="Choose your destination"
         lead="Here's the best route for you in each country. Pick one to focus on: everything you see after this is about it."
       />
-      {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
+      {error && <ErrorToast title={error} />}
       {compare.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
@@ -112,10 +114,7 @@ export function DestinationStep() {
           ))}
         </div>
       ) : compare.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load the comparison. Reload the page to try again."
-        />
+        <ErrorToast title="We couldn't load the comparison. Reload the page to try again." />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {(compare.data ?? []).map((row) => (
@@ -130,9 +129,9 @@ export function DestinationStep() {
       </p>
       <StepActions back={stepHref("occupation")}>
         {active ? (
-          <ButtonLink href={stepHref("results")} variant="primary" size="lg">
-            Continue
-          </ButtonLink>
+          <Button asChild size="lg">
+            <Link href={stepHref("results")}>Continue</Link>
+          </Button>
         ) : (
           <span className="text-body-s text-muted">Choose a country to continue.</span>
         )}

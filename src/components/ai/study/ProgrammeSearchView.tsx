@@ -1,6 +1,11 @@
 "use client";
 
-import { Award, GraduationCap, SlidersHorizontal } from "lucide-react";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Alert, AlertAction, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import { Award, GraduationCap, SlidersHorizontal, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,11 +32,8 @@ import {
   useProgrammes,
 } from "@/lib/ai/study";
 import { buttonClasses } from "@/components/ui/buttonStyles";
-import { Button } from "../Button";
-import { Chip } from "../Chip";
 import { COUNTRY_NAMES } from "../Flag";
 import { ProgrammeCard } from "../evidence/cards";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
 import { ApplyBoardCatalogueCard } from "../my-application/ApplyBoardCatalogueCard";
 import { toast } from "sonner";
@@ -316,9 +318,9 @@ export function ProgrammeSearchView() {
                   size="sm"
                   aria-expanded={moreOpen}
                   aria-controls={moreOpen ? panelId : undefined}
-                  icon={<SlidersHorizontal aria-hidden className="size-4" />}
                   onClick={() => setMoreOpen(!moreOpen)}
                 >
+                  <SlidersHorizontal aria-hidden className="size-4" />
                   {moreOpen ? "Fewer filters" : "More filters"}
                   {chips.length > 0 && ` (${chips.length})`}
                 </Button>
@@ -328,9 +330,21 @@ export function ProgrammeSearchView() {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <h2 className="sr-only">Filters applied</h2>
                   {chips.map((chip) => (
-                    <Chip key={chip.key} onRemove={() => update(chip.clear)}>
+                    <Badge
+                      key={chip.key}
+                      variant="outline"
+                      className="h-9 gap-1.5 pr-0 pl-3 text-body-s"
+                    >
                       {chip.label}
-                    </Chip>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Remove ${chip.label}`}
+                        onClick={() => update(chip.clear)}
+                      >
+                        <X aria-hidden />
+                      </Button>
+                    </Badge>
                   ))}
                 </div>
               )}
@@ -360,19 +374,27 @@ export function ProgrammeSearchView() {
                   <Skeleton className="h-44 w-full" />
                 </div>
               ) : programmes.isError ? (
-                <InlineAlert
-                  tone="danger"
-                  title="We couldn't load programmes."
-                  action={
-                    <Button size="sm" variant="secondary" onClick={() => void programmes.refetch()}>
-                      Try again
-                    </Button>
-                  }
-                />
+                <>
+                  <ErrorToast title="We couldn't load programmes." />
+                  <Alert variant="danger">
+                    <AlertTitle>{"We couldn't load programmes."}</AlertTitle>
+                    <AlertAction>
+                      <Button size="sm" variant="outline" onClick={() => void programmes.refetch()}>
+                        Try again
+                      </Button>
+                    </AlertAction>
+                  </Alert>
+                </>
               ) : !data?.results.length ? (
-                <EmptyState icon={<GraduationCap />} title="No programmes match">
-                  Try a different level, or include programmes you&apos;re not admissible for yet.
-                </EmptyState>
+                <Empty>
+                  <EmptyMedia>
+                    <GraduationCap />
+                  </EmptyMedia>
+                  <EmptyTitle>No programmes match</EmptyTitle>
+                  <EmptyDescription>
+                    Try a different level, or include programmes you&apos;re not admissible for yet.
+                  </EmptyDescription>
+                </Empty>
               ) : (
                 <>
                   <h2 className="sr-only">Results</h2>
@@ -401,7 +423,7 @@ export function ProgrammeSearchView() {
                       className="mt-6 flex items-center justify-between gap-3"
                     >
                       <Button
-                        variant="secondary"
+                        variant="outline"
                         size="sm"
                         disabled={page <= 1}
                         onClick={() => setPage(page - 1)}
@@ -412,7 +434,7 @@ export function ProgrammeSearchView() {
                         Page {page} of {totalPages}
                       </span>
                       <Button
-                        variant="secondary"
+                        variant="outline"
                         size="sm"
                         disabled={page >= totalPages}
                         onClick={() => setPage(page + 1)}

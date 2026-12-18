@@ -1,11 +1,14 @@
 "use client";
 
+import { Alert, AlertAction, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ClipboardCheck, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMyApplications } from "@/lib/ai/my-application";
-import { Button, ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
-import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 
 /** /ai/my-application (plan §8): every school you've applied to through the
  * agency, with its staff-reviewed checklist — distinct from Track's
@@ -21,13 +24,12 @@ export function MyApplicationsView() {
         title="Your schools and checklists"
         lead="Every school you've applied to through us, with the checklist your counsellor keeps reviewed."
         actions={
-          <ButtonLink
-            href="/ai/my-application/new"
-            size="sm"
-            icon={<Plus aria-hidden className="size-4" />}
-          >
-            Add a school
-          </ButtonLink>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/ai/my-application/new">
+              <Plus aria-hidden className="size-4" />
+              Add a school
+            </Link>
+          </Button>
         }
       />
 
@@ -37,19 +39,27 @@ export function MyApplicationsView() {
           <Skeleton className="h-32 w-full" />
         </div>
       ) : applications.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your applications."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void applications.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load your applications." />
+          <Alert variant="danger">
+            <AlertTitle>{"We couldn't load your applications."}</AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void applications.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !results.length ? (
-        <EmptyState icon={<ClipboardCheck />} title="No schools yet">
-          Add a school to get a checklist built from its actual requirements.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <ClipboardCheck />
+          </EmptyMedia>
+          <EmptyTitle>No schools yet</EmptyTitle>
+          <EmptyDescription>
+            Add a school to get a checklist built from its actual requirements.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <ol className="space-y-3" aria-label="Your applications">
           {results.map((application) => (
@@ -70,7 +80,7 @@ export function MyApplicationsView() {
                 </div>
                 {application.checklist && (
                   <div className="mt-3">
-                    <ProgressBar
+                    <Progress
                       value={application.checklist.verified_count}
                       max={Math.max(application.checklist.required_count, 1)}
                       label={`${application.checklist.verified_count} of ${application.checklist.required_count} required documents verified`}

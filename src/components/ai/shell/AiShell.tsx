@@ -6,6 +6,7 @@
  * sign-in and come back here afterwards.
  */
 
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Bell, Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -20,7 +21,6 @@ import {
   type PaletteResult,
   useCommandPalette,
 } from "@/components/staff/CommandPalette";
-import { Skeleton } from "../feedback";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";

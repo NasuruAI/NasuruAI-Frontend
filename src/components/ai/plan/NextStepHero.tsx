@@ -6,10 +6,10 @@
  * why, and the headline number (goal-gradient) shows what closing it is worth.
  */
 
+import { Button } from "@/components/shadcn/ui/button";
 import { ArrowRight, CircleCheck, UserPen } from "lucide-react";
 import Link from "next/link";
 import { readiness, type Todo } from "@/lib/ai/plan";
-import { Button, ButtonLink } from "../Button";
 
 export function NextStepHero({
   todo,
@@ -45,22 +45,19 @@ export function NextStepHero({
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
         {todo.is_unknown && (
-          <ButtonLink
-            href="/ai/profile"
-            variant="primary"
-            icon={<UserPen aria-hidden className="size-4" />}
-            className="w-full justify-center sm:w-auto"
-          >
-            Update your profile
-          </ButtonLink>
+          <Button asChild className="w-full justify-center sm:w-auto">
+            <Link href="/ai/profile">
+              <UserPen aria-hidden className="size-4" />
+              Update your profile
+            </Link>
+          </Button>
         )}
         <Button
-          variant={todo.is_unknown ? "secondary" : "primary"}
-          icon={<CircleCheck aria-hidden className="size-4" />}
+          variant={todo.is_unknown ? "outline" : "default"}
           onClick={() => onConfirm(todo)}
           className="w-full justify-center sm:w-auto"
         >
-          I have this
+          <CircleCheck aria-hidden className="size-4" />I have this
         </Button>
         {todo.route_code && (
           <Link

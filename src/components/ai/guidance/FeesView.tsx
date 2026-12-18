@@ -6,6 +6,8 @@
  * work, and alternatives when they don't.
  */
 
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { CreditCard } from "lucide-react";
 import { useState } from "react";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
@@ -16,7 +18,6 @@ import { PageHeader } from "../PageHeader";
 import { COUNTRY_NAMES } from "../Flag";
 import { formatDate, formatForeign, formatNaira } from "../evidence/format";
 import { SourceLine } from "../evidence/Source";
-import { EmptyState, Skeleton } from "../feedback";
 
 const COUNTRIES = ["DE", "GB", "CA", "IE", "NL", "CH", "US"];
 
@@ -56,9 +57,15 @@ export function FeesView() {
         {!active ? null : fees.isPending ? (
           <Skeleton className="h-40" />
         ) : !fees.data?.fees.length ? (
-          <EmptyState icon={<CreditCard aria-hidden />} title="Nothing on record yet">
-            Our researchers haven&apos;t written up this country&apos;s portal fees yet.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <CreditCard aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Nothing on record yet</EmptyTitle>
+            <EmptyDescription>
+              Our researchers haven&apos;t written up this country&apos;s portal fees yet.
+            </EmptyDescription>
+          </Empty>
         ) : (
           <ul className="space-y-4">
             {fees.data.fees.map((fee) => (
