@@ -253,15 +253,18 @@ export function FactEditor({
   open,
   onClose,
   fact,
+  initialKind = "work",
 }: {
   open: boolean;
   onClose: () => void;
   /** Editing this fact; adding a new one when absent. */
   fact?: ProfileFact | null;
+  /** What a new entry starts as, e.g. from a section's own "Add" button. */
+  initialKind?: FactKind;
 }) {
   const action = useFactAction();
   const add = useAddFact();
-  const [kind, setKind] = useState<FactKind>(fact?.kind ?? "work");
+  const [kind, setKind] = useState<FactKind>(fact?.kind ?? initialKind);
   const busy = action.isPending || add.isPending;
 
   async function save(data: Data) {
