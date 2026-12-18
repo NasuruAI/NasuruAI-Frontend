@@ -3,40 +3,36 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
 import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { requestPasswordReset } from "@/lib/auth/client";
+import { rules, useZodForm } from "@/lib/forms";
+
+const schema = z.object({ email: rules.email });
 
 export function ForgotPassword() {
-  const [email, setEmail] = useState("");
+  const form = useZodForm(schema, { email: "" });
   const [sent, setSent] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!email.trim()) {
-      setError("Enter your email address.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
+  const submit = form.handleSubmit(async ({ email }) => {
     try {
       // The same answer whether or not the address has an account.
-      setSent((await requestPasswordReset(email.trim())).detail);
+      setSent((await requestPasswordReset(email)).detail);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "We couldn't reach Nasuru AI. Check your connection and try again.",
-      );
-    } finally {
-      setBusy(false);
+      form.setError("email", {
+        type: "server",
+        message:
+          err instanceof ApiError
+            ? err.message
+            : "We couldn't reach Nasuru AI. Check your connection and try again.",
+      });
     }
-  }
+  });
 
   return (
     <AuthFrame
@@ -63,17 +59,18 @@ export function ForgotPassword() {
         </div>
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
-          <Field data-invalid={Boolean(error ?? undefined)}>
-            <FieldLabel>Email address</FieldLabel>
-            <Input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <FieldError>{error ?? undefined}</FieldError>
-          </Field>
-          <Button type="submit" className="w-full" loading={busy}>
+          <Controller
+            control={form.control}
+            name="email"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Email address</FieldLabel>
+                <Input type="email" autoComplete="email" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>
             Send reset link
           </Button>
         </form>

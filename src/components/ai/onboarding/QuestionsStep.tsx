@@ -14,6 +14,8 @@ import {
 import { Check, Loader2, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import { DatePicker } from "@/components/shadcn/ui/date-picker";
 import { Input } from "@/components/shadcn/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-select";
@@ -35,6 +37,7 @@ import {
   useSaveQuestionnaire,
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
+import { applyServerErrors, useZodForm } from "@/lib/forms";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 
 type Answers = QuestionnaireChanges;
@@ -137,33 +140,29 @@ function CvChip() {
   );
 }
 
+const languageSchema = z.object({
+  language: z.string().trim().min(2, { error: "Enter the language." }),
+  level: z.string().min(1, { error: "Choose your level." }),
+});
+
 function Languages() {
   const facts = useFacts();
   const add = useAddFact();
   const act = useFactAction();
-  const [language, setLanguage] = useState("");
-  const [level, setLevel] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const form = useZodForm(languageSchema, { language: "", level: "" });
   const known = (facts.data ?? []).filter((fact) => fact.kind === "language");
 
-  function submit() {
-    if (language.trim().length < 2 || !level) {
-      setError("Enter the language and choose your level.");
-      return;
-    }
-    setError(null);
-    add.mutate(
-      { kind: "language", data: { language: language.trim(), level } },
-      {
-        onSuccess: () => {
-          setLanguage("");
-          setLevel("");
-        },
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "That didn't save. Try again."),
+  const submit = form.handleSubmit((data) =>
+    add.mutateAsync({ kind: "language", data }).then(
+      () => form.reset(),
+      (err) => {
+        if (!applyServerErrors(form, err) && !(err instanceof ApiError)) {
+          form.setError("root", { message: "That didn't save. Try again." });
+        }
       },
-    );
-  }
+    ),
+  );
+  const rootError = form.formState.errors.root?.message;
 
   return (
     <div className="space-y-4">
@@ -193,38 +192,49 @@ function Languages() {
           })}
         </ul>
       )}
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <Field>
-          <FieldLabel>Language</FieldLabel>
-          <Input
-            placeholder="e.g. French"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-          />
-        </Field>
-        <Field>
-          <FieldLabel>Level</FieldLabel>
-          <NativeSelect value={level} onChange={(event) => setLevel(event.target.value)}>
-            <NativeSelectOption value="" disabled>
-              Choose
-            </NativeSelectOption>
-            {LEVELS.map((option) => (
-              <NativeSelectOption key={option.value} value={option.value}>
-                {option.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </Field>
-        <Button type="button" variant="outline" loading={add.isPending} onClick={submit}>
+      <form
+        noValidate
+        onSubmit={submit}
+        className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
+      >
+        <Controller
+          control={form.control}
+          name="language"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Language</FieldLabel>
+              <Input placeholder="e.g. French" {...field} />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="level"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel>Level</FieldLabel>
+              <NativeSelect {...field}>
+                <NativeSelectOption value="" disabled>
+                  Choose
+                </NativeSelectOption>
+                {LEVELS.map((option) => (
+                  <NativeSelectOption key={option.value} value={option.value}>
+                    {option.label}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        {/* Lines the button up with the controls, under the labels. */}
+        <Button type="submit" variant="outline" className="sm:mt-7" loading={add.isPending}>
           <Plus aria-hidden className="size-4" />
           Add
         </Button>
-      </div>
-      {error && (
-        <p role="alert" className="text-body-s text-danger">
-          {error}
-        </p>
-      )}
+      </form>
+      {rootError && <ErrorToast title={rootError} />}
     </div>
   );
 }

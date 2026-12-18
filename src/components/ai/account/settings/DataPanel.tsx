@@ -11,6 +11,8 @@ import { Button } from "@/components/shadcn/ui/button";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Download, ShieldAlert } from "lucide-react";
 import { useState } from "react";
+import { Controller } from "react-hook-form";
+import { z } from "zod";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,10 +24,11 @@ import {
   AlertDialogTitle,
 } from "@/components/shadcn/ui/alert-dialog";
 import { formatBytes } from "@/components/shadcn/ui/file-upload";
-import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { PasswordInput } from "@/components/shadcn/ui/password-input";
 import { ApiError } from "@/lib/api";
+import { applyServerErrors, useZodForm } from "@/lib/forms";
 import {
   downloadExport,
   useDataExports,
@@ -40,24 +43,32 @@ const STATUS_LABEL: Record<string, string> = {
   failed: "Failed",
 };
 
+const ERASE_PHRASE = "DELETE MY DATA";
+
+const erasureSchema = z.object({
+  password: z.string().min(1, { error: "Enter your password." }),
+  confirm: z
+    .string()
+    .trim()
+    .refine((value) => value === ERASE_PHRASE, { error: `Type ${ERASE_PHRASE} exactly.` }),
+});
+
 function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const erase = useRequestErasure();
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const erasure = useZodForm(erasureSchema, { password: "", confirm: "" });
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  function submit() {
+  const submit = erasure.handleSubmit((values) => {
     setError(null);
-    erase.mutate(
-      { password, confirm },
-      {
-        onSuccess: () => setDone(true),
-        onError: (err) =>
-          setError(err instanceof ApiError ? err.message : "That didn't work. Try again."),
+    erase.mutate(values, {
+      onSuccess: () => setDone(true),
+      onError: (err) => {
+        if (applyServerErrors(erasure, err)) return;
+        setError(err instanceof ApiError ? err.message : "That didn't work. Try again.");
       },
-    );
-  }
+    });
+  });
 
   if (done) {
     return (
@@ -105,17 +116,31 @@ function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }
             built from them are deleted.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="space-y-3">
-          <Field>
-            <FieldLabel>Your password</FieldLabel>
-            <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} />
-          </Field>
-          <Field>
-            <FieldLabel>{'Type "DELETE MY DATA" to confirm'}</FieldLabel>
-            <Input value={confirm} onChange={(event) => setConfirm(event.target.value)} />
-          </Field>
+        <form id="erase" noValidate onSubmit={submit} className="space-y-3">
+          <Controller
+            control={erasure.control}
+            name="password"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>Your password</FieldLabel>
+                <PasswordInput autoComplete="current-password" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={erasure.control}
+            name="confirm"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>{`Type "${ERASE_PHRASE}" to confirm`}</FieldLabel>
+                <Input autoComplete="off" {...field} />
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
           {error && <ErrorToast title={error} />}
-        </div>
+        </form>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={erase.isPending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
@@ -124,7 +149,7 @@ function ErasureDialog({ open, onClose }: { open: boolean; onClose: () => void }
             aria-busy={erase.isPending}
             onClick={(event) => {
               event.preventDefault();
-              submit();
+              void submit();
             }}
           >
             Erase everything

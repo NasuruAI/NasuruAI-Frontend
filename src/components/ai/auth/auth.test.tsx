@@ -117,7 +117,10 @@ describe("PhoneFlow", () => {
     await enterCode();
     expect(screen.getByRole("heading", { name: "You're new here" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    // Validation runs through the zod resolver, which settles asynchronously.
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    });
     expect(screen.getByText("Enter your first name.")).toBeInTheDocument();
     expect(screen.getByText(/Tick the box/)).toBeInTheDocument();
     expect(verifyPhoneCode).toHaveBeenCalledTimes(1);
