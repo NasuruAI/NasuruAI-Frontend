@@ -1,95 +1,335 @@
 "use client";
 
 /**
- * Profile (web.md §12 "/profile"): the confirmed facts the rules engine
- * sees, your occupation code, and how the questionnaire stands.
+ * Profile (web.md §12 "/profile"): the facts the rules engine sees, grouped
+ * the way a CV is (work, education, …), with what still needs checking up
+ * front and the supporting pieces (strength, occupation, documents) beside it.
  */
 
-import { ErrorToast } from "@/components/shadcn/ui/alert";
-import { Button } from "@/components/shadcn/ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import Link from "next/link";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button, buttonVariants } from "@/components/shadcn/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/shadcn/ui/card";
+import { Combobox, type ComboboxOption } from "@/components/shadcn/ui/combobox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/shadcn/ui/dropdown-menu";
 import { Progress } from "@/components/shadcn/ui/progress";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
-import { Briefcase, FileSearch, MapPin, Plus } from "lucide-react";
-import Image from "next/image";
+import {
+  Award,
+  Briefcase,
+  Check,
+  Circle,
+  CircleCheck,
+  FileText,
+  GraduationCap,
+  Languages,
+  MapPin,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
-import { Combobox, type ComboboxOption } from "@/components/shadcn/ui/combobox";
-import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
 import {
+  type FactKind,
   type ProfileFact,
   searchOccupations,
+  useDocuments,
   useFactAction,
   useFacts,
   useOccupation,
   useSetOccupation,
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
-import { FactCard } from "../evidence/cards";
 import { COUNTRY_NAMES } from "../Flag";
 import { factView, FactEditor, KIND_LABEL } from "../onboarding/facts";
 
-const ORDER = ["work", "education", "certification", "test_score", "language", "skill"];
+const SECTIONS: { kind: FactKind; title: string; icon: LucideIcon; empty: string }[] = [
+  {
+    kind: "work",
+    title: "Work experience",
+    icon: Briefcase,
+    empty: "Add the jobs you've held. Most routes weigh skilled work heavily.",
+  },
+  {
+    kind: "education",
+    title: "Education",
+    icon: GraduationCap,
+    empty: "Add your highest qualification, and any others that matter.",
+  },
+  {
+    kind: "certification",
+    title: "Certifications",
+    icon: Award,
+    empty: "Professional licences and certificates, if you have any.",
+  },
+  {
+    kind: "test_score",
+    title: "Test scores",
+    icon: Trophy,
+    empty: "IELTS, TOEFL, Goethe and similar results.",
+  },
+  {
+    kind: "language",
+    title: "Languages",
+    icon: Languages,
+    empty: "The languages you speak, and how well.",
+  },
+  {
+    kind: "skill",
+    title: "Skills",
+    icon: Sparkles,
+    empty: "Skills an employer or a points test would look for.",
+  },
+];
+
+/** The sections a strong profile has at least one confirmed entry in. */
+const CORE: FactKind[] = ["work", "education", "language"];
+
 const SYSTEM_LABEL: Record<string, string> = { isco08: "ISCO-08", soc2020: "UK SOC" };
 
-function key(system: string, code: string) {
-  return `${system}:${code}`;
+const sectionId = (kind: FactKind) => `profile-${kind}`;
+
+type Editing = { fact: ProfileFact } | { kind: FactKind } | null;
+
+function FactRow({
+  fact,
+  onConfirm,
+  onEdit,
+  onDelete,
+}: {
+  fact: ProfileFact;
+  onConfirm: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const view = factView(fact);
+  const confirmed = fact.status === "confirmed";
+  return (
+    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold text-ink">{view.title}</p>
+          {!confirmed && <Badge variant="info">Needs checking</Badge>}
+        </div>
+        {view.subtitle && <p className="mt-0.5 text-body-s text-muted">{view.subtitle}</p>}
+        {view.detail && <p className="mt-1.5 line-clamp-2 text-body-s text-ink">{view.detail}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        {!confirmed && (
+          <Button size="sm" onClick={onConfirm}>
+            <Check aria-hidden className="size-4" />
+            Confirm
+          </Button>
+        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon-sm" variant="tertiary" aria-label={`More actions for ${view.title}`}>
+              <MoreHorizontal aria-hidden className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={onEdit}>
+              <Pencil aria-hidden />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+              <Trash2 aria-hidden />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
+  );
 }
 
 function OccupationCard() {
   const occupation = useOccupation();
   const choose = useSetOccupation();
+  const [changing, setChanging] = useState(false);
   const [searched, setSearched] = useState<ComboboxOption | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const current = occupation.data;
+  const searching = changing || (!occupation.isPending && !current);
 
   function pick(system: string, code: string) {
     setError(null);
     choose.mutate(
       { system, code },
-      { onError: (err) => setError(err instanceof ApiError ? err.message : "That didn't save.") },
+      {
+        onSuccess: () => {
+          setChanging(false);
+          setSearched(null);
+        },
+        onError: (err) => setError(err instanceof ApiError ? err.message : "That didn't save."),
+      },
     );
   }
 
   return (
-    <section className="rounded-r-lg border border-line bg-surface p-5 shadow-e1">
-      <h2 className="flex items-center gap-2 font-display text-h4 text-ink">
-        <Briefcase aria-hidden className="size-5 text-subtle" /> Occupation
-      </h2>
-      {occupation.isPending ? (
-        <Skeleton className="mt-3 h-10" />
-      ) : occupation.data ? (
-        <p className="mt-2 text-body text-ink">
-          {occupation.data.title}{" "}
-          <span className="font-mono text-body-s text-muted">
-            {SYSTEM_LABEL[occupation.data.system] ?? occupation.data.system} {occupation.data.code}
-          </span>
-        </p>
-      ) : (
-        <p className="mt-2 text-body-s text-muted">Not set yet.</p>
-      )}
-      <div className="mt-3">
-        <Combobox
-          aria-label="Search for your occupation"
-          placeholder="Search by job title…"
-          value={searched}
-          onValueChange={(option) => {
-            setSearched(option);
-            if (option) {
-              const [system, code] = option.value.split(":");
-              pick(system, code);
+    <Card className="gap-3">
+      <CardHeader>
+        <CardTitle>Occupation</CardTitle>
+        <CardDescription>Matches you to jobs and shortage lists.</CardDescription>
+        {current && !changing && (
+          <CardAction>
+            <Button size="sm" variant="tertiary" onClick={() => setChanging(true)}>
+              Change
+            </Button>
+          </CardAction>
+        )}
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {occupation.isPending ? (
+          <Skeleton className="h-10" />
+        ) : (
+          current &&
+          !changing && (
+            <div>
+              <p className="font-semibold text-ink">{current.title}</p>
+              <p className="font-mono text-caption text-muted">
+                {SYSTEM_LABEL[current.system] ?? current.system} {current.code}
+              </p>
+            </div>
+          )
+        )}
+        {searching && (
+          <Combobox
+            aria-label="Search for your occupation"
+            placeholder="Search by job title…"
+            value={searched}
+            onValueChange={(option) => {
+              setSearched(option);
+              if (option) {
+                const [system, code] = option.value.split(":");
+                pick(system, code);
+              }
+            }}
+            search={async (query) =>
+              (await searchOccupations(query)).map((result) => ({
+                value: `${result.system}:${result.code}`,
+                label: result.title,
+                code: `${SYSTEM_LABEL[result.system] ?? result.system} ${result.code}`,
+              }))
             }
-          }}
-          search={async (query) =>
-            (await searchOccupations(query)).map((result) => ({
-              value: key(result.system, result.code),
-              label: result.title,
-              code: `${SYSTEM_LABEL[result.system] ?? result.system} ${result.code}`,
-            }))
-          }
+          />
+        )}
+        {changing && (
+          <Button size="sm" variant="tertiary" onClick={() => setChanging(false)}>
+            Cancel
+          </Button>
+        )}
+        {error && <ErrorToast title={error} />}
+      </CardContent>
+    </Card>
+  );
+}
+
+function StrengthCard({ facts }: { facts: ProfileFact[] }) {
+  const confirmed = facts.filter((fact) => fact.status === "confirmed");
+  const covered = (kind: FactKind) => confirmed.some((fact) => fact.kind === kind);
+  const done = CORE.filter(covered).length;
+  return (
+    <Card className="gap-3">
+      <CardHeader>
+        <CardTitle>Profile strength</CardTitle>
+        <CardDescription>Only confirmed details count towards your routes.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Progress
+          value={confirmed.length}
+          max={Math.max(facts.length, 1)}
+          label={`${confirmed.length} of ${facts.length} confirmed`}
         />
-      </div>
-      {error && <ErrorToast title={error} />}
-    </section>
+        <ul
+          className="space-y-2 text-body-s"
+          aria-label={`${done} of ${CORE.length} essentials covered`}
+        >
+          {CORE.map((kind) => {
+            const section = SECTIONS.find((entry) => entry.kind === kind)!;
+            const ok = covered(kind);
+            return (
+              <li key={kind}>
+                <a
+                  href={`#${sectionId(kind)}`}
+                  className="flex items-center gap-2 rounded-r-sm text-ink hover:underline"
+                >
+                  {ok ? (
+                    <CircleCheck aria-hidden className="size-4 text-success" />
+                  ) : (
+                    <Circle aria-hidden className="size-4 text-subtle" />
+                  )}
+                  {section.title}
+                  <span className="sr-only">{ok ? "(done)" : "(missing)"}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
+function DocumentsCard() {
+  const documents = useDocuments();
+  const count = documents.data?.length ?? 0;
+  return (
+    <Card className="gap-3">
+      <CardHeader>
+        <CardTitle>Documents</CardTitle>
+        <CardDescription>
+          {documents.isPending
+            ? "Loading…"
+            : count
+              ? `${count} file${count === 1 ? "" : "s"} we read to build your profile.`
+              : "Upload a CV and we'll fill most of this in for you."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link
+          href="/ai/documents"
+          className={buttonVariants({ size: "sm", variant: "outline", className: "w-full" })}
+        >
+          <FileText aria-hidden className="size-4" />
+          {count ? "View documents" : "Upload a document"}
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -97,7 +337,8 @@ export function ProfileView() {
   const me = useMe();
   const facts = useFacts({});
   const act = useFactAction();
-  const [editing, setEditing] = useState<ProfileFact | "new" | null>(null);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [deleting, setDeleting] = useState<ProfileFact | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const onError = (err: Error) =>
@@ -107,138 +348,173 @@ export function ProfileView() {
         : "That didn't save. Try again.",
     );
 
-  const list = [...(facts.data ?? [])].sort(
-    (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind),
-  );
-  const confirmedCount = list.filter((fact) => fact.status === "confirmed").length;
+  const list = facts.data ?? [];
+  const pending = list.filter((fact) => fact.status !== "confirmed");
 
   const name = me.data?.first_name?.trim() || "";
   const initial = (name || me.data?.email || "?").charAt(0).toUpperCase();
   const destination = me.data?.destination;
   const countryName = destination ? (COUNTRY_NAMES[destination] ?? destination) : undefined;
-  const photo = destination ? COUNTRY_PHOTO[destination] : undefined;
+
+  function confirmAll() {
+    setError(null);
+    for (const fact of pending) act.mutate({ type: "confirm", fact }, { onError });
+  }
 
   return (
-    <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-r-lg shadow-e2">
-        {photo && (
-          <Image
-            src={photo}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 60rem, 100vw"
-            className="object-cover"
-            priority
-          />
-        )}
-        <div
-          aria-hidden
-          className={
-            photo
-              ? "absolute inset-0 bg-gradient-to-br from-ink via-ink/85 to-brand-blue-deep/70"
-              : "absolute inset-0 bg-gradient-to-br from-ink to-brand-blue-deep"
-          }
-        />
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center gap-4">
         <span
           aria-hidden
-          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-blue via-accent to-brand-gold"
-        />
-        <div className="relative flex flex-col gap-4 p-6 text-ink-inverse sm:flex-row sm:items-center sm:gap-5 sm:p-8">
-          <span
-            aria-hidden
-            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-gold-on-ink font-display text-display-s text-ink shadow-e1"
-          >
-            {initial}
-          </span>
-          <div className="min-w-0">
-            <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
-              Your profile
-            </p>
-            <h1 className="mt-1 truncate font-display text-display-m text-balance">
-              {name ? `Hi, ${name}` : "Your profile"}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-s text-ink-inverse/80">
-              {me.data?.email && <span className="truncate">{me.data.email}</span>}
-              {countryName && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/20">
-                  <MapPin aria-hidden className="size-3.5" />
-                  Heading to {countryName}
-                </span>
-              )}
-            </div>
+          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-gold-on-ink font-display text-h3 text-ink"
+        >
+          {initial}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-display text-h1 text-ink">{name || "Your profile"}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-s text-muted">
+            {me.data?.email && <span className="truncate">{me.data.email}</span>}
+            {countryName && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin aria-hidden className="size-3.5" />
+                Heading to {countryName}
+              </span>
+            )}
           </div>
         </div>
-      </section>
+        <Button onClick={() => setEditing({ kind: "work" })}>
+          <Plus aria-hidden className="size-4" />
+          Add a detail
+        </Button>
+      </header>
 
-      <OccupationCard />
+      {error && <ErrorToast title={error} />}
 
-      <section>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-h3 text-ink">Confirmed facts</h2>
-          <Button size="sm" variant="outline" onClick={() => setEditing("new")}>
-            <Plus aria-hidden className="size-4" />
-            Add something
-          </Button>
-        </div>
-        <p className="mt-1 text-body-s text-muted">
-          What the rules engine sees. Unconfirmed details are never used.
-        </p>
-        {list.length > 0 && (
-          <div className="mt-4">
-            <Progress
-              value={confirmedCount}
-              max={list.length}
-              label={`${confirmedCount} of ${list.length} confirmed`}
-            />
-          </div>
-        )}
-        {error && <ErrorToast title={error} />}
+      {pending.length > 0 && (
+        <Alert variant="info">
+          <AlertTitle>
+            {pending.length === 1 ? "1 detail needs" : `${pending.length} details need`} checking
+          </AlertTitle>
+          <AlertDescription>
+            We read these from your documents. Confirm what&apos;s right, and edit what isn&apos;t —
+            your routes only use confirmed details.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={confirmAll} disabled={act.isPending}>
+              Confirm all
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
 
-        <div className="mt-4">
-          {facts.isPending ? (
-            <div className="space-y-3">
-              <Skeleton className="h-36 w-full" />
-              <Skeleton className="h-36 w-full" />
-            </div>
-          ) : list.length === 0 ? (
-            <Empty>
-              <EmptyMedia>
-                <FileSearch aria-hidden />
-              </EmptyMedia>
-              <EmptyTitle>Nothing here yet</EmptyTitle>
-              <EmptyDescription>
-                Add your work, education and other details so the rules can see them.
-              </EmptyDescription>
-            </Empty>
-          ) : (
-            <ul className="space-y-3">
-              {list.map((fact) => {
-                const view = factView(fact);
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="space-y-4">
+          {facts.isPending
+            ? SECTIONS.slice(0, 3).map((section) => (
+                <Skeleton key={section.kind} className="h-32 w-full" />
+              ))
+            : SECTIONS.map((section) => {
+                const entries = list.filter((fact) => fact.kind === section.kind);
+                const Icon = section.icon;
                 return (
-                  <li key={fact.id}>
-                    <FactCard
-                      kindLabel={KIND_LABEL[fact.kind]}
-                      title={view.title}
-                      subtitle={view.subtitle}
-                      detail={view.detail}
-                      confirmed={fact.status === "confirmed"}
-                      onConfirm={() => act.mutate({ type: "confirm", fact }, { onError })}
-                      onEdit={() => setEditing(fact)}
-                      onDelete={() => act.mutate({ type: "reject", fact }, { onError })}
-                    />
-                  </li>
+                  <Card
+                    key={section.kind}
+                    id={sectionId(section.kind)}
+                    className="scroll-mt-20 gap-4"
+                    aria-labelledby={`${sectionId(section.kind)}-title`}
+                    role="region"
+                  >
+                    <CardHeader>
+                      <CardTitle
+                        id={`${sectionId(section.kind)}-title`}
+                        className="flex items-center gap-2"
+                      >
+                        <Icon aria-hidden className="size-5 text-subtle" />
+                        {section.title}
+                        {entries.length > 0 && (
+                          <span className="font-sans text-body-s font-normal text-muted">
+                            {entries.length}
+                          </span>
+                        )}
+                      </CardTitle>
+                      <CardAction>
+                        <Button
+                          size="sm"
+                          variant="tertiary"
+                          aria-label={`Add ${KIND_LABEL[section.kind].toLowerCase()}`}
+                          onClick={() => setEditing({ kind: section.kind })}
+                        >
+                          <Plus aria-hidden className="size-4" />
+                          Add
+                        </Button>
+                      </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                      {entries.length ? (
+                        <ul className="divide-y divide-line">
+                          {entries.map((fact) => (
+                            <FactRow
+                              key={fact.id}
+                              fact={fact}
+                              onConfirm={() => act.mutate({ type: "confirm", fact }, { onError })}
+                              onEdit={() => setEditing({ fact })}
+                              onDelete={() => setDeleting(fact)}
+                            />
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-body-s text-muted">{section.empty}</p>
+                      )}
+                    </CardContent>
+                  </Card>
                 );
               })}
-            </ul>
-          )}
         </div>
-      </section>
+
+        <aside className="space-y-4 lg:sticky lg:top-20" aria-label="Profile summary">
+          <StrengthCard facts={list} />
+          <OccupationCard />
+          <DocumentsCard />
+        </aside>
+      </div>
 
       <FactEditor
+        key={editing ? ("fact" in editing ? editing.fact.id : `new-${editing.kind}`) : "closed"}
         open={editing !== null}
         onClose={() => setEditing(null)}
-        fact={editing === "new" ? null : editing}
+        fact={editing && "fact" in editing ? editing.fact : null}
+        initialKind={editing && "kind" in editing ? editing.kind : undefined}
       />
+
+      <AlertDialog
+        open={deleting !== null}
+        onOpenChange={(next) => {
+          if (!next) setDeleting(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Delete {deleting ? factView(deleting).title : "this detail"}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              It comes off your profile and stops counting towards your routes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                if (deleting) act.mutate({ type: "reject", fact: deleting }, { onError });
+                setDeleting(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
