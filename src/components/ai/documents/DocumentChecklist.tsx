@@ -8,15 +8,18 @@
  * preview without leaving the page.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { CircleCheck, CircleDashed, FileCheck2, Maximize2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePlan } from "@/lib/ai/plan";
 import { type ChecklistItem, usePathwayDocumentItems } from "@/lib/ai/routes";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
 import { cx } from "../cx";
-import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
 
 function DocumentRow({ item }: { item: ChecklistItem }) {
@@ -45,11 +48,11 @@ function DocumentRow({ item }: { item: ChecklistItem }) {
         <>
           <Button
             size="sm"
-            variant="secondary"
-            icon={<Maximize2 aria-hidden className="size-4" />}
+            variant="outline"
             aria-label={`View ${item.title}`}
             onClick={() => setOpen(true)}
           >
+            <Maximize2 aria-hidden className="size-4" />
             View
           </Button>
           <DocumentPreviewDialog
@@ -101,23 +104,32 @@ export function DocumentChecklist() {
       {loading ? (
         <Skeleton className="h-40 w-full" />
       ) : plan.isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your checklist." />
+        <ErrorToast title="We couldn't load your checklist." />
       ) : !pathway ? (
-        <EmptyState icon={<FileCheck2 />} title="Choose your plan first">
-          Pick your pathway and we&apos;ll list the documents it needs.{" "}
-          <Link href="/ai/plan" className="font-semibold text-accent underline underline-offset-3">
-            Go to your plan
-          </Link>
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <FileCheck2 />
+          </EmptyMedia>
+          <EmptyTitle>Choose your plan first</EmptyTitle>
+          <EmptyDescription>
+            Pick your pathway and we&apos;ll list the documents it needs.{" "}
+            <Link
+              href="/ai/plan"
+              className="font-semibold text-accent underline underline-offset-3"
+            >
+              Go to your plan
+            </Link>
+          </EmptyDescription>
+        </Empty>
       ) : isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your checklist." />
+        <ErrorToast title="We couldn't load your checklist." />
       ) : !items.length ? (
         <p className="text-body-s text-muted">
           Our researchers haven&apos;t listed documents for your pathway yet.
         </p>
       ) : (
         <div className="space-y-4">
-          <ProgressBar value={done} max={items.length} label={`${done} of ${items.length} ready`} />
+          <Progress value={done} max={items.length} label={`${done} of ${items.length} ready`} />
           <ul className="divide-y divide-line rounded-r-md border border-line bg-surface">
             {items.map((item) => (
               <DocumentRow key={item.document_kind || item.key} item={item} />

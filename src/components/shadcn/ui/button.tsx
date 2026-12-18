@@ -2,30 +2,38 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
+import { Spinner } from "@/components/shadcn/ui/spinner";
 
+/**
+ * Buttons (design-system §8.1). One `default` (brand red) per view.
+ * Heights: sm 36, default 44, lg 52 — default is the touch minimum.
+ * Focus is the global `:focus-visible` outline, so no rings here.
+ */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors duration-m-fast ease-m disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20",
+        default: "bg-primary text-primary-foreground shadow-e1 hover:bg-accent-hover",
         outline:
-          "border border-border bg-background shadow-xs hover:bg-secondary hover:text-secondary-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-secondary hover:text-secondary-foreground",
+          "border border-field-line bg-surface text-ink hover:border-line-strong hover:bg-sunken",
+        tertiary: "text-primary hover:bg-accent-soft",
+        destructive: "bg-danger text-on-danger hover:opacity-90",
+        // The amber CTA from the travel system ("Book now", "Upgrade").
+        gold: "bg-brand-gold-on-ink text-ink shadow-e1 hover:opacity-90",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-sunken",
+        ghost: "text-ink hover:bg-sunken",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        xs: "h-6 gap-1 rounded-full px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-full px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-full px-6 has-[>svg]:px-4",
-        icon: "size-9",
-        "icon-xs": "size-6 rounded-full [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        default: "h-11 px-4 text-body",
+        xs: "h-7 gap-1 px-2 text-caption [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-9 gap-1.5 px-3 text-body-s",
+        lg: "h-13 px-5 text-body-l",
+        icon: "size-11",
+        "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-9",
+        "icon-lg": "size-13",
       },
     },
     defaultVariants: {
@@ -35,16 +43,24 @@ const buttonVariants = cva(
   },
 );
 
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    /** Disables the button and swaps its icon for a spinner; the label stays so the width never jumps. */
+    loading?: boolean;
+  };
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  loading = false,
+  disabled,
+  type,
+  children,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-  }) {
+}: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
 
   return (
@@ -52,10 +68,26 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-loading={loading || undefined}
+      className={cn(
+        buttonVariants({ variant, size }),
+        loading && "[&>svg:not([data-slot=spinner])]:hidden",
+        className,
+      )}
+      {...(asChild ? {} : { type: type ?? "button", disabled: disabled || loading })}
+      aria-busy={loading || undefined}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading && <Spinner aria-hidden />}
+          {children}
+        </>
+      )}
+    </Comp>
   );
 }
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, type ButtonProps };

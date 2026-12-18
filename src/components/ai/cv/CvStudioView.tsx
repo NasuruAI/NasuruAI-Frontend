@@ -1,5 +1,10 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { FileText, Mail, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,13 +13,10 @@ import { ApiError } from "@/lib/api";
 import { useDocumentFormats } from "@/lib/ai/cv";
 import { type GeneratedDoc, useDocuments, useMakeDocument } from "@/lib/ai/packs";
 import { useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
 import { PageHeader } from "../PageHeader";
-import { Pill, type Tone } from "../Chip";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
 
-function status(document: GeneratedDoc): { label: string; tone: Tone } {
+function status(document: GeneratedDoc): { label: string; tone: BadgeVariant } {
   if (document.status === "ready") return { label: "Ready", tone: "success" };
   if (document.status === "failed") return { label: "Couldn't be made", tone: "danger" };
   return { label: "Writing…", tone: "info" };
@@ -44,7 +46,7 @@ function DocumentRow({ document }: { document: GeneratedDoc }) {
             {document.over_length && " · runs long"}
           </span>
         </span>
-        <Pill tone={pill.tone}>{pill.label}</Pill>
+        <Badge variant={pill.tone}>{pill.label}</Badge>
       </Link>
     </li>
   );
@@ -73,23 +75,20 @@ function VariantRow({
     <div className="flex items-center justify-between gap-3">
       <span className="text-body-s font-medium text-ink">{label}</span>
       {doc ? (
-        <ButtonLink
-          href={`/ai/cv/${doc.id}`}
-          size="sm"
-          variant="secondary"
-          aria-label={`Open ${label} CV`}
-        >
-          Open
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/ai/cv/${doc.id}`} aria-label={`Open ${label} CV`}>
+            Open
+          </Link>
+        </Button>
       ) : (
         <Button
           size="sm"
-          variant="secondary"
+          variant="outline"
           loading={busy}
           onClick={onMake}
-          icon={<Plus aria-hidden className="size-4" />}
           aria-label={`Make ${label} CV`}
         >
+          <Plus aria-hidden className="size-4" />
           Make
         </Button>
       )}
@@ -139,7 +138,7 @@ export function CvStudioView() {
         lead="ATS-standard CVs built from your confirmed facts, in each destination's own format — plus every tailored version and cover letter you've made for a job. Each one is scored for Applicant Tracking System (ATS) readiness."
       />
 
-      {error && <InlineAlert tone="danger" title={error} className="mb-4" />}
+      {error && <ErrorToast title={error} />}
 
       <section aria-labelledby="master-heading" className="mb-8">
         <h2 id="master-heading" className="mb-3 text-h3 text-ink">
@@ -169,17 +168,17 @@ export function CvStudioView() {
                     {/* English-only destinations keep a single, unlabelled action. */}
                     {!format.language &&
                       (english ? (
-                        <ButtonLink href={`/ai/cv/${english.id}`} size="sm" variant="secondary">
-                          Open
-                        </ButtonLink>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/ai/cv/${english.id}`}>Open</Link>
+                        </Button>
                       ) : (
                         <Button
                           size="sm"
-                          variant="secondary"
+                          variant="outline"
                           loading={making === makingKey(format.country, false)}
                           onClick={() => makeMaster(format.country)}
-                          icon={<Plus aria-hidden className="size-4" />}
                         >
+                          <Plus aria-hidden className="size-4" />
                           Make
                         </Button>
                       ))}
@@ -225,9 +224,15 @@ export function CvStudioView() {
         {documents.isPending ? (
           <Skeleton className="h-20 w-full" />
         ) : !tailored.length ? (
-          <EmptyState icon={<FileText />} title="Nothing tailored yet">
-            Choose Make a tailored CV or a cover letter from a job&apos;s answer pack.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <FileText />
+            </EmptyMedia>
+            <EmptyTitle>Nothing tailored yet</EmptyTitle>
+            <EmptyDescription>
+              Choose Make a tailored CV or a cover letter from a job&apos;s answer pack.
+            </EmptyDescription>
+          </Empty>
         ) : (
           <ul className="divide-y divide-line rounded-r-md border border-line bg-surface">
             {tailored.map((document) => (

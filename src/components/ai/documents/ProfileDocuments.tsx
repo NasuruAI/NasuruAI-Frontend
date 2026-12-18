@@ -11,6 +11,17 @@
  * surfaces them, each with its reading status and a download.
  */
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { FileText, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { publishToast } from "@/lib/api";
@@ -20,12 +31,9 @@ import {
   downloadCandidateDocument,
   useDocuments,
 } from "@/lib/ai/onboarding";
-import { Button } from "../Button";
-import { Pill, type Tone } from "../Chip";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
 
-const STATUS: Record<string, { tone: Tone; label: string }> = {
+const STATUS: Record<string, { tone: BadgeVariant; label: string }> = {
   uploaded: { tone: "info", label: "Being read" },
   extracting: { tone: "info", label: "Being read" },
   extracted: { tone: "success", label: "Read" },
@@ -51,7 +59,7 @@ function ProfileDocumentCard({ document }: { document: CandidateDocument }) {
   const [downloading, setDownloading] = useState(false);
   const [preview, setPreview] = useState(false);
   const status = STATUS[document.status ?? "uploaded"] ?? {
-    tone: "neutral" as Tone,
+    tone: "neutral" as BadgeVariant,
     label: document.status ?? "",
   };
   const title = document.label || DOCUMENT_KIND_LABEL[document.kind] || "Document";
@@ -78,14 +86,15 @@ function ProfileDocumentCard({ document }: { document: CandidateDocument }) {
             {formatDate(document.created_at)}
           </p>
         </div>
-        <Pill tone={status.tone}>{status.label}</Pill>
+        <Badge variant={status.tone}>{status.label}</Badge>
       </div>
 
       {document.status === "failed" && document.extraction_error && (
         <div className="mt-3">
-          <InlineAlert tone="warning" title="We couldn't read this one">
-            {document.extraction_error}
-          </InlineAlert>
+          <Alert variant="warning">
+            <AlertTitle>{"We couldn't read this one"}</AlertTitle>
+            <AlertDescription>{document.extraction_error}</AlertDescription>
+          </Alert>
         </div>
       )}
 
@@ -98,11 +107,11 @@ function ProfileDocumentCard({ document }: { document: CandidateDocument }) {
       <div className="mt-4 flex flex-wrap items-center gap-2 text-body-s">
         <Button
           size="sm"
-          variant="secondary"
-          icon={<Maximize2 aria-hidden className="size-4" />}
+          variant="outline"
           aria-label={`View ${title}`}
           onClick={() => setPreview(true)}
         >
+          <Maximize2 aria-hidden className="size-4" />
           View
         </Button>
         <Button
@@ -146,19 +155,25 @@ export function ProfileDocuments() {
           <Skeleton className="h-24 w-full" />
         </div>
       ) : documents.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your documents."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void documents.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load your documents." />
+          <Alert variant="danger">
+            <AlertTitle>{"We couldn't load your documents."}</AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void documents.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !docs.length ? (
-        <EmptyState icon={<FileText />} title="Nothing uploaded yet">
-          Documents you add during onboarding appear here.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <FileText />
+          </EmptyMedia>
+          <EmptyTitle>Nothing uploaded yet</EmptyTitle>
+          <EmptyDescription>Documents you add during onboarding appear here.</EmptyDescription>
+        </Empty>
       ) : (
         <ul className="space-y-4" aria-label="Profile documents">
           {docs.map((document) => (

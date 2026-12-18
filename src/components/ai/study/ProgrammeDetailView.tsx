@@ -1,5 +1,9 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -34,7 +38,6 @@ import {
   useProgrammeCard,
   useRequestHandoff,
 } from "@/lib/ai/study";
-import { Button } from "../Button";
 
 import { cx } from "../cx";
 
@@ -45,7 +48,6 @@ import { CheckList } from "../evidence/Trust";
 /** A campus / study scene for the programme detail hero (same as the catalogue). */
 const PROGRAMME_PHOTO =
   "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=70";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 import { toast } from "sonner";
 
@@ -99,7 +101,7 @@ function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose:
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 pb-2">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           {disclosure.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : (
@@ -130,7 +132,7 @@ function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose:
           )}
         </div>
         <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={request.isPending} disabled={disclosure.isPending} onClick={send}>
@@ -160,12 +162,18 @@ export function ProgrammeDetailView({ id }: { id: string }) {
   }
   if (programme.isError) {
     return (
-      <EmptyState icon={<GraduationCap />} title="We couldn't find that programme">
-        It may no longer be offered.{" "}
-        <Link href="/ai/study" className="text-accent underline underline-offset-3">
-          See programmes
-        </Link>
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <GraduationCap />
+        </EmptyMedia>
+        <EmptyTitle>{"We couldn't find that programme"}</EmptyTitle>
+        <EmptyDescription>
+          It may no longer be offered.{" "}
+          <Link href="/ai/study" className="text-accent underline underline-offset-3">
+            See programmes
+          </Link>
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -227,21 +235,17 @@ export function ProgrammeDetailView({ id }: { id: string }) {
           <StatusPill status={ADMISSIBILITY_STATUS[data.admissibility]} />
           <span className="flex-1" />
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
-            icon={<PlusCircle aria-hidden className="size-4" />}
             disabled={Boolean(card.data)}
             loading={addToBoard.isPending}
             onClick={() => addProgrammeToBoard(data.intakes?.[0]?.id)}
           >
+            <PlusCircle aria-hidden className="size-4" />
             {card.data ? "On your board" : "Add to board"}
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<HandHeart aria-hidden className="size-4" />}
-            onClick={() => setHandoffOpen(true)}
-          >
+          <Button variant="outline" size="sm" onClick={() => setHandoffOpen(true)}>
+            <HandHeart aria-hidden className="size-4" />
             Want a person to handle this?
           </Button>
         </div>
@@ -329,7 +333,7 @@ export function ProgrammeDetailView({ id }: { id: string }) {
                       {intake.deadline && <CountdownChip date={intake.deadline} label="Deadline" />}
                       <Button
                         size="sm"
-                        variant="secondary"
+                        variant="outline"
                         onClick={() => addProgrammeToBoard(intake.id)}
                         disabled={Boolean(card.data)}
                       >
@@ -367,11 +371,11 @@ export function ProgrammeDetailView({ id }: { id: string }) {
                 </p>
                 <Button
                   className="mt-3"
-                  variant="secondary"
+                  variant="outline"
                   size="sm"
-                  icon={<HandHeart aria-hidden className="size-4" />}
                   onClick={() => setHandoffOpen(true)}
                 >
+                  <HandHeart aria-hidden className="size-4" />
                   Want a person to handle this?
                 </Button>
               </div>

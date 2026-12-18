@@ -6,6 +6,8 @@
  * such as a role's duties and skills read from the CV.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
 import {
   Dialog,
@@ -22,9 +24,6 @@ import { NativeSelect, NativeSelectOption } from "@/components/shadcn/ui/native-
 import { ApiError } from "@/lib/api";
 import { countries } from "@/lib/ai/countries";
 import { type FactKind, type ProfileFact, useAddFact, useFactAction } from "@/lib/ai/onboarding";
-import { Button } from "../Button";
-
-import { InlineAlert } from "../feedback";
 
 type Data = Record<string, unknown>;
 
@@ -288,7 +287,7 @@ export function FactEditor({
           </DialogDescription>
         </DialogHeader>
         <form id="fact-editor" noValidate onSubmit={save} className="space-y-4">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           {!fact && (
             <Field>
               <FieldLabel>What is it?</FieldLabel>
@@ -397,7 +396,7 @@ export function FactEditor({
           })}
         </form>
         <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" form="fact-editor" loading={busy}>

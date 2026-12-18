@@ -6,6 +6,10 @@
  * visa guide page (F12), which show the exact same two things.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   CircleCheck,
   CircleDashed,
@@ -27,17 +31,14 @@ import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
 import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
-import { Button } from "../Button";
 import { cx } from "../cx";
 
 import { SourceLine } from "../evidence/Source";
-import { InlineAlert, ProgressBar, Skeleton } from "../feedback";
 
 export function ChecklistPanel({ code }: { code: string }) {
   const checklist = useChecklist(code);
   if (checklist.isPending) return <Skeleton className="h-40 w-full" />;
-  if (checklist.isError)
-    return <InlineAlert tone="danger" title="We couldn't load the checklist." />;
+  if (checklist.isError) return <ErrorToast title="We couldn't load the checklist." />;
   // Documents live on the documents page (their own context); here we show only
   // the rule/eligibility actions, with progress recomputed over just those.
   const allItems = checklist.data.items;
@@ -66,7 +67,7 @@ export function ChecklistPanel({ code }: { code: string }) {
   }
   return (
     <div className="space-y-4">
-      <ProgressBar value={done} max={total} label={`${done} of ${total} ready`} />
+      <Progress value={done} max={total} label={`${done} of ${total} ready`} />
       <ul className="divide-y divide-line rounded-r-md border border-line">
         {items.map((item) => (
           <li key={item.key} className="flex gap-3 p-4">
@@ -148,9 +149,7 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
           fold. It opens a right-hand side sheet on web and a bottom sheet on
           mobile; the offset clears the mobile bottom nav (and its safe area). */}
       <Button
-        variant="primary"
         onClick={() => setOpen(true)}
-        icon={<MessageCircleQuestion aria-hidden className="size-5" />}
         aria-label="Ask about this route"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -159,6 +158,7 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
           "md:right-6 md:bottom-6",
         )}
       >
+        <MessageCircleQuestion aria-hidden className="size-5" />
         <span className="sm:hidden">Ask</span>
         <span className="hidden sm:inline">Ask about this route</span>
         {(working || hasAnswer) && (
@@ -221,10 +221,7 @@ export function GuideQA({ code, summary }: { code: string; summary?: string }) {
                       embassy or a regulated adviser before you rely on anything else you read.
                     </p>
                   ) : data.status === "failed" ? (
-                    <InlineAlert
-                      tone="danger"
-                      title="We couldn't answer that just now. Try again in a minute."
-                    />
+                    <ErrorToast title="We couldn't answer that just now. Try again in a minute." />
                   ) : (
                     <>
                       <p className="mt-2 text-body text-ink whitespace-pre-line">{data.answer}</p>

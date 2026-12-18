@@ -7,12 +7,13 @@
  * is "Paid" until a signature-verified webhook says so.
  */
 
+import Link from "next/link";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { verifyPayment, type Payment } from "@/lib/ai/account";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, ButtonLink } from "../Button";
-import { Skeleton } from "../feedback";
 
 const POLL_MS = 3000;
 const MAX_POLLS = 10;
@@ -63,9 +64,9 @@ export function BillingCallback() {
       <div className="mx-auto max-w-md px-6 py-20 text-center">
         <h1 className="font-display text-h2 text-ink">Payment confirmed</h1>
         <p className="mt-2 text-body text-muted">Your plan is active.</p>
-        <ButtonLink href="/ai/billing" className="mt-8">
-          Back to billing
-        </ButtonLink>
+        <Button asChild variant="outline" className="mt-8">
+          <Link href="/ai/billing">Back to billing</Link>
+        </Button>
       </div>
     );
   }
@@ -77,9 +78,9 @@ export function BillingCallback() {
         <p className="mt-2 text-body text-muted">
           Nothing was charged. Try again with the same plan.
         </p>
-        <ButtonLink href="/ai/billing" className="mt-8">
-          Back to billing
-        </ButtonLink>
+        <Button asChild variant="outline" className="mt-8">
+          <Link href="/ai/billing">Back to billing</Link>
+        </Button>
       </div>
     );
   }

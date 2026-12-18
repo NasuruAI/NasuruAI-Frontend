@@ -1,5 +1,9 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Calculator, Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -15,9 +19,7 @@ import {
   usePoints,
   useWhatIf,
 } from "@/lib/ai/routes";
-import { Button } from "../Button";
 import { PointsBreakdown } from "../evidence/Money";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { formatValue, humanise } from "./RouteView";
 import { toast } from "sonner";
 
@@ -83,11 +85,17 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
   }
   if (points.isError) {
     return (
-      <EmptyState icon={<Calculator />} title={`${title} isn't available yet`}>
-        {points.error instanceof ApiError && points.error.code === "no_scheme"
-          ? "Our researchers haven't published the points table in force today."
-          : "We couldn't work out your points. Reload the page to try again."}
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Calculator />
+        </EmptyMedia>
+        <EmptyTitle>{`${title} isn't available yet`}</EmptyTitle>
+        <EmptyDescription>
+          {points.error instanceof ApiError && points.error.code === "no_scheme"
+            ? "Our researchers haven't published the points table in force today."
+            : "We couldn't work out your points. Reload the page to try again."}
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -132,26 +140,25 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
         <ArrowLeft aria-hidden className="size-4" /> Your routes
       </Link>
       <h1 className="font-display text-h1 text-ink">{title}</h1>
-      <InlineAlert
-        tone="info"
-        title="Worked out from the details you confirmed"
-        className="mt-4 mb-6"
-      >
-        <Inputs inputs={result.inputs} />
-        {result.assumptions.length > 0 && (
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-body-s">
-            {result.assumptions.map((assumption) => (
-              <li key={assumption}>{assumption}</li>
-            ))}
-          </ul>
-        )}
-        <Link
-          href="/ai/profile"
-          className="mt-2 inline-block text-body-s font-semibold text-accent underline underline-offset-3"
-        >
-          Check your details
-        </Link>
-      </InlineAlert>
+      <Alert className="mt-4 mb-6">
+        <AlertTitle>Worked out from the details you confirmed</AlertTitle>
+        <AlertDescription>
+          <Inputs inputs={result.inputs} />
+          {result.assumptions.length > 0 && (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-body-s">
+              {result.assumptions.map((assumption) => (
+                <li key={assumption}>{assumption}</li>
+              ))}
+            </ul>
+          )}
+          <Link
+            href="/ai/profile"
+            className="mt-2 inline-block text-body-s font-semibold text-accent underline underline-offset-3"
+          >
+            Check your details
+          </Link>
+        </AlertDescription>
+      </Alert>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section
@@ -213,10 +220,10 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
                           <Button
                             size="sm"
                             variant="tertiary"
-                            icon={<Plus aria-hidden className="size-4" />}
                             loading={add.isPending && add.variables?.title === option.change}
                             onClick={() => addToPlan(option.change, option.gain)}
                           >
+                            <Plus aria-hidden className="size-4" />
                             Add this improvement to my plan
                           </Button>
                         )}
@@ -227,7 +234,7 @@ export function CalculatorView({ kind }: { kind: CalculatorKind }) {
               </>
             )}
           </div>
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           {overrides && (
             <div aria-live="polite" className="rounded-r-md border border-info-line bg-info-bg p-5">
               <p className="text-body-s text-muted">

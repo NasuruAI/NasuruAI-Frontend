@@ -1,5 +1,9 @@
 "use client";
 
+import { Alert, AlertAction, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Award, Star } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -13,10 +17,8 @@ import {
   STUDY_LEVELS,
   useScholarships,
 } from "@/lib/ai/study";
-import { Button } from "../Button";
 import { COUNTRY_NAMES } from "../Flag";
 import { ScholarshipCard } from "../evidence/cards";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 /** /ai/study/scholarships (web.md §10.3): scholarships you could hold. */
 export function ScholarshipsView() {
@@ -124,19 +126,25 @@ export function ScholarshipsView() {
           <Skeleton className="h-36 w-full" />
         </div>
       ) : scholarships.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load scholarships."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void scholarships.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load scholarships." />
+          <Alert variant="danger">
+            <AlertTitle>{"We couldn't load scholarships."}</AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void scholarships.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !results.length ? (
-        <EmptyState icon={<Award />} title="No scholarships match">
-          Try a different destination or level.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Award />
+          </EmptyMedia>
+          <EmptyTitle>No scholarships match</EmptyTitle>
+          <EmptyDescription>Try a different destination or level.</EmptyDescription>
+        </Empty>
       ) : (
         <div className="space-y-8">
           {featured.length > 0 && (

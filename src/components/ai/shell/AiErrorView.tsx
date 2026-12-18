@@ -7,10 +7,17 @@
  * stays usable.
  */
 
+import Link from "next/link";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { RotateCcw } from "lucide-react";
 import { useEffect } from "react";
-import { Button, ButtonLink } from "@/components/ai/Button";
-import { InlineAlert } from "@/components/ai/feedback";
 
 export function AiErrorView({
   error,
@@ -33,25 +40,32 @@ export function AiErrorView({
         This page could not finish loading. Nothing you saved has been lost.
       </p>
 
-      <InlineAlert
-        className="mt-6"
-        tone="danger"
-        title="We could not load this page"
-        code={error.digest}
-        action={
+      <ErrorToast title="We could not load this page" />
+      <Alert variant="danger" className="mt-6">
+        <AlertTitle>We could not load this page</AlertTitle>
+        <AlertDescription>
+          If it keeps happening, send support the code below and what you were doing.
+          {error.digest && (
+            <p className="mt-2 text-caption">
+              Reference:{" "}
+              <code className="rounded-r-sm bg-surface px-1 font-mono select-all">
+                {error.digest}
+              </code>
+            </p>
+          )}
+        </AlertDescription>
+        <AlertAction>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={retry}>
               <RotateCcw aria-hidden className="size-4" />
               Try again
             </Button>
-            <ButtonLink href="/ai" size="sm" variant="secondary">
-              Go to the start page
-            </ButtonLink>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/ai">Go to the start page</Link>
+            </Button>
           </div>
-        }
-      >
-        If it keeps happening, send support the code above and what you were doing.
-      </InlineAlert>
+        </AlertAction>
+      </Alert>
     </div>
   );
 }

@@ -6,6 +6,8 @@
  * warnings called out on their own.
  */
 
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { MapPin, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import {
@@ -24,7 +26,6 @@ import { PageHeader } from "../PageHeader";
 import { COUNTRY_NAMES } from "../Flag";
 import { daysBetween, formatDate, relativeDays } from "../evidence/format";
 import { SourceLine } from "../evidence/Source";
-import { EmptyState, Skeleton } from "../feedback";
 
 const CATEGORY_LABEL: Record<ArrivalCategory, string> = {
   registration: "Registration",
@@ -150,9 +151,15 @@ export function ArrivalView() {
         {!active ? null : items.isPending ? (
           <Skeleton className="h-40" />
         ) : !items.data?.length ? (
-          <EmptyState icon={<MapPin aria-hidden />} title="Nothing on record yet">
-            Our researchers haven&apos;t written this city&apos;s arrival checklist yet.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <MapPin aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Nothing on record yet</EmptyTitle>
+            <EmptyDescription>
+              Our researchers haven&apos;t written this city&apos;s arrival checklist yet.
+            </EmptyDescription>
+          </Empty>
         ) : (
           <div className="space-y-6">
             {[...grouped.entries()].map(([category, categoryItems]) => (

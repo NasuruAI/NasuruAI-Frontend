@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/shadcn/ui/toggle-group";
 import { type BillingPeriod, type Plan, usePlans } from "@/lib/ai/account";
-import { ButtonLink } from "../Button";
 import { formatNaira } from "../evidence/format";
-import { InlineAlert, Skeleton } from "../feedback";
 
 const PERIODS: { value: BillingPeriod; label: string }[] = [
   { value: "week", label: "Weekly" },
@@ -105,7 +107,7 @@ export function PricingView() {
         </div>
 
         {plans.isError ? (
-          <InlineAlert tone="danger" title="We couldn't load pricing." className="mt-8" />
+          <ErrorToast title="We couldn't load pricing." />
         ) : plans.isPending ? (
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <Skeleton className="h-80" />
@@ -157,9 +159,9 @@ function FreeCard({ plan }: { plan: Plan }) {
       <p className="mt-2 text-metric-xl tabular-nums">₦0</p>
       <p className="text-body-s text-muted">free forever</p>
       <Highlights items={planHighlights(plan)} />
-      <ButtonLink href="/ai/signup" variant="secondary" className="mt-6">
-        Get started
-      </ButtonLink>
+      <Button asChild variant="outline" className="mt-6">
+        <Link href="/ai/signup">Get started</Link>
+      </Button>
     </div>
   );
 }
@@ -204,9 +206,9 @@ function PaidCard({ plan, period }: { plan: Plan; period: BillingPeriod }) {
         </p>
       )}
       <Highlights items={planHighlights(plan)} />
-      <ButtonLink href="/ai/signup" className="mt-6">
-        Get {plan.name}
-      </ButtonLink>
+      <Button asChild variant="outline" className="mt-6">
+        <Link href="/ai/signup">Get {plan.name}</Link>
+      </Button>
     </div>
   );
 }

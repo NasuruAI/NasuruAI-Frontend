@@ -2,8 +2,8 @@
  * Journey components (design-system §8.2): Timeline, GapItem, TaskProgress.
  */
 
+import { Button } from "@/components/shadcn/ui/button";
 import { Check, CircleDashed, Flag as FlagIcon, Loader2, Plus } from "lucide-react";
-import { Button } from "../Button";
 import { cx } from "../cx";
 import { formatNaira } from "./format";
 
@@ -180,12 +180,8 @@ export function GapItem({
               <Check aria-hidden className="size-4" /> In your plan
             </p>
           ) : (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Plus aria-hidden className="size-4" />}
-              onClick={onAdd}
-            >
+            <Button size="sm" variant="outline" onClick={onAdd}>
+              <Plus aria-hidden className="size-4" />
               Add to plan
             </Button>
           )}

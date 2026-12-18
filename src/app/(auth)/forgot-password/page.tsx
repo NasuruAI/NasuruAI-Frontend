@@ -5,10 +5,12 @@
  * written; the route did not exist (docs/enterprise-readiness.md §A2).
  */
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
-import { Button, InlineAlert, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { requestPasswordReset } from "@/lib/auth/client";
@@ -59,11 +61,14 @@ export default function ForgotPasswordPage() {
         <div className="space-y-5">
           {/* Same wording whether or not the address is registered — anything
               else turns this form into a way to test which emails have accounts. */}
-          <InlineAlert tone="success" title="Link on its way">
-            If <span className="font-semibold text-ink">{email}</span> has an account, a link to set
-            a new password is on its way. It expires in one hour. Check your spam folder if it
-            doesn&apos;t arrive.
-          </InlineAlert>
+          <Alert variant="success">
+            <AlertTitle>Link on its way</AlertTitle>
+            <AlertDescription>
+              If <span className="font-semibold text-ink">{email}</span> has an account, a link to
+              set a new password is on its way. It expires in one hour. Check your spam folder if it
+              doesn&apos;t arrive.
+            </AlertDescription>
+          </Alert>
           <p className="text-body-s text-muted">
             Nothing arrived?{" "}
             <button
@@ -81,7 +86,7 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           <Field>
             <FieldLabel>Email address</FieldLabel>
             <Input

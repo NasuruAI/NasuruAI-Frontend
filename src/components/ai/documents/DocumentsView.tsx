@@ -1,18 +1,26 @@
 "use client";
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { FolderLock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useDocuments } from "@/lib/ai/documents";
 import type { DocumentUpload, StudentDocument } from "@/types";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
-import { Pill, type Tone } from "../Chip";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { DocumentChecklist } from "./DocumentChecklist";
 import { ProfileDocuments } from "./ProfileDocuments";
 
-const STATUS_TONE: Record<string, Tone> = {
+const STATUS_TONE: Record<string, BadgeVariant> = {
   verified: "success",
   pending_review: "info",
   uploaded: "info",
@@ -55,9 +63,9 @@ function VersionRow({ upload }: { upload: DocumentUpload }) {
         <span className="font-mono text-caption">v{upload.version}</span> ·{" "}
         {upload.original_filename} · {formatDate(upload.created_at)}
       </span>
-      <Pill tone={STATUS_TONE[upload.status] ?? "neutral"}>
+      <Badge variant={STATUS_TONE[upload.status] ?? "neutral"}>
         {STATUS_LABEL[upload.status] ?? upload.status}
-      </Pill>
+      </Badge>
     </li>
   );
 }
@@ -78,16 +86,17 @@ function DocumentCard({ document }: { document: StudentDocument }) {
             {current && ` · uploaded ${formatDate(current.created_at)}`}
           </p>
         </div>
-        <Pill tone={STATUS_TONE[document.review_status] ?? "neutral"}>
+        <Badge variant={STATUS_TONE[document.review_status] ?? "neutral"}>
           {STATUS_LABEL[document.review_status] ?? document.review_status}
-        </Pill>
+        </Badge>
       </div>
 
       {document.review_status === "rejected" && current?.rejection_reason && (
         <div className="mt-3">
-          <InlineAlert tone="warning" title="Why it was rejected">
-            {current.rejection_reason}
-          </InlineAlert>
+          <Alert variant="warning">
+            <AlertTitle>Why it was rejected</AlertTitle>
+            <AlertDescription>{current.rejection_reason}</AlertDescription>
+          </Alert>
         </div>
       )}
 
@@ -159,11 +168,14 @@ export function DocumentsView() {
       </header>
 
       {expiring.length > 0 && (
-        <InlineAlert tone="warning" title="A document needs replacing" className="mb-4">
-          {expiring.length === 1
-            ? "One of your documents has expired and will need replacing."
-            : `${expiring.length} of your documents have expired and will need replacing.`}
-        </InlineAlert>
+        <Alert variant="warning" className="mb-4">
+          <AlertTitle>A document needs replacing</AlertTitle>
+          <AlertDescription>
+            {expiring.length === 1
+              ? "One of your documents has expired and will need replacing."
+              : `${expiring.length} of your documents have expired and will need replacing.`}
+          </AlertDescription>
+        </Alert>
       )}
 
       {documents.isPending ? (
@@ -172,25 +184,33 @@ export function DocumentsView() {
           <Skeleton className="h-28 w-full" />
         </div>
       ) : documents.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load your documents."
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void documents.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast title="We couldn't load your documents." />
+          <Alert variant="danger">
+            <AlertTitle>{"We couldn't load your documents."}</AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void documents.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !results.length ? (
-        <EmptyState icon={<FolderLock />} title="Nothing uploaded yet">
-          Documents you upload against a checklist appear here automatically.{" "}
-          <Link
-            href="/ai/my-application"
-            className="font-semibold text-accent underline underline-offset-3"
-          >
-            Go to my application
-          </Link>
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <FolderLock />
+          </EmptyMedia>
+          <EmptyTitle>Nothing uploaded yet</EmptyTitle>
+          <EmptyDescription>
+            Documents you upload against a checklist appear here automatically.{" "}
+            <Link
+              href="/ai/my-application"
+              className="font-semibold text-accent underline underline-offset-3"
+            >
+              Go to my application
+            </Link>
+          </EmptyDescription>
+        </Empty>
       ) : (
         <ul className="space-y-4" aria-label="Documents">
           {results.map((document) => (

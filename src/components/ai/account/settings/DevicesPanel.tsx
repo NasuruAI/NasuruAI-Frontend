@@ -6,11 +6,13 @@
  * only, not "sign out everywhere".)
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Smartphone } from "lucide-react";
 import { useDevices, useRemoveDevice } from "@/lib/ai/account";
-import { Button } from "../../Button";
 import { formatDate } from "../../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../../feedback";
 
 const PLATFORM_LABEL: Record<string, string> = {
   android: "Android",
@@ -23,12 +25,18 @@ export function DevicesPanel() {
   const remove = useRemoveDevice();
 
   if (devices.isPending) return <Skeleton className="h-40" />;
-  if (devices.isError) return <InlineAlert tone="danger" title="We couldn't load your devices." />;
+  if (devices.isError) return <ErrorToast title="We couldn't load your devices." />;
   if (!devices.data?.length) {
     return (
-      <EmptyState icon={<Smartphone aria-hidden />} title="No devices yet">
-        Devices that get push notifications from Nasuru AI will show up here.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Smartphone aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>No devices yet</EmptyTitle>
+        <EmptyDescription>
+          Devices that get push notifications from Nasuru AI will show up here.
+        </EmptyDescription>
+      </Empty>
     );
   }
 
@@ -51,7 +59,7 @@ export function DevicesPanel() {
               <p className="text-body-s text-muted">Last seen {formatDate(device.last_seen_at)}</p>
             </div>
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               loading={remove.isPending && remove.variables === device.id}
               onClick={() => remove.mutate(device.id)}

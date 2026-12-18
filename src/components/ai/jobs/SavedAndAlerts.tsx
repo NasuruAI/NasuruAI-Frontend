@@ -1,5 +1,10 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { ArrowLeft, Bell, Bookmark, Search } from "lucide-react";
 import Link from "next/link";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
@@ -21,11 +26,8 @@ import {
   useWorkRoutes,
 } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
-import { Pill } from "../Chip";
 import { JobCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { SalaryText, SourceCredit } from "./parts";
 
 function Back() {
@@ -50,11 +52,17 @@ export function SavedJobsView() {
       {saved.isPending ? (
         <Skeleton className="h-44 w-full" />
       ) : saved.isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your saved jobs." />
+        <ErrorToast title="We couldn't load your saved jobs." />
       ) : !saved.data.length ? (
-        <EmptyState icon={<Bookmark />} title="Nothing saved yet">
-          Save a job from the list (or press s) and it waits for you here.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Bookmark />
+          </EmptyMedia>
+          <EmptyTitle>Nothing saved yet</EmptyTitle>
+          <EmptyDescription>
+            Save a job from the list (or press s) and it waits for you here.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <h2 className="sr-only">Your saved jobs</h2>
@@ -62,9 +70,9 @@ export function SavedJobsView() {
             {saved.data.map((job) => (
               <li key={job.id}>
                 {!job.available && (
-                  <Pill tone="warning" className="mb-2">
+                  <Badge variant="warning" className="mb-2">
                     {job.closed ? "Closed" : "No longer listed"}
-                  </Pill>
+                  </Badge>
                 )}
                 <JobCard
                   title={job.title}
@@ -137,11 +145,17 @@ function SavedSearches({ enabled }: { enabled: boolean }) {
       {searches.isPending ? (
         <Skeleton className="h-24 w-full" />
       ) : searches.isError ? (
-        <InlineAlert tone="danger" title="We couldn't load your saved searches." />
+        <ErrorToast title="We couldn't load your saved searches." />
       ) : !list.length ? (
-        <EmptyState icon={<Search />} title="No saved searches">
-          On the jobs page, set your filters and choose Save this search.
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <Search />
+          </EmptyMedia>
+          <EmptyTitle>No saved searches</EmptyTitle>
+          <EmptyDescription>
+            On the jobs page, set your filters and choose Save this search.
+          </EmptyDescription>
+        </Empty>
       ) : (
         <ul className="divide-y divide-line rounded-r-md border border-line">
           {list.map((search) => (
@@ -183,9 +197,7 @@ function SavedSearches({ enabled }: { enabled: boolean }) {
           ))}
         </ul>
       )}
-      {(update.isError || remove.isError) && (
-        <InlineAlert tone="danger" title="That didn't save. Try again." className="mt-3" />
-      )}
+      {(update.isError || remove.isError) && <ErrorToast title="That didn't save. Try again." />}
     </section>
   );
 }
@@ -208,7 +220,7 @@ export function JobAlertsView() {
       {settings.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : settings.isError || !data ? (
-        <InlineAlert tone="danger" title="We couldn't load your alert settings." />
+        <ErrorToast title="We couldn't load your alert settings." />
       ) : (
         <section
           aria-labelledby="alert-settings"
@@ -265,7 +277,7 @@ export function JobAlertsView() {
           <p role="status" className="min-h-5 text-body-s text-muted">
             {update.isPending ? "Saving…" : update.isError ? "" : update.isSuccess ? "Saved" : ""}
           </p>
-          {update.isError && <InlineAlert tone="danger" title="That didn't save. Try again." />}
+          {update.isError && <ErrorToast title="That didn't save. Try again." />}
         </section>
       )}
 
@@ -278,9 +290,15 @@ export function JobAlertsView() {
         {history.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : !history.data?.length ? (
-          <EmptyState icon={<Bell />} title="No alerts yet">
-            Your first digest arrives when a new job fits you well.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Bell />
+            </EmptyMedia>
+            <EmptyTitle>No alerts yet</EmptyTitle>
+            <EmptyDescription>
+              Your first digest arrives when a new job fits you well.
+            </EmptyDescription>
+          </Empty>
         ) : (
           <ul className="divide-y divide-line rounded-r-md border border-line">
             {history.data.map((sent) => (

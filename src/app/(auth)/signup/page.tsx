@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { ChevronDown } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -7,7 +9,7 @@ import { Checkbox } from "@/components/shadcn/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { PasswordInput } from "@/components/shadcn/ui/password-input";
-import { Button, InlineAlert, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { checkReferralCode, signup } from "@/lib/auth/client";
@@ -163,7 +165,7 @@ function SignupForm() {
       }
     >
       <form noValidate onSubmit={submit} className="space-y-5">
-        {message && <InlineAlert tone="danger" title={message} />}
+        {message && <ErrorToast title={message} />}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field data-invalid={Boolean(firstError("first_name"))}>

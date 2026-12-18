@@ -5,6 +5,11 @@
  * interview type, start a session, then its history with a progress chart.
  */
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Mic } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,10 +27,7 @@ import {
 } from "@/lib/ai/coaching";
 import { useJob } from "@/lib/ai/jobs";
 import { useEligibility } from "@/lib/ai/onboarding";
-import { Button, ButtonLink } from "../Button";
-import { Pill } from "../Chip";
 import { formatDate } from "../evidence/format";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { ProgressChart } from "./ProgressChart";
 
 function KindCard({
@@ -125,13 +127,16 @@ export function InterviewHome() {
               <span className="font-semibold">{job.data ? job.data.title : "this job"}</span>.
             </p>
           ) : (
-            <InlineAlert tone="info" title="Open this from a job you're tracking">
-              Job interviews are written from the posting itself. Go to a job or your{" "}
-              <Link href="/ai/track" className="underline">
-                board
-              </Link>{" "}
-              and choose Prepare for interview.
-            </InlineAlert>
+            <Alert>
+              <AlertTitle>{"Open this from a job you're tracking"}</AlertTitle>
+              <AlertDescription>
+                Job interviews are written from the posting itself. Go to a job or your{" "}
+                <Link href="/ai/track" className="underline">
+                  board
+                </Link>{" "}
+                and choose Prepare for interview.
+              </AlertDescription>
+            </Alert>
           ))}
 
         {kind !== "job" && (
@@ -148,13 +153,10 @@ export function InterviewHome() {
           </Field>
         )}
 
-        {error && <InlineAlert tone="danger" title={error} />}
+        {error && <ErrorToast title={error} />}
 
-        <Button
-          icon={<Mic aria-hidden className="size-4" />}
-          loading={start.isPending}
-          onClick={begin}
-        >
+        <Button loading={start.isPending} onClick={begin}>
+          <Mic aria-hidden className="size-4" />
           Start practising
         </Button>
       </div>
@@ -173,36 +175,42 @@ export function InterviewHome() {
         {sessions.isPending ? (
           <Skeleton className="mt-3 h-24" />
         ) : !sessions.data?.length ? (
-          <EmptyState icon={<Mic aria-hidden />} title="No practice yet">
-            Start your first session above.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Mic aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>No practice yet</EmptyTitle>
+            <EmptyDescription>Start your first session above.</EmptyDescription>
+          </Empty>
         ) : (
           <ul className="mt-3 divide-y divide-line rounded-r-md border border-line">
             {sessions.data.map((session) => (
               <li key={session.id}>
-                <ButtonLink
-                  href={`/ai/interview/${session.id}`}
+                <Button
+                  asChild
                   variant="tertiary"
                   className="flex w-full items-center justify-between gap-3 rounded-none px-4 py-3 text-left"
                 >
-                  <span>
-                    <span className="font-semibold text-ink">
-                      {session.job_title || session.kind_label}
+                  <Link href={`/ai/interview/${session.id}`}>
+                    <span>
+                      <span className="font-semibold text-ink">
+                        {session.job_title || session.kind_label}
+                      </span>
+                      <span className="ml-2 text-body-s text-muted">
+                        {formatDate(session.created_at)}
+                      </span>
                     </span>
-                    <span className="ml-2 text-body-s text-muted">
-                      {formatDate(session.created_at)}
+                    <span className="flex items-center gap-2">
+                      {session.summary && (
+                        <Badge variant="accent">{session.summary.overall.toFixed(1)}/5</Badge>
+                      )}
+                      {session.status === "preparing" && (
+                        <span className="text-body-s text-muted">Preparing…</span>
+                      )}
+                      {session.status === "failed" && <Badge variant="danger">Failed</Badge>}
                     </span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    {session.summary && (
-                      <Pill tone="accent">{session.summary.overall.toFixed(1)}/5</Pill>
-                    )}
-                    {session.status === "preparing" && (
-                      <span className="text-body-s text-muted">Preparing…</span>
-                    )}
-                    {session.status === "failed" && <Pill tone="danger">Failed</Pill>}
-                  </span>
-                </ButtonLink>
+                  </Link>
+                </Button>
               </li>
             ))}
           </ul>

@@ -6,6 +6,10 @@
  * against the required amount, flagged deposits, and official guidance.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { CircleDollarSign, ExternalLink, Landmark } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -22,12 +26,10 @@ import {
   useStartFundsCheck,
   useUploadStatement,
 } from "@/lib/ai/funds";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { type Check, CheckList } from "../evidence/Trust";
 import { formatDate } from "../evidence/format";
 import { TaskProgress } from "../evidence/Progress";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 import { BalanceChart, CoverageBar } from "./BalanceChart";
 
 const VERDICT: Record<
@@ -68,9 +70,9 @@ function ResultPanel({ check }: { check: FundsCheck }) {
   }
   if (check.status === "failed" || !check.results) {
     return (
-      <InlineAlert tone="danger" title="We couldn't read these statements">
+      <ErrorToast title="We couldn't read these statements">
         {check.error || "Try a clearer scan or a direct PDF export from your bank."}
-      </InlineAlert>
+      </ErrorToast>
     );
   }
   const { verdict, checks, currency } = check.results;
@@ -263,12 +265,9 @@ export function FundsCheckerView() {
               setItems((current) => current.filter((item) => item.id !== id));
             }}
           />
-          {error && <InlineAlert tone="danger" title={error} />}
-          <Button
-            icon={<CircleDollarSign aria-hidden className="size-4" />}
-            loading={start.isPending}
-            onClick={startCheck}
-          >
+          {error && <ErrorToast title={error} />}
+          <Button loading={start.isPending} onClick={startCheck}>
+            <CircleDollarSign aria-hidden className="size-4" />
             Check my funds
           </Button>
         </div>
@@ -305,9 +304,13 @@ export function FundsCheckerView() {
           {checks.isPending ? (
             <Skeleton className="mt-3 h-24" />
           ) : !checks.data?.length ? (
-            <EmptyState icon={<Landmark aria-hidden />} title="No checks yet">
-              Run your first funds check above.
-            </EmptyState>
+            <Empty>
+              <EmptyMedia>
+                <Landmark aria-hidden />
+              </EmptyMedia>
+              <EmptyTitle>No checks yet</EmptyTitle>
+              <EmptyDescription>Run your first funds check above.</EmptyDescription>
+            </Empty>
           ) : (
             <ul className="mt-3 divide-y divide-line rounded-r-md border border-line">
               {checks.data.map((check) => (

@@ -1,9 +1,17 @@
 "use client";
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { PasswordInput } from "@/components/shadcn/ui/password-input";
-import { Button, InlineAlert, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { confirmPasswordReset } from "@/lib/auth/client";
@@ -44,9 +52,10 @@ export function ResetPassword() {
     <AuthFrame title="Choose a new password">
       {done ? (
         <div className="space-y-5">
-          <InlineAlert tone="success" title="Password updated">
-            You can sign in with it now.
-          </InlineAlert>
+          <Alert variant="success">
+            <AlertTitle>Password updated</AlertTitle>
+            <AlertDescription>You can sign in with it now.</AlertDescription>
+          </Alert>
           <TextLink href="/ai/login" standalone>
             Sign in
           </TextLink>
@@ -54,11 +63,15 @@ export function ResetPassword() {
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
           {errors.alert && (
-            <InlineAlert
-              tone="danger"
-              title={errors.alert}
-              action={<TextLink href="/ai/forgot-password">Ask for a new link</TextLink>}
-            />
+            <>
+              <ErrorToast title={errors.alert} />
+              <Alert variant="danger">
+                <AlertTitle>{errors.alert}</AlertTitle>
+                <AlertAction>
+                  <TextLink href="/ai/forgot-password">Ask for a new link</TextLink>
+                </AlertAction>
+              </Alert>
+            </>
           )}
           <Field data-invalid={Boolean(errors.password)}>
             <FieldLabel>New password</FieldLabel>

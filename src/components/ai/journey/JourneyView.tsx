@@ -1,6 +1,17 @@
 "use client";
 
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Badge } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import {
   ArrowRight,
   Briefcase,
   Check,
@@ -24,10 +35,7 @@ import {
   useJourney,
   useMarkBadgesSeen,
 } from "@/lib/ai/journey";
-import { Button } from "../Button";
-import { Pill } from "../Chip";
 import { cx } from "../cx";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 /** An aspirational "moving abroad" image for the journey hero backdrop. */
 const JOURNEY_PHOTO =
@@ -156,7 +164,7 @@ function QuestCard({ quest, hero }: { quest: Quest; hero?: boolean }) {
           <span className="text-caption font-semibold text-accent tabular-nums">
             +{quest.xp} XP
           </span>
-          {hero && !done && <Pill tone="accent">The big one</Pill>}
+          {hero && !done && <Badge variant="accent">The big one</Badge>}
         </div>
         <p className="mt-1 text-body-s text-muted">{quest.why}</p>
         {done ? (
@@ -203,17 +211,22 @@ export function JourneyView() {
   }
   if (journey.isError || !data) {
     return (
-      <InlineAlert
-        tone="danger"
-        title="We couldn't load your journey."
-        action={
-          <Button size="sm" variant="secondary" onClick={() => void journey.refetch()}>
-            Try again
-          </Button>
-        }
-      >
-        Check your connection. Nothing you&apos;ve earned is lost.
-      </InlineAlert>
+      <>
+        <ErrorToast title="We couldn't load your journey.">
+          Check your connection. Nothing you&apos;ve earned is lost.
+        </ErrorToast>
+        <Alert variant="danger">
+          <AlertTitle>{"We couldn't load your journey."}</AlertTitle>
+          <AlertDescription>
+            Check your connection. Nothing you&apos;ve earned is lost.
+          </AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" onClick={() => void journey.refetch()}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     );
   }
 
@@ -225,11 +238,14 @@ export function JourneyView() {
   return (
     <>
       {data.new_badges.length > 0 && (
-        <InlineAlert tone="success" title="New badge unlocked!" className="mb-6">
-          You just earned{" "}
-          {data.new_badges.length === 1 ? "a badge" : `${data.new_badges.length} badges`}.
-          That&apos;s real progress toward your move.
-        </InlineAlert>
+        <Alert variant="success" className="mb-6">
+          <AlertTitle>New badge unlocked!</AlertTitle>
+          <AlertDescription>
+            You just earned{" "}
+            {data.new_badges.length === 1 ? "a badge" : `${data.new_badges.length} badges`}.
+            That&apos;s real progress toward your move.
+          </AlertDescription>
+        </Alert>
       )}
 
       <JourneyHero journey={data} />
@@ -248,9 +264,10 @@ export function JourneyView() {
           <ul className="flex flex-wrap gap-2">
             {data.badges.map((badge) => (
               <li key={badge.code}>
-                <Pill tone="success" icon={<Trophy aria-hidden className="size-3.5" />}>
+                <Badge variant="success">
+                  <Trophy aria-hidden className="size-3.5" />
                   {badge.title}
-                </Pill>
+                </Badge>
               </li>
             ))}
           </ul>
@@ -274,9 +291,15 @@ export function JourneyView() {
             ))}
           </ul>
         ) : (
-          <EmptyState icon={<Rocket />} title="Every quest is done — you're application-ready">
-            There&apos;s nothing left on your journey. Head to your plan to apply.
-          </EmptyState>
+          <Empty>
+            <EmptyMedia>
+              <Rocket />
+            </EmptyMedia>
+            <EmptyTitle>{"Every quest is done — you're application-ready"}</EmptyTitle>
+            <EmptyDescription>
+              There&apos;s nothing left on your journey. Head to your plan to apply.
+            </EmptyDescription>
+          </Empty>
         )}
 
         {locked.length > 0 && (

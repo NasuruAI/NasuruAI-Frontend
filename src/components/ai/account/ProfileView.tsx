@@ -5,6 +5,11 @@
  * sees, your occupation code, and how the questionnaire stands.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Progress } from "@/components/shadcn/ui/progress";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Briefcase, FileSearch, MapPin, Plus } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -20,9 +25,7 @@ import {
   useSetOccupation,
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
-import { Button } from "../Button";
 import { FactCard } from "../evidence/cards";
-import { EmptyState, InlineAlert, ProgressBar, Skeleton } from "../feedback";
 import { COUNTRY_NAMES } from "../Flag";
 import { factView, FactEditor, KIND_LABEL } from "../onboarding/facts";
 
@@ -85,7 +88,7 @@ function OccupationCard() {
           }
         />
       </div>
-      {error && <InlineAlert tone="danger" title={error} className="mt-2" />}
+      {error && <ErrorToast title={error} />}
     </section>
   );
 }
@@ -172,12 +175,8 @@ export function ProfileView() {
       <section>
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-h3 text-ink">Confirmed facts</h2>
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<Plus aria-hidden className="size-4" />}
-            onClick={() => setEditing("new")}
-          >
+          <Button size="sm" variant="outline" onClick={() => setEditing("new")}>
+            <Plus aria-hidden className="size-4" />
             Add something
           </Button>
         </div>
@@ -186,14 +185,14 @@ export function ProfileView() {
         </p>
         {list.length > 0 && (
           <div className="mt-4">
-            <ProgressBar
+            <Progress
               value={confirmedCount}
               max={list.length}
               label={`${confirmedCount} of ${list.length} confirmed`}
             />
           </div>
         )}
-        {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+        {error && <ErrorToast title={error} />}
 
         <div className="mt-4">
           {facts.isPending ? (
@@ -202,9 +201,15 @@ export function ProfileView() {
               <Skeleton className="h-36 w-full" />
             </div>
           ) : list.length === 0 ? (
-            <EmptyState icon={<FileSearch aria-hidden />} title="Nothing here yet">
-              Add your work, education and other details so the rules can see them.
-            </EmptyState>
+            <Empty>
+              <EmptyMedia>
+                <FileSearch aria-hidden />
+              </EmptyMedia>
+              <EmptyTitle>Nothing here yet</EmptyTitle>
+              <EmptyDescription>
+                Add your work, education and other details so the rules can see them.
+              </EmptyDescription>
+            </Empty>
           ) : (
             <ul className="space-y-3">
               {list.map((fact) => {

@@ -3,26 +3,36 @@
  * end. Used by both the public and signed-in `/ai` trees.
  */
 
+import Link from "next/link";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
 import { Compass } from "lucide-react";
-import { ButtonLink } from "@/components/ai/Button";
-import { EmptyState } from "@/components/ai/feedback";
 
 export function AiNotFoundView() {
   return (
     <div className="mx-auto max-w-[720px] px-4 py-16 md:px-8">
       <h1 className="sr-only">Page not found</h1>
-      <EmptyState
-        icon={<Compass aria-hidden />}
-        title="We could not find that page"
-        action={
-          <ButtonLink href="/ai" variant="secondary">
-            Go to the start page
-          </ButtonLink>
-        }
-      >
-        The link may be old, or the page may have moved. Your plan and applications are still where
-        you left them.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <Compass aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>We could not find that page</EmptyTitle>
+        <EmptyDescription>
+          The link may be old, or the page may have moved. Your plan and applications are still
+          where you left them.
+        </EmptyDescription>
+        <EmptyContent>
+          <Button asChild variant="outline">
+            <Link href="/ai">Go to the start page</Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     </div>
   );
 }

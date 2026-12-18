@@ -13,6 +13,8 @@ const toggleVariants = cva(
         default: "bg-transparent",
         outline:
           "border border-input bg-transparent shadow-xs hover:bg-secondary hover:text-secondary-foreground",
+        // Filter chips (design-system §8.1): a pill that fills with the accent when on.
+        chip: "h-9 rounded-full border border-field-line bg-surface px-3 text-body-s font-semibold text-ink hover:bg-sunken hover:text-ink data-[state=on]:border-transparent data-[state=on]:bg-accent-soft data-[state=on]:text-accent",
       },
       size: {
         default: "h-9 min-w-9 px-2",

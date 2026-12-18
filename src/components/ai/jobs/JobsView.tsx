@@ -1,5 +1,16 @@
 "use client";
 
+import { Badge } from "@/components/shadcn/ui/badge";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  ErrorToast,
+} from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   Bell,
   BellPlus,
@@ -10,6 +21,7 @@ import {
   GraduationCap,
   Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,14 +64,11 @@ import {
   useWorkRoutes,
 } from "@/lib/ai/jobs";
 import { useMe } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
-import { Chip } from "../Chip";
 
 import { cx } from "../cx";
 
 import { JobCard } from "../evidence/cards";
 import { CheckList, TrustMeter } from "../evidence/Trust";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 import { COUNTRY_NAMES } from "../Flag";
 
@@ -120,13 +129,12 @@ function JobPreview({ id }: { id: string }) {
       <FitBreakdown fit={data.fit} />
       <div className="flex flex-wrap gap-2">
         <PrepareButton jobId={data.id} size="sm" />
-        <ButtonLink
-          href={`/ai/jobs/${data.id}`}
-          size="sm"
-          icon={<ExternalLink aria-hidden className="size-4" />}
-        >
-          Full details
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/ai/jobs/${data.id}`}>
+            <ExternalLink aria-hidden className="size-4" />
+            Full details
+          </Link>
+        </Button>
       </div>
     </div>
   );
@@ -187,7 +195,7 @@ function SaveSearchDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 pb-2">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           <Field>
             <FieldLabel>Name</FieldLabel>
             <Input maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
@@ -205,7 +213,7 @@ function SaveSearchDialog({
           </Field>
         </div>
         <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button loading={create.isPending} onClick={save}>
@@ -413,30 +421,24 @@ export function JobsView({
       })()}
 
       <div className="mb-5 flex flex-wrap gap-2">
-        <ButtonLink
-          href="/ai/jobs/saved"
-          size="sm"
-          variant="secondary"
-          icon={<Bookmark aria-hidden className="size-4" />}
-        >
-          Saved
-        </ButtonLink>
-        <ButtonLink
-          href="/ai/jobs/alerts"
-          size="sm"
-          variant="secondary"
-          icon={<Bell aria-hidden className="size-4" />}
-        >
-          Alerts
-        </ButtonLink>
-        <ButtonLink
-          href="/ai/packs"
-          size="sm"
-          variant="secondary"
-          icon={<FileText aria-hidden className="size-4" />}
-        >
-          Answer packs
-        </ButtonLink>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/ai/jobs/saved">
+            <Bookmark aria-hidden className="size-4" />
+            Saved
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/ai/jobs/alerts">
+            <Bell aria-hidden className="size-4" />
+            Alerts
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/ai/packs">
+            <FileText aria-hidden className="size-4" />
+            Answer packs
+          </Link>
+        </Button>
       </div>
 
       {me.data?.destination === "DE" && (
@@ -604,19 +606,14 @@ export function JobsView({
             size="sm"
             aria-expanded={moreOpen}
             aria-controls={moreOpen ? panelId : undefined}
-            icon={<SlidersHorizontal aria-hidden className="size-4" />}
             onClick={() => setMoreOpen(!moreOpen)}
           >
+            <SlidersHorizontal aria-hidden className="size-4" />
             {moreOpen ? "Fewer filters" : "More filters"}
             {chips.length > 0 && ` (${chips.length})`}
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            icon={<BellPlus aria-hidden className="size-4" />}
-            onClick={() => setSaving(true)}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => setSaving(true)}>
+            <BellPlus aria-hidden className="size-4" />
             Save this search
           </Button>
         </div>
@@ -626,9 +623,17 @@ export function JobsView({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <h2 className="sr-only">Filters applied</h2>
           {chips.map((chip) => (
-            <Chip key={chip.key} onRemove={() => update(chip.clear)}>
+            <Badge key={chip.key} variant="outline" className="h-9 gap-1.5 pr-0 pl-3 text-body-s">
               {chip.label}
-            </Chip>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Remove ${chip.label}`}
+                onClick={() => update(chip.clear)}
+              >
+                <X aria-hidden />
+              </Button>
+            </Badge>
           ))}
           <button
             type="button"
@@ -650,23 +655,20 @@ export function JobsView({
 
       {packError &&
         (packError.status === 402 ? (
-          <InlineAlert
-            tone="warning"
-            title="You've used this month's free answer packs"
-            className="mt-4"
-            action={
+          <Alert variant="warning" className="mt-4">
+            <AlertTitle>{"You've used this month's free answer packs"}</AlertTitle>
+            <AlertDescription>{packError.message}</AlertDescription>
+            <AlertAction>
               <Link
                 href="/ai/billing"
                 className="font-semibold text-accent underline underline-offset-3"
               >
                 See plans
               </Link>
-            }
-          >
-            {packError.message}
-          </InlineAlert>
+            </AlertAction>
+          </Alert>
         ) : (
-          <InlineAlert tone="danger" title={packError.message} className="mt-4" />
+          <ErrorToast title={packError.message} />
         ))}
 
       <p role="status" className="mt-4 mb-3 text-body-s text-muted">
@@ -690,25 +692,39 @@ export function JobsView({
           <Skeleton className="h-44 w-full" />
         </div>
       ) : jobs.isError ? (
-        <InlineAlert
-          tone="danger"
-          title={
-            jobs.error instanceof ApiError && jobs.error.code === "no_destination"
-              ? "Choose a destination to see its jobs."
-              : "We couldn't load jobs."
-          }
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void jobs.refetch()}>
-              Try again
-            </Button>
-          }
-        />
+        <>
+          <ErrorToast
+            title={
+              jobs.error instanceof ApiError && jobs.error.code === "no_destination"
+                ? "Choose a destination to see its jobs."
+                : "We couldn't load jobs."
+            }
+          />
+          <Alert variant="danger">
+            <AlertTitle>
+              {jobs.error instanceof ApiError && jobs.error.code === "no_destination"
+                ? "Choose a destination to see its jobs."
+                : "We couldn't load jobs."}
+            </AlertTitle>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={() => void jobs.refetch()}>
+                Try again
+              </Button>
+            </AlertAction>
+          </Alert>
+        </>
       ) : !results.length ? (
-        <EmptyState icon={<BriefcaseBusiness />} title="No verified jobs match">
-          {filters.q || filters.remote || chips.length
-            ? "Try fewer words, or remove a filter."
-            : "New jobs are checked every day. Turn on alerts and we'll tell you when one fits."}
-        </EmptyState>
+        <Empty>
+          <EmptyMedia>
+            <BriefcaseBusiness />
+          </EmptyMedia>
+          <EmptyTitle>No verified jobs match</EmptyTitle>
+          <EmptyDescription>
+            {filters.q || filters.remote || chips.length
+              ? "Try fewer words, or remove a filter."
+              : "New jobs are checked every day. Turn on alerts and we'll tell you when one fits."}
+          </EmptyDescription>
+        </Empty>
       ) : (
         <>
           <p className="sr-only">
@@ -746,7 +762,7 @@ export function JobsView({
           {totalPages > 1 && (
             <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 disabled={page <= 1}
                 onClick={() => {
@@ -760,7 +776,7 @@ export function JobsView({
                 Page {page} of {totalPages}
               </span>
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 disabled={page >= totalPages}
                 onClick={() => {

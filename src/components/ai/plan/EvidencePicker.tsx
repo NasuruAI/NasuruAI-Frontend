@@ -7,12 +7,21 @@
  * convenience, not the gate.
  */
 
+import Link from "next/link";
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/shadcn/ui/empty";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/shadcn/ui/field";
 import { FileText, Upload } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 import { type CandidateDocument, DOCUMENT_KIND_LABEL, useDocuments } from "@/lib/ai/onboarding";
-import { ButtonLink } from "../Button";
-import { EmptyState, InlineAlert, Skeleton } from "../feedback";
 
 function label(doc: CandidateDocument): string {
   return doc.label || DOCUMENT_KIND_LABEL[doc.kind] || doc.original_filename || "Document";
@@ -30,32 +39,33 @@ export function EvidencePicker({
   if (documents.isPending) return <Skeleton className="h-28 w-full" />;
   if (documents.isError) {
     return (
-      <InlineAlert tone="danger" title="We couldn't load your documents.">
+      <ErrorToast title="We couldn't load your documents.">
         Check your connection and try again.
-      </InlineAlert>
+      </ErrorToast>
     );
   }
 
   const docs = documents.data ?? [];
   if (docs.length === 0) {
     return (
-      <EmptyState
-        icon={<FileText />}
-        title="No documents yet"
-        action={
-          <ButtonLink
-            href="/ai/documents"
-            variant="secondary"
-            size="sm"
-            icon={<Upload aria-hidden className="size-4" />}
-          >
-            Add a document
-          </ButtonLink>
-        }
-      >
-        Upload the file that proves this — a degree, an offer letter, a certificate — and come back
-        to attach it.
-      </EmptyState>
+      <Empty>
+        <EmptyMedia>
+          <FileText />
+        </EmptyMedia>
+        <EmptyTitle>No documents yet</EmptyTitle>
+        <EmptyDescription>
+          Upload the file that proves this — a degree, an offer letter, a certificate — and come
+          back to attach it.
+        </EmptyDescription>
+        <EmptyContent>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/ai/documents">
+              <Upload aria-hidden className="size-4" />
+              Add a document
+            </Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   }
 
@@ -79,14 +89,12 @@ export function EvidencePicker({
           ))}
         </RadioGroup>
       </FieldSet>
-      <ButtonLink
-        href="/ai/documents"
-        variant="tertiary"
-        size="sm"
-        icon={<Upload aria-hidden className="size-4" />}
-      >
-        Add another document
-      </ButtonLink>
+      <Button asChild variant="tertiary" size="sm">
+        <Link href="/ai/documents">
+          <Upload aria-hidden className="size-4" />
+          Add another document
+        </Link>
+      </Button>
     </div>
   );
 }

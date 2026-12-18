@@ -9,11 +9,13 @@
  * verbatim because they are more specific than anything generic we would write.
  */
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { PasswordInput } from "@/components/shadcn/ui/password-input";
-import { Button, InlineAlert, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { confirmPasswordReset } from "@/lib/auth/client";
@@ -79,16 +81,17 @@ function ResetPasswordForm() {
     <AuthFrame title="Choose a new password" brandName="Nasuru" brandHref="/">
       {done ? (
         <div className="space-y-5">
-          <InlineAlert tone="success" title="Your password is updated">
-            Taking you to sign in…
-          </InlineAlert>
+          <Alert variant="success">
+            <AlertTitle>Your password is updated</AlertTitle>
+            <AlertDescription>Taking you to sign in…</AlertDescription>
+          </Alert>
           <TextLink href="/login" standalone>
             Sign in now
           </TextLink>
         </div>
       ) : (
         <form noValidate onSubmit={submit} className="space-y-5">
-          {error && <InlineAlert tone="danger" title={error} />}
+          {error && <ErrorToast title={error} />}
           <Field data-invalid={Boolean(fieldError || undefined)}>
             <FieldLabel>New password</FieldLabel>
             <PasswordInput

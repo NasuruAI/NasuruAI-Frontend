@@ -1,5 +1,8 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -17,8 +20,6 @@ import {
 } from "@/lib/ai/onboarding";
 import { shellKeys } from "@/lib/ai/shell";
 import { MAX_UPLOAD_BYTES } from "@/lib/ai/upload";
-import { ButtonLink } from "../Button";
-import { InlineAlert, Skeleton } from "../feedback";
 import { StepActions, StepIntro } from "./OnboardingFrame";
 import { useUploads } from "./useUploads";
 
@@ -97,10 +98,7 @@ export function UploadStep() {
       ) : (
         <div className="space-y-8">
           {documents.isError && (
-            <InlineAlert
-              tone="danger"
-              title="We couldn't load your documents. Reload the page to try again."
-            />
+            <ErrorToast title="We couldn't load your documents. Reload the page to try again." />
           )}
           <section aria-labelledby="cv-heading" className="space-y-3">
             <h2 id="cv-heading" className="text-h3 text-ink">
@@ -165,9 +163,9 @@ export function UploadStep() {
           </Link>
         )}
         {hasCv ? (
-          <ButtonLink href={stepHref("questions")} variant="primary" size="lg">
-            Continue
-          </ButtonLink>
+          <Button asChild size="lg">
+            <Link href={stepHref("questions")}>Continue</Link>
+          </Button>
         ) : (
           <span className="text-body-s text-muted">
             {cvUploading ? "Uploading your CV…" : "Add your CV to continue."}

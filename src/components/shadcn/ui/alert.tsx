@@ -1,59 +1,156 @@
+"use client";
+
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
+import { publishToast } from "@/lib/api";
+import { toastText } from "@/lib/ai/toastText";
 
-const alertVariants = cva(
-  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
-  {
-    variants: {
-      variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
+/**
+ * Inline alerts (design-system §8.1): icon, title, body, optional action.
+ * Errors are toasts (see ErrorToast); a `danger` Alert is for an error the
+ * user must act on in place, so it is announced assertively.
+ */
+const alertVariants = cva("flex w-full gap-3 rounded-r-md border p-4", {
+  variants: {
+    variant: {
+      info: "border-info-line bg-info-bg text-info",
+      success: "border-success-line bg-success-bg text-success",
+      warning: "border-warning-line bg-warning-bg text-warning",
+      danger: "border-danger-line bg-danger-bg text-danger",
     },
   },
-);
+  defaultVariants: {
+    variant: "info",
+  },
+});
+
+type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>;
+
+const ICONS: Record<AlertVariant, typeof Info> = {
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  danger: CircleAlert,
+};
 
 function Alert({
   className,
-  variant,
+  variant = "info",
+  onDismiss,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof alertVariants> & {
+    /** Adds a Dismiss button. */
+    onDismiss?: () => void;
+  }) {
+  const tone = variant ?? "info";
+  const Icon = ICONS[tone];
   return (
     <div
       data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      data-variant={tone}
+      role={tone === "danger" ? "alert" : "status"}
+      className={cn(alertVariants({ variant: tone }), className)}
       {...props}
-    />
+    >
+      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <div className="min-w-0 flex-1 text-ink">{children}</div>
+      {onDismiss && (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onDismiss}
+          className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-r-sm text-muted hover:bg-surface"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      )}
+    </div>
   );
 }
 
-function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-title"
-      className={cn("col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", className)}
-      {...props}
-    />
-  );
+function AlertTitle({ className, ...props }: React.ComponentProps<"p">) {
+  return <p data-slot="alert-title" className={cn("font-semibold", className)} {...props} />;
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
-      className={cn(
-        "col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&_p]:leading-relaxed",
-        className,
-      )}
+      className={cn("mt-1 text-body-s text-muted", className)}
       {...props}
     />
   );
 }
 
-export { Alert, AlertTitle, AlertDescription };
+function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-action" className={cn("mt-3", className)} {...props} />;
+}
+
+/**
+ * Reports an error as a toast while mounted (and again when its text
+ * changes). Renders nothing: errors never sit inline in the page.
+ */
+function ErrorToast({ title, children }: { title: string; children?: React.ReactNode }) {
+  const message = [title, toastText(children)].filter(Boolean).join(" ");
+  React.useEffect(() => {
+    publishToast(message);
+  }, [message]);
+  return null;
+}
+
+/** Full width, under the top bar (web.md §1.3). */
+function Banner({
+  variant = "info",
+  children,
+  action,
+  onDismiss,
+}: {
+  variant?: AlertVariant;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+  onDismiss?: () => void;
+}) {
+  const Icon = ICONS[variant];
+  return (
+    <div
+      data-slot="banner"
+      role={variant === "danger" ? "alert" : "status"}
+      className={cn(
+        "border-b",
+        alertVariants({ variant }),
+        "rounded-none border-x-0 border-t-0 p-0",
+      )}
+    >
+      <div className="mx-auto flex w-full max-w-[1200px] items-center gap-3 px-4 py-2 md:px-8">
+        <Icon aria-hidden className="size-5 shrink-0" />
+        <p className="min-w-0 flex-1 text-body-s font-semibold text-ink">{children}</p>
+        {action}
+        {onDismiss && (
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={onDismiss}
+            className="flex size-9 items-center justify-center rounded-r-sm hover:bg-surface"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export {
+  Alert,
+  AlertTitle,
+  AlertDescription,
+  AlertAction,
+  Banner,
+  ErrorToast,
+  alertVariants,
+  type AlertVariant,
+};

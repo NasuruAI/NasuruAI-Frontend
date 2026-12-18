@@ -1,5 +1,8 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
+import { Button } from "@/components/shadcn/ui/button";
 import {
   Check,
   Copy,
@@ -25,13 +28,10 @@ import {
   useMakeDocument,
   useRegenerate,
 } from "@/lib/ai/packs";
-import { Button } from "../Button";
-import { Pill, type Tone } from "../Chip";
 import { cx } from "../cx";
 import { COPIED_MS } from "../evidence/AnswerRow";
-import { InlineAlert } from "../feedback";
 
-export const KIND: Record<PackAnswer["kind"], { label: string; tone: Tone }> = {
+export const KIND: Record<PackAnswer["kind"], { label: string; tone: BadgeVariant }> = {
   filled: { label: "From your profile", tone: "success" },
   written: { label: "Written from your profile", tone: "info" },
   you_answer: { label: "You answer", tone: "warning" },
@@ -101,20 +101,12 @@ function FileActions({
             {document.pages ? `, ${document.pages} page${document.pages === 1 ? "" : "s"}` : ""}.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Download aria-hidden className="size-4" />}
-              onClick={() => void download("pdf")}
-            >
+            <Button size="sm" variant="outline" onClick={() => void download("pdf")}>
+              <Download aria-hidden className="size-4" />
               Download PDF
             </Button>
-            <Button
-              size="sm"
-              variant="tertiary"
-              icon={<Download aria-hidden className="size-4" />}
-              onClick={() => void download("docx")}
-            >
+            <Button size="sm" variant="tertiary" onClick={() => void download("docx")}>
+              <Download aria-hidden className="size-4" />
               Word
             </Button>
             <Link
@@ -135,9 +127,8 @@ function FileActions({
           {failed?.error && <p className="text-body-s text-muted">{failed.error}</p>}
           <Button
             size="sm"
-            variant="secondary"
+            variant="outline"
             loading={make.isPending}
-            icon={<FileText aria-hidden className="size-4" />}
             onClick={() => {
               setError(null);
               make.mutate(
@@ -149,22 +140,26 @@ function FileActions({
               );
             }}
           >
+            <FileText aria-hidden className="size-4" />
             Make a tailored {noun}
           </Button>
         </>
       )}
       {error &&
         (error.status === 402 ? (
-          <InlineAlert tone="warning" title="Your plan doesn't include more of these this month">
-            <Link
-              href="/ai/billing"
-              className="font-semibold text-accent underline underline-offset-3"
-            >
-              See plans
-            </Link>
-          </InlineAlert>
+          <Alert variant="warning">
+            <AlertTitle>{"Your plan doesn't include more of these this month"}</AlertTitle>
+            <AlertDescription>
+              <Link
+                href="/ai/billing"
+                className="font-semibold text-accent underline underline-offset-3"
+              >
+                See plans
+              </Link>
+            </AlertDescription>
+          </Alert>
         ) : (
-          <InlineAlert tone="danger" title={error.message} />
+          <ErrorToast title={error.message} />
         ))}
     </div>
   );
@@ -245,7 +240,7 @@ export function PackAnswerRow({
             </>
           )}
         </h3>
-        <Pill tone={kind.tone}>{kind.label}</Pill>
+        <Badge variant={kind.tone}>{kind.label}</Badge>
         {limit && !editing && value && answer.kind !== "upload" && (
           <span
             className={cx(
@@ -335,9 +330,10 @@ export function PackAnswerRow({
       )}
 
       {!editing && answer.flagged && !answer.edited && (
-        <InlineAlert tone="warning" title="Check this before you use it" className="mt-3">
-          {flagDetail(answer.guidance)}
-        </InlineAlert>
+        <Alert variant="warning" className="mt-3">
+          <AlertTitle>Check this before you use it</AlertTitle>
+          <AlertDescription>{flagDetail(answer.guidance)}</AlertDescription>
+        </Alert>
       )}
 
       {answer.regenerating && (
@@ -372,10 +368,10 @@ export function PackAnswerRow({
               <Button
                 size="sm"
                 variant="tertiary"
-                icon={<Undo2 aria-hidden className="size-4" />}
                 loading={edit.isPending}
                 onClick={() => save((comparing === "draft" ? answer.draft : answer.previous) ?? "")}
               >
+                <Undo2 aria-hidden className="size-4" />
                 {comparing === "draft" ? "Use our draft" : "Use the previous version"}
               </Button>
             </div>

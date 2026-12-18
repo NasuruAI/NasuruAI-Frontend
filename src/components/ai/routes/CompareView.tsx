@@ -1,5 +1,17 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shadcn/ui/table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Flag as FlagIcon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -23,14 +35,12 @@ import { ApiError } from "@/lib/api";
 import { type CompareRow, useCompare } from "@/lib/ai/onboarding";
 import { useEligibilityFor } from "@/lib/ai/routes";
 import { useChooseDestination, useDestination, useRuleChanges } from "@/lib/ai/shell";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 import { cx } from "../cx";
 
 import { RouteCard } from "../evidence/cards";
 import { formatDate } from "../evidence/format";
 import { StatusPill, type StatusKind } from "../evidence/Status";
-import { InlineAlert, Skeleton } from "../feedback";
 import { Flag } from "../Flag";
 import { routeTopLine } from "./RoutesView";
 import { toast } from "sonner";
@@ -95,7 +105,7 @@ function SortHeader({
   const active = sort.key === column;
   const Icon = !active ? ArrowUpDown : sort.direction === "ascending" ? ArrowUp : ArrowDown;
   return (
-    <th scope="col" aria-sort={active ? sort.direction : "none"} className="px-3 py-2">
+    <TableHead scope="col" aria-sort={active ? sort.direction : "none"} className="px-3">
       <button
         type="button"
         onClick={() => onSort(column)}
@@ -104,7 +114,7 @@ function SortHeader({
         {label}
         <Icon aria-hidden className="size-3.5" />
       </button>
-    </th>
+    </TableHead>
   );
 }
 
@@ -156,11 +166,11 @@ function CountrySheet({
             </SheetDescription>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto px-4 py-4">
-            {error && <InlineAlert tone="danger" title={error} className="mb-3" />}
+            {error && <ErrorToast title={error} />}
             {eligibility.isPending ? (
               <Skeleton className="h-40 w-full" />
             ) : eligibility.isError ? (
-              <InlineAlert tone="danger" title="We couldn't load this country's routes." />
+              <ErrorToast title="We couldn't load this country's routes." />
             ) : results.length === 0 ? (
               <p className="text-body text-muted">
                 Our researchers haven&apos;t published these routes yet.
@@ -271,88 +281,86 @@ export function CompareView() {
       {compare.isPending ? (
         <Skeleton className="h-72 w-full" />
       ) : compare.isError ? (
-        <InlineAlert
-          tone="danger"
-          title="We couldn't load the comparison. Reload the page to try again."
-        />
+        <ErrorToast title="We couldn't load the comparison. Reload the page to try again." />
       ) : (
-        <div className="relative overflow-x-auto rounded-r-md border border-line bg-surface">
-          <table className="w-full min-w-[46rem] text-left text-body-s">
-            <caption className="sr-only">
-              The seven countries, sortable. Choose a country to see its routes.
-            </caption>
-            <thead className="bg-sunken">
-              <tr>
-                <SortHeader label="Country" column="country" sort={sort} onSort={onSort} />
-                <th scope="col" className="px-3 py-2 font-semibold text-muted">
-                  Best route
-                </th>
-                <SortHeader label="Result" column="status" sort={sort} onSort={onSort} />
-                <SortHeader label="Time" column="months" sort={sort} onSort={onSort} />
-                <th scope="col" className="px-3 py-2 font-semibold text-muted">
-                  Residence
-                </th>
-                <SortHeader label="Routes open" column="open" sort={sort} onSort={onSort} />
-                <SortHeader label="Last change" column="change" sort={sort} onSort={onSort} />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {lines.map(({ row, open: count, lastChange: changed }) => (
-                <tr
-                  key={row.country}
-                  className={cx(
-                    "cursor-pointer align-top hover:bg-sunken",
-                    row.country === active && "bg-accent-soft",
+        <Table
+          containerClassName="rounded-r-md border border-line bg-surface"
+          className="min-w-[46rem]"
+        >
+          <TableCaption className="sr-only">
+            The seven countries, sortable. Choose a country to see its routes.
+          </TableCaption>
+          <TableHeader>
+            <TableRow>
+              <SortHeader label="Country" column="country" sort={sort} onSort={onSort} />
+              <TableHead scope="col" className="px-3">
+                Best route
+              </TableHead>
+              <SortHeader label="Result" column="status" sort={sort} onSort={onSort} />
+              <SortHeader label="Time" column="months" sort={sort} onSort={onSort} />
+              <TableHead scope="col" className="px-3">
+                Residence
+              </TableHead>
+              <SortHeader label="Routes open" column="open" sort={sort} onSort={onSort} />
+              <SortHeader label="Last change" column="change" sort={sort} onSort={onSort} />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {lines.map(({ row, open: count, lastChange: changed }) => (
+              <TableRow
+                key={row.country}
+                className={cx(
+                  "cursor-pointer align-top hover:bg-sunken",
+                  row.country === active && "bg-accent-soft",
+                )}
+                onClick={() => setOpen(row)}
+              >
+                <TableHead scope="row" className="px-3 py-3 font-normal whitespace-normal">
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setOpen(row);
+                    }}
+                    className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"
+                  >
+                    <Flag country={row.country} />
+                    {row.name}
+                    {row.country === active && <span className="sr-only"> (your destination)</span>}
+                  </button>
+                </TableHead>
+                <TableCell className="px-3">{row.best_route?.name ?? "—"}</TableCell>
+                <TableCell className="px-3">
+                  {row.best_status && STATUS_RANK[row.best_status] !== undefined ? (
+                    <StatusPill status={row.best_status as StatusKind} />
+                  ) : (
+                    <span className="text-muted">Not checked yet</span>
                   )}
-                  onClick={() => setOpen(row)}
-                >
-                  <th scope="row" className="px-3 py-3 font-normal">
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setOpen(row);
-                      }}
-                      className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"
-                    >
-                      <Flag country={row.country} />
-                      {row.name}
-                      {row.country === active && (
-                        <span className="sr-only"> (your destination)</span>
-                      )}
-                    </button>
-                  </th>
-                  <td className="px-3 py-3 text-ink">{row.best_route?.name ?? "—"}</td>
-                  <td className="px-3 py-3">
-                    {row.best_status && STATUS_RANK[row.best_status] !== undefined ? (
-                      <StatusPill status={row.best_status as StatusKind} />
-                    ) : (
-                      <span className="text-muted">Not checked yet</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-3 tabular-nums text-ink">
-                    {row.best_route?.typical_months_to_arrival
-                      ? `${row.best_route.typical_months_to_arrival} months`
-                      : "—"}
-                  </td>
-                  <td className="px-3 py-3 text-ink">
-                    {row.best_route?.leads_to_pr ? (
-                      <span className="inline-flex items-center gap-1">
-                        <FlagIcon aria-hidden className="size-3.5 text-accent" /> Yes
-                      </span>
-                    ) : row.best_route ? (
-                      "No"
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="px-3 py-3 tabular-nums text-ink">{count}</td>
-                  <td className="px-3 py-3 text-muted">{changed ? formatDate(changed) : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                </TableCell>
+                <TableCell className="px-3 tabular-nums">
+                  {row.best_route?.typical_months_to_arrival
+                    ? `${row.best_route.typical_months_to_arrival} months`
+                    : "—"}
+                </TableCell>
+                <TableCell className="px-3">
+                  {row.best_route?.leads_to_pr ? (
+                    <span className="inline-flex items-center gap-1">
+                      <FlagIcon aria-hidden className="size-3.5 text-accent" /> Yes
+                    </span>
+                  ) : row.best_route ? (
+                    "No"
+                  ) : (
+                    "—"
+                  )}
+                </TableCell>
+                <TableCell className="px-3 tabular-nums">{count}</TableCell>
+                <TableCell className="px-3 text-muted">
+                  {changed ? formatDate(changed) : "—"}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
       {open && (
         <CountrySheet row={open} active={open.country === active} onClose={() => setOpen(null)} />

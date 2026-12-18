@@ -6,6 +6,9 @@
  * pattern on the way out).
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -20,12 +23,10 @@ import {
 import { ApiError } from "@/lib/api";
 import { useCancelSubscription, useCheckout, usePayments, usePlans } from "@/lib/ai/account";
 import { useEntitlements } from "@/lib/ai/shell";
-import { Button } from "../Button";
 import { PageHeader } from "../PageHeader";
 
 import { formatNaira } from "../evidence/format";
 import { QuotaMeter } from "../evidence/Status";
-import { InlineAlert, Skeleton } from "../feedback";
 
 const METER_LABEL: Record<string, string> = {
   answer_pack: "answer packs",
@@ -51,7 +52,7 @@ export function BillingView() {
 
   if (entitlements.isPending) return <Skeleton className="h-60" />;
   if (entitlements.isError || !entitlements.data) {
-    return <InlineAlert tone="danger" title="We couldn't load your plan." />;
+    return <ErrorToast title="We couldn't load your plan." />;
   }
   const data = entitlements.data;
   const currentPlan = plans.data?.find((plan) => plan.code === data.plan.code);
@@ -106,10 +107,10 @@ export function BillingView() {
                 : "Won't renew."}
           </p>
         )}
-        {error && <InlineAlert tone="danger" title={error} className="mt-3" />}
+        {error && <ErrorToast title={error} />}
         <div className="mt-4 flex flex-wrap gap-2">
           {data.subscription && !data.subscription.cancelled && (
-            <Button variant="danger" onClick={() => setCancelling(true)}>
+            <Button variant="destructive" onClick={() => setCancelling(true)}>
               Cancel subscription
             </Button>
           )}

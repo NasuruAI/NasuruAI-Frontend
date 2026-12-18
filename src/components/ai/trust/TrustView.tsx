@@ -1,10 +1,11 @@
 "use client";
 
+import { Alert, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ai, unwrap } from "@/lib/ai/client";
 import type { components } from "@/lib/ai/schema";
-import { InlineAlert, Skeleton } from "../feedback";
 
 type FreshnessRow = components["schemas"]["FreshnessRow"];
 
@@ -46,7 +47,7 @@ export function TrustView() {
 
         <section className="mt-10" aria-label="Freshness by country">
           {freshness.isError ? (
-            <InlineAlert tone="danger" title="We couldn't load the freshness report." />
+            <ErrorToast title="We couldn't load the freshness report." />
           ) : freshness.isPending ? (
             <div className="space-y-3">
               <Skeleton className="h-14" />
@@ -54,7 +55,9 @@ export function TrustView() {
               <Skeleton className="h-14" />
             </div>
           ) : rows.length === 0 ? (
-            <InlineAlert tone="info" title="No sources tracked yet." />
+            <Alert>
+              <AlertTitle>No sources tracked yet.</AlertTitle>
+            </Alert>
           ) : (
             <ul className="divide-y divide-line rounded-r-md border border-line bg-surface">
               {rows.map((row) => (

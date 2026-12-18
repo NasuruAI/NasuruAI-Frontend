@@ -13,7 +13,7 @@ import {
   PenLine,
   Sparkles,
 } from "lucide-react";
-import { Pill, type Tone } from "../Chip";
+import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
 import { cx } from "../cx";
 import { daysBetween, formatDate, relativeDays } from "./format";
 
@@ -21,28 +21,26 @@ import { daysBetween, formatDate, relativeDays } from "./format";
 export type StatusKind =
   "eligible" | "eligible_if" | "not_eligible" | "blocked" | "stale" | "you_answer";
 
-const STATUS: Record<StatusKind, { tone: Tone; Icon: typeof Ban; word: string; solid?: boolean }> =
-  {
-    eligible: { tone: "success", Icon: CircleCheck, word: "Eligible" },
-    eligible_if: { tone: "info", Icon: CircleDashed, word: "Eligible if…" },
-    // "Not eligible yet": the honest result, never final; the gap comes with it.
-    not_eligible: { tone: "danger", Icon: CircleX, word: "Not eligible yet" },
-    blocked: { tone: "danger", Icon: Ban, word: "Blocked for your nationality", solid: true },
-    stale: { tone: "warning", Icon: ClockAlert, word: "Awaiting re-check" },
-    you_answer: { tone: "warning", Icon: PenLine, word: "You answer" },
-  };
+const STATUS: Record<
+  StatusKind,
+  { tone: BadgeVariant; Icon: typeof Ban; word: string; solid?: boolean }
+> = {
+  eligible: { tone: "success", Icon: CircleCheck, word: "Eligible" },
+  eligible_if: { tone: "info", Icon: CircleDashed, word: "Eligible if…" },
+  // "Not eligible yet": the honest result, never final; the gap comes with it.
+  not_eligible: { tone: "danger", Icon: CircleX, word: "Not eligible yet" },
+  blocked: { tone: "danger", Icon: Ban, word: "Blocked for your nationality", solid: true },
+  stale: { tone: "warning", Icon: ClockAlert, word: "Awaiting re-check" },
+  you_answer: { tone: "warning", Icon: PenLine, word: "You answer" },
+};
 
 export function StatusPill({ status, className }: { status: StatusKind; className?: string }) {
   const { tone, Icon, word, solid } = STATUS[status];
   return (
-    <Pill
-      tone={tone}
-      solid={solid}
-      icon={<Icon aria-hidden className="size-3.5" />}
-      className={className}
-    >
+    <Badge variant={solid ? "destructive" : tone} className={className}>
+      <Icon aria-hidden className="size-3.5" />
       {word}
-    </Pill>
+    </Badge>
   );
 }
 

@@ -7,6 +7,8 @@
  * switch is allowed.
  */
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -29,10 +31,8 @@ import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/shadcn/ui
 import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 import { ApiError } from "@/lib/api";
 import { DESTINATIONS, useChooseDestination, useDestination } from "@/lib/ai/shell";
-import { Button, ButtonLink } from "../Button";
 
 import { COUNTRY_NAMES, Flag } from "../Flag";
-import { InlineAlert } from "../feedback";
 
 import { cx } from "../cx";
 
@@ -53,9 +53,9 @@ export function DestinationSwitcher({ compact = false }: { compact?: boolean }) 
     return <span className="h-9 w-32 animate-pulse rounded-r-md bg-sunken" aria-hidden />;
   if (!active) {
     return (
-      <ButtonLink href="/ai/start/destination" size="sm" variant="secondary">
-        Choose a destination
-      </ButtonLink>
+      <Button asChild variant="outline" size="sm">
+        <Link href="/ai/start/destination">Choose a destination</Link>
+      </Button>
     );
   }
 
@@ -143,13 +143,13 @@ export function SwitchDialog({
           </DialogDescription>
         </DialogHeader>
         {locked ? (
-          <InlineAlert
-            tone="info"
-            title={`You can switch again on ${formatDate(nextAllowedAt as string)}`}
-          >
-            One switch every 30 days keeps your plan and applications consistent. Compare all 7 is
-            free in the meantime.
-          </InlineAlert>
+          <Alert>
+            <AlertTitle>{`You can switch again on ${formatDate(nextAllowedAt as string)}`}</AlertTitle>
+            <AlertDescription>
+              One switch every 30 days keeps your plan and applications consistent. Compare all 7 is
+              free in the meantime.
+            </AlertDescription>
+          </Alert>
         ) : (
           <>
             <FieldSet>
@@ -178,25 +178,20 @@ export function SwitchDialog({
               </RadioGroup>
             </FieldSet>
             {choose.error && (
-              <InlineAlert
-                tone="danger"
-                title={conflict ? "Not yet" : "The switch didn't go through"}
-                code={choose.error instanceof ApiError ? choose.error.code : undefined}
-                className="mt-3"
-              >
+              <ErrorToast title={conflict ? "Not yet" : "The switch didn't go through"}>
                 {choose.error.message}
-              </InlineAlert>
+              </ErrorToast>
             )}
           </>
         )}
         <DialogFooter>
           {locked ? (
-            <Button variant="secondary" onClick={close}>
+            <Button variant="outline" onClick={close}>
               Got it
             </Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={close} disabled={choose.isPending}>
+              <Button variant="outline" onClick={close} disabled={choose.isPending}>
                 Cancel
               </Button>
               <Button

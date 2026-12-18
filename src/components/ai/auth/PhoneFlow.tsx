@@ -9,6 +9,8 @@
  * a stranger whether a number is registered.
  */
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { MessageCircle, Smartphone } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/shadcn/ui/input-otp";
@@ -29,8 +31,6 @@ import {
   type SignedIn,
   verifyPhoneCode,
 } from "@/lib/ai/auth";
-import { Button } from "../Button";
-import { InlineAlert } from "../feedback";
 import { TextLink } from "../TextLink";
 import { useNow } from "./useNow";
 
@@ -162,8 +162,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
   }
 
   const alert = errors.alert && (
-    <InlineAlert
-      tone="danger"
+    <ErrorToast
       title={
         blocked
           ? `Too many codes. Try again in ${formatWait((blockedUntil ?? now) - now)}.`
@@ -171,7 +170,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
       }
     >
       {blocked ? errors.alert : undefined}
-    </InlineAlert>
+    </ErrorToast>
   );
 
   if (step.kind === "phone") {
@@ -345,21 +344,21 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
-                icon={<MessageCircle aria-hidden className="size-4" />}
+                variant="outline"
                 onClick={() => void send("whatsapp")}
                 disabled={busy || blocked}
               >
+                <MessageCircle aria-hidden className="size-4" />
                 Send on WhatsApp
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="tertiary"
-                icon={<Smartphone aria-hidden className="size-4" />}
                 onClick={() => void send("sms")}
                 disabled={busy || blocked}
               >
+                <Smartphone aria-hidden className="size-4" />
                 Send a new SMS
               </Button>
             </div>

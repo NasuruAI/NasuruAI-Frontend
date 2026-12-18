@@ -1,11 +1,13 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
 import { PasswordInput } from "@/components/shadcn/ui/password-input";
-import { Button, InlineAlert, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { ApiError } from "@/lib/api";
 import { login } from "@/lib/auth/client";
@@ -56,7 +58,7 @@ export default function LoginPage() {
       }
     >
       <form noValidate onSubmit={submit} className="space-y-5">
-        {error && <InlineAlert tone="danger" title={error} />}
+        {error && <ErrorToast title={error} />}
         <Field>
           <FieldLabel>Email address</FieldLabel>
           <Input

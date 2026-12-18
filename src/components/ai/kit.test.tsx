@@ -15,7 +15,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/
 import { Tabs, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ui/Announcer";
-import { Button, Stepper } from ".";
+import { Button } from "@/components/shadcn/ui/button";
+import { Stepper } from ".";
 
 afterEach(() => {
   vi.useRealTimers();

@@ -8,9 +8,11 @@
  * (docs/enterprise-readiness.md §A2).
  */
 
+import { Alert, AlertDescription, AlertTitle, ErrorToast } from "@/components/shadcn/ui/alert";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { InlineAlert, Skeleton, TextLink } from "@/components/ai";
+import { TextLink } from "@/components/ai";
 import { AuthFrame } from "@/components/ai/auth/AuthFrame";
 import { verifyEmail } from "@/lib/auth/client";
 
@@ -47,9 +49,12 @@ function VerifyEmail() {
 
         {state === "confirmed" && (
           <>
-            <InlineAlert tone="success" title="Email confirmed">
-              Your email address is confirmed. We can now send you document updates.
-            </InlineAlert>
+            <Alert variant="success">
+              <AlertTitle>Email confirmed</AlertTitle>
+              <AlertDescription>
+                Your email address is confirmed. We can now send you document updates.
+              </AlertDescription>
+            </Alert>
             <TextLink href="/dashboard" standalone>
               Go to my dashboard
             </TextLink>
@@ -58,9 +63,9 @@ function VerifyEmail() {
 
         {state === "failed" && (
           <>
-            <InlineAlert tone="danger" title="This link is invalid or has expired">
+            <ErrorToast title="This link is invalid or has expired">
               Sign in and request a new one from your dashboard.
-            </InlineAlert>
+            </ErrorToast>
             <TextLink href="/login" standalone>
               Go to sign in
             </TextLink>

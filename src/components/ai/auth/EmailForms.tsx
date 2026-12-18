@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorToast } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
 import { useState } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/shadcn/ui/input-otp";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
@@ -8,8 +10,6 @@ import { Input } from "@/components/shadcn/ui/input";
 import { PasswordInput } from "@/components/shadcn/ui/password-input";
 import { ApiError } from "@/lib/api";
 import { emailSignIn, emailSignUp, type SignedIn } from "@/lib/ai/auth";
-import { Button } from "../Button";
-import { InlineAlert } from "../feedback";
 import { TextLink } from "../TextLink";
 
 const OFFLINE = "We couldn't reach Nasuru AI. Check your connection and try again.";
@@ -59,7 +59,7 @@ export function EmailSignIn({ onSignedIn }: { onSignedIn: (result: SignedIn) => 
       }}
       className="space-y-5"
     >
-      {error && <InlineAlert tone="danger" title={error} />}
+      {error && <ErrorToast title={error} />}
       {needsOtp ? (
         <>
           <p className="text-body text-muted">
@@ -155,7 +155,7 @@ export function EmailSignUp({ onSignedIn }: { onSignedIn: (result: SignedIn) => 
 
   return (
     <form noValidate onSubmit={submit} className="space-y-5">
-      {error && <InlineAlert tone="danger" title={error} />}
+      {error && <ErrorToast title={error} />}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field data-invalid={Boolean(first(fieldErrors, "first_name"))}>
           <FieldLabel>First name</FieldLabel>
