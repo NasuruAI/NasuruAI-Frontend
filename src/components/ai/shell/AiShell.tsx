@@ -16,7 +16,7 @@ import { useSession } from "@/lib/auth/SessionProvider";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
 import { BrandLockup } from "@/components/ai/Brand";
 import { ThemeToggle } from "@/components/ai/ThemeToggle";
-import { CommandPalette, type PaletteResult, useCommandPalette } from "./CommandPalette";
+import { type PaletteResult, useCommandPalette } from "./usePalette";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
@@ -41,6 +41,10 @@ const DestinationSwitcher = dynamic(
     loading: () => <span className="h-9 w-32 animate-pulse rounded-r-md bg-sunken" aria-hidden />,
   },
 );
+// Loaded the first time someone opens it: cmdk stays out of the first visit.
+const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), {
+  ssr: false,
+});
 const NotificationsBell = dynamic(() => import("./TopBarMenus").then((m) => m.NotificationsBell), {
   ssr: false,
   loading: () => (
@@ -212,13 +216,15 @@ export function AiShell({ children }: { children: React.ReactNode }) {
           </ContextPanelSlot>
         </SidebarInset>
       </SidebarProvider>
-      <CommandPalette
-        controller={palette}
-        search={searchPalette}
-        suggestions={SUGGESTIONS}
-        label="Search Nasuru AI"
-        placeholder="Search pages and actions…"
-      />
+      {palette.isOpen && (
+        <CommandPalette
+          controller={palette}
+          search={searchPalette}
+          suggestions={SUGGESTIONS}
+          label="Search Nasuru AI"
+          placeholder="Search pages and actions…"
+        />
+      )}
       <WelcomeTour userId={session.user.id} firstName={session.user.first_name} />
     </>
   );
