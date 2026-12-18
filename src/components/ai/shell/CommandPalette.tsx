@@ -1,30 +1,30 @@
 "use client";
 
 /**
- * Ctrl/Cmd-K search. The Nasuru AI shell passes its `search` (pages and
- * actions) and quick-action suggestions.
+ * Ctrl/Cmd-K search, built on the shadcn Command (cmdk) inside a Dialog. The
+ * shell passes its `search` (pages and actions) and quick-action suggestions.
  *
- * Nothing in this product used to be findable except by navigation
- * (docs/enterprise-readiness.md §D4). Staff overwhelmingly arrive with an
- * identifier or a task already in mind, so search is the fastest path.
- *
- * Built as a real `combobox` with `aria-activedescendant` rather than a div
- * with a keydown handler: the arrow keys move a visual highlight while DOM
- * focus stays in the input, which is the only pattern that both sighted and
- * screen reader users can operate.
+ * cmdk gives the accessible combobox for free: DOM focus stays in the input
+ * while the arrow keys move `aria-activedescendant` across the options, and
+ * the Dialog traps focus, closes on Escape or a click away, and hands focus
+ * back to whatever opened it. Filtering is the server's job, so cmdk's own
+ * filter is off and the selection is controlled.
  */
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/shadcn/ui/command";
+import type { PaletteController, PaletteResult } from "./usePalette";
 
-export interface PaletteResult {
-  id: string;
-  title: string;
-  detail: string;
-  href: string;
-  group: string;
-}
-type Result = PaletteResult;
+export type { PaletteController, PaletteResult } from "./usePalette";
+export { useCommandPalette } from "./usePalette";
 
 type PaletteOptions = {
   search: (term: string) => Promise<PaletteResult[]>;
@@ -34,39 +34,14 @@ type PaletteOptions = {
   placeholder?: string;
 };
 
-export interface PaletteController {
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-}
-
-export function useCommandPalette(): PaletteController {
-  const [isOpen, setOpen] = useState(false);
-
-  const open = useCallback(() => setOpen(true), []);
-  const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setOpen((current) => !current);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  return { isOpen, open, close };
-}
+/** Two characters is the floor; one would match nearly everything. */
+const MIN_TERM = 2;
 
 export function CommandPalette({
   controller,
   ...options
 }: { controller: PaletteController } & PaletteOptions) {
-  // Mounted only while open, so every open starts from clean state. The
-  // alternative — one always-mounted component resetting itself in an effect
-  // keyed on `isOpen` — is a second render every time and a lint error.
+  // Mounted only while open, so every open starts from a clean slate.
   if (!controller.isOpen) return null;
   return <PaletteDialog close={controller.close} {...options} />;
 }
@@ -79,194 +54,104 @@ function PaletteDialog({
   placeholder = "Search…",
 }: { close: () => void } & PaletteOptions) {
   const router = useRouter();
-  const listId = useId();
-
   const [term, setTerm] = useState("");
-  const [results, setResults] = useState<Result[]>([]);
-  const [active, setActive] = useState(0);
+  const [results, setResults] = useState<PaletteResult[]>([]);
   const [searching, setSearching] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState("");
 
-  /** Focus goes back where it came from on close — a basic dialog courtesy. */
-  useEffect(() => {
-    const cameFrom = document.activeElement as HTMLElement | null;
-    inputRef.current?.focus();
-    return () => cameFrom?.focus();
-  }, []);
+  const trimmed = term.trim();
+  const searched = trimmed.length >= MIN_TERM;
 
   useEffect(() => {
-    const trimmed = term.trim();
-    // Nothing is set synchronously here: a short term simply has no results to
-    // show, which is derived below rather than stored.
-    if (trimmed.length < 2) return;
-
+    if (!searched) return;
     let cancelled = false;
     // Debounced: people type fast, and a search per keystroke is wasted work.
     const timer = setTimeout(async () => {
       setSearching(true);
       try {
-        const found = await search(trimmed).catch(() => [] as Result[]);
+        const found = await search(trimmed).catch(() => [] as PaletteResult[]);
         if (cancelled) return;
         setResults(found);
-        setActive(0);
+        setSelected(found[0]?.id ?? "");
       } finally {
         if (!cancelled) setSearching(false);
       }
     }, 250);
-
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [term, search]);
+  }, [trimmed, searched, search]);
 
-  /**
-   * A stale result list from a previous term must never be shown while the
-   * term is too short to have searched for it.
-   */
-  const visible = term.trim().length < 2 ? suggestions : results;
-  const highlighted = Math.min(active, Math.max(0, visible.length - 1));
+  // A stale result list must never show while the term is too short to search.
+  const visible = searched ? results : suggestions;
+  const active = visible.some((result) => result.id === selected)
+    ? selected
+    : (visible[0]?.id ?? "");
 
-  /**
-   * Grouped for display, but each entry keeps its index in the flat list — the
-   * arrow keys and `aria-activedescendant` both work off one sequence, so
-   * grouping must not renumber anything.
-   */
-  const groups: { name: string; items: { result: Result; index: number }[] }[] = [];
-  visible.forEach((result, index) => {
+  const groups: { name: string; items: PaletteResult[] }[] = [];
+  for (const result of visible) {
     const last = groups[groups.length - 1];
-    if (last && last.name === result.group) last.items.push({ result, index });
-    else groups.push({ name: result.group, items: [{ result, index }] });
-  });
+    if (last && last.name === result.group) last.items.push(result);
+    else groups.push({ name: result.group, items: [result] });
+  }
 
-  function choose(result: Result) {
+  function choose(result: PaletteResult) {
     close();
     router.push(result.href);
   }
 
-  function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      return;
-    }
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActive((index) => (visible.length ? (index + 1) % visible.length : 0));
-      return;
-    }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActive((index) => (visible.length ? (index - 1 + visible.length) % visible.length : 0));
-      return;
-    }
-    if (event.key === "Enter" && visible[highlighted]) {
-      event.preventDefault();
-      choose(visible[highlighted]);
-    }
-  }
-
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[10vh]">
-      {/* Clicking away closes. The button is the accessible equivalent, and is
-          hidden from the reading order because Escape already does this. */}
-      <button
-        type="button"
-        aria-hidden="true"
-        tabIndex={-1}
-        onClick={close}
-        className="absolute inset-0 bg-ink/30"
-      />
+    <CommandDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      title={label}
+      description="Find a page or an action, then press Enter to open it."
+      showCloseButton={false}
+      className="top-[10vh] translate-y-0 gap-0 sm:max-w-xl"
+      commandProps={{
+        label,
+        shouldFilter: false,
+        loop: true,
+        value: active,
+        onValueChange: setSelected,
+      }}
+    >
+      <CommandInput value={term} onValueChange={setTerm} placeholder={placeholder} />
 
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className="relative w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
-      >
-        <input
-          ref={inputRef}
-          type="text"
-          role="combobox"
-          aria-expanded={visible.length > 0}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={
-            visible[highlighted] ? `${listId}-${visible[highlighted].id}` : undefined
-          }
-          value={term}
-          onChange={(event) => setTerm(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          className="w-full border-b border-line bg-transparent px-4 py-3.5 text-sm text-ink placeholder:text-subtle"
-        />
-
-        <div aria-live="polite" className="sr-only">
-          {searching
-            ? "Searching"
-            : results.length > 0
+      <div aria-live="polite" className="sr-only">
+        {searching
+          ? "Searching"
+          : searched
+            ? results.length > 0
               ? `${results.length} results`
-              : term.trim().length >= 2
-                ? "No results"
-                : ""}
-        </div>
-
-        {/**
-         * `listbox` → `group` → `option`, with no `li` in between.
-         *
-         * The first version wrapped each option in an `<li>`, which broke the
-         * required parent/child relationship: axe reported aria-required-children
-         * and aria-required-parent as critical, and a screen reader would have
-         * announced the options as list items rather than selectable results.
-         * `group` is the one role ARIA permits between the two, and it carries
-         * the section name properly instead of a loose heading.
-         */}
-        <div id={listId} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto">
-          {groups.map((group) => (
-            <div key={group.name} role="group" aria-label={group.name}>
-              <p
-                aria-hidden="true"
-                className="px-4 pt-3 pb-1 text-xs font-medium tracking-wide text-subtle uppercase"
-              >
-                {group.name}
-              </p>
-              {group.items.map(({ result, index }) => (
-                /* eslint-disable-next-line jsx-a11y/click-events-have-key-events --
-                   Keyboard interaction for this listbox lives on the combobox
-                   input (arrows + Enter), per the ARIA APG pattern. Options in
-                   an aria-activedescendant listbox must NOT be tab stops. */
-                <div
-                  key={result.id}
-                  id={`${listId}-${result.id}`}
-                  role="option"
-                  tabIndex={-1}
-                  aria-selected={index === highlighted}
-                  onClick={() => choose(result)}
-                  onMouseEnter={() => setActive(index)}
-                  className={`cursor-pointer px-4 py-2.5 ${
-                    index === highlighted ? "bg-sunken" : ""
-                  }`}
-                >
-                  <p className="text-sm font-medium text-ink">{result.title}</p>
-                  <p className="text-xs text-muted">{result.detail}</p>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {term.trim().length >= 2 && !searching && visible.length === 0 && (
-          <p className="px-4 py-6 text-center text-sm text-muted">
-            Nothing matches “{term.trim()}”.
-          </p>
-        )}
-
-        <p className="border-t border-line px-4 py-2 text-xs text-subtle">
-          <kbd className="font-mono">↑</kbd> <kbd className="font-mono">↓</kbd> to move ·{" "}
-          <kbd className="font-mono">Enter</kbd> to open · <kbd className="font-mono">Esc</kbd> to
-          close
-        </p>
+              : "No results"
+            : ""}
       </div>
-    </div>
+
+      <CommandList className="max-h-80">
+        {searched && !searching && <CommandEmpty>Nothing matches “{trimmed}”.</CommandEmpty>}
+        {groups.map((group) => (
+          <CommandGroup key={group.name} heading={group.name}>
+            {group.items.map((result) => (
+              <CommandItem key={result.id} value={result.id} onSelect={() => choose(result)}>
+                <div className="min-w-0">
+                  <p className="text-body-s font-medium text-ink">{result.title}</p>
+                  <p className="text-caption text-muted">{result.detail}</p>
+                </div>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ))}
+      </CommandList>
+
+      <p className="border-t border-line px-4 py-2 text-caption text-subtle">
+        <kbd className="font-mono">↑</kbd> <kbd className="font-mono">↓</kbd> to move ·{" "}
+        <kbd className="font-mono">Enter</kbd> to open · <kbd className="font-mono">Esc</kbd> to
+        close
+      </p>
+    </CommandDialog>
   );
 }
