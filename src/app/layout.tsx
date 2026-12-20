@@ -9,18 +9,20 @@ import "./globals.css";
  * Poppins carries the whole product — headings and body alike.
  *
  * It is the rounded geometric sans the brand's travel identity is built on: the
- * bold weights give headings their confident, friendly presence, and the 400/500
+ * semibold weights give headings their confident, friendly presence, and the 400/500
  * weights stay clean in UI text and long documents. One family everywhere keeps
  * the system coherent; the weight does the work the old display/body split did.
  *
  * Poppins is not a variable font, so the weights in use are requested explicitly
- * (400 body, 500 medium, 600 semibold, 700/800 headings). The CSS var feeds both
+ * (400 body; 500 for semibold UI text and sub-headings; 600 for bold and
+ * headings; 700 for the rare extrabold). Poppins runs heavy, so globals.css
+ * maps each named weight one step lighter than its number.. The CSS var feeds both
  * `--font-sans` and `--font-display` in globals.css.
  */
 const poppins = Poppins({
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-poppins",
 });
 

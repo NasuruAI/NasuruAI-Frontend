@@ -357,29 +357,36 @@
  *   rounded-r-sm / r-md / r-lg   shadow-e1 / e2 / e3   duration-m-* ease-m
  */
 @theme {
+  /* Poppins runs heavy: at its nominal weights the UI reads as shouting. Each
+     named weight renders one step lighter, so font-semibold is Poppins 500,
+     font-bold 600 and font-extrabold 700, everywhere at once. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+
   --text-display-xl: clamp(2.125rem, 5vw, 3.5rem);
   --text-display-xl--line-height: 1.08;
   --text-display-xl--letter-spacing: -0.025em;
-  --text-display-xl--font-weight: 700;
+  --text-display-xl--font-weight: 600;
   --text-display-l: clamp(2rem, 4.2vw, 2.5rem);
   --text-display-l--line-height: 1.12;
   --text-display-l--letter-spacing: -0.02em;
-  --text-display-l--font-weight: 700;
+  --text-display-l--font-weight: 600;
   --text-h1: 2rem;
   --text-h1--line-height: 2.5rem;
   --text-h1--letter-spacing: -0.015em;
-  --text-h1--font-weight: 700;
+  --text-h1--font-weight: 600;
   --text-h2: 1.5rem;
   --text-h2--line-height: 2rem;
   --text-h2--letter-spacing: -0.01em;
-  --text-h2--font-weight: 600;
+  --text-h2--font-weight: 500;
   --text-h3: 1.1875rem;
   --text-h3--line-height: 1.625rem;
   --text-h3--letter-spacing: -0.005em;
-  --text-h3--font-weight: 600;
+  --text-h3--font-weight: 500;
   --text-h4: 1rem;
   --text-h4--line-height: 1.5rem;
-  --text-h4--font-weight: 600;
+  --text-h4--font-weight: 500;
   --text-body-l: 1.125rem;
   --text-body-l--line-height: 1.75rem;
   --text-body: 1rem;
@@ -396,14 +403,14 @@
   --text-metric-xl: 3rem;
   --text-metric-xl--line-height: 3.25rem;
   --text-metric-xl--letter-spacing: -0.02em;
-  --text-metric-xl--font-weight: 700;
+  --text-metric-xl--font-weight: 600;
   --text-metric: 1.5rem;
   --text-metric--line-height: 1.75rem;
   --text-metric--letter-spacing: -0.01em;
-  --text-metric--font-weight: 600;
+  --text-metric--font-weight: 500;
   --text-metric-s: 0.875rem;
   --text-metric-s--line-height: 1.25rem;
-  --text-metric-s--font-weight: 600;
+  --text-metric-s--font-weight: 500;
 
   --radius-r-sm: 10px;
   --radius-r-md: 14px;
@@ -567,14 +574,14 @@
 .post-body h2 {
   margin-top: 2.5em;
   font-size: 1.625rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 .post-body h3 {
   margin-top: 2em;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -596,7 +603,7 @@
 }
 
 .post-body strong {
-  font-weight: 650;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -697,7 +704,7 @@
 
 .post-body th {
   background: var(--sunken);
-  font-weight: 650;
+  font-weight: 500;
 }
 
 /* First-run product tour (driver.js). Brand the popover with our tokens so it
@@ -714,7 +721,7 @@
 .driver-popover.nasuru-tour .driver-popover-title {
   font-family: var(--font-display, inherit);
   font-size: var(--text-h4, 1.125rem);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--ink);
 }
 .driver-popover.nasuru-tour .driver-popover-description {

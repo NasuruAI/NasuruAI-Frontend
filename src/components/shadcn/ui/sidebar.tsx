@@ -196,7 +196,18 @@ function Sidebar({
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          {/* Following a link closes the sheet, so the new page isn't hidden
+              behind it. Enter on a link fires click too, so keyboards get the
+              same; React bubbles through portals, so menu items count. */}
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegation only; the links themselves are the controls */}
+          <div
+            className="flex h-full w-full flex-col"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest("a[href]")) setOpenMobile(false);
+            }}
+          >
+            {children}
+          </div>
         </SheetContent>
       </Sheet>
     );
