@@ -5,9 +5,9 @@ import { JsonLd } from "@/components/ai/articles/JsonLd";
 import { ARTICLES, articlePath, featuredArticles } from "@/lib/articles";
 import { SITE_NAME, absoluteUrl } from "@/lib/seo";
 
-const TITLE = "Visa guides for Nigerians: UK, Germany and US routes";
+const TITLE = "Visa guides for Nigerians: Canada, UK, Germany and US";
 const DESCRIPTION =
-  "Step-by-step guides to every route Nasuru checks: UK Skilled Worker, Student and Graduate visas, Germany's Blue Card, Opportunity Card and Ausbildung, and US visas.";
+  "Step-by-step guides to every route to Canada, the UK, Germany and the US: Express Entry, study and work permits, Skilled Worker, Blue Card, Ausbildung and more.";
 
 export const metadata: Metadata = {
   title: `${TITLE} · Nasuru AI`,
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 const COUNTRIES = [
+  { code: "CA", name: "Canada" },
   { code: "DE", name: "Germany" },
   { code: "GB", name: "United Kingdom" },
   { code: "US", name: "United States" },
@@ -76,7 +77,7 @@ export default function ArticlesPage() {
           <h2 id="featured" className="text-h2">
             Featured guides
           </h2>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {featured.map((article, index) => (
               <li key={article.slug}>
                 <ArticleCard article={article} priority={index === 0} />

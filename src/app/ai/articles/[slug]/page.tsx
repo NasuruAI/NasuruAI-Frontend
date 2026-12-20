@@ -55,6 +55,13 @@ export async function generateMetadata(props: PageProps<"/ai/articles/[slug]">):
   };
 }
 
+const DEFAULT_CTA = {
+  title: "Find out if you qualify for this route",
+  text: "Answer a few questions and Nasuru checks you against these rules, then shows what you still need. Free, no card.",
+  label: "Check your eligibility free",
+  href: "/ai/tools/eligibility",
+};
+
 const SECTION_LINKS = [
   { id: "steps", label: "Step-by-step procedure" },
   { id: "documents", label: "Documents you need" },
@@ -130,6 +137,7 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
   const article = getArticle(slug);
   if (!article) notFound();
   const related = relatedArticles(article);
+  const cta = article.cta ?? DEFAULT_CTA;
 
   return (
     <main id="main" className="bg-canvas">
@@ -392,14 +400,11 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
         </section>
 
         <aside className="mt-14 rounded-3xl bg-ink px-6 py-8 text-ink-inverse sm:px-8">
-          <p className="text-h3 text-balance">Find out if you qualify for this route</p>
-          <p className="mt-2 leading-relaxed text-ink-inverse/80">
-            Answer a few questions and Nasuru checks you against these rules, then shows what you
-            still need. Free, no card.
-          </p>
+          <p className="text-h3 text-balance">{cta.title}</p>
+          <p className="mt-2 leading-relaxed text-ink-inverse/80">{cta.text}</p>
           <Button asChild size="lg" className="mt-5">
-            <Link href="/ai/tools/eligibility">
-              Check your eligibility free
+            <Link href={cta.href}>
+              {cta.label}
               <ArrowRight aria-hidden className="size-4" />
             </Link>
           </Button>

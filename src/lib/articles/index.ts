@@ -1,3 +1,4 @@
+import { CANADA_ARTICLES } from "./canada";
 import { GERMANY_ARTICLES } from "./germany";
 import type { Article } from "./types";
 import { UK_ARTICLES } from "./uk";
@@ -5,8 +6,13 @@ import { US_ARTICLES } from "./us";
 
 export type { Article, Cost, Faq, Section, Source, Step } from "./types";
 
-/** Every route guide, newest-featured first, then by country. */
-export const ARTICLES: Article[] = [...GERMANY_ARTICLES, ...UK_ARTICLES, ...US_ARTICLES];
+/** Every route guide, grouped by country. */
+export const ARTICLES: Article[] = [
+  ...GERMANY_ARTICLES,
+  ...CANADA_ARTICLES,
+  ...UK_ARTICLES,
+  ...US_ARTICLES,
+];
 
 const BY_SLUG = new Map(ARTICLES.map((article) => [article.slug, article]));
 

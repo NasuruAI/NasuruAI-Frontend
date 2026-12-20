@@ -18,9 +18,13 @@ const OFFICIAL_HOSTS = [
   "www.fmjfee.com",
   "ng.usembassy.gov",
   "www.uscis.gov",
+  "www.canada.ca",
+  "ircc.canada.ca",
+  "www.quebec.ca",
 ];
 
-const ROUTES = [
+/** Routes the rules engine checks: each needs a guide. */
+const ENGINE_ROUTES = [
   "gb-skilled-worker",
   "gb-student",
   "gb-graduate",
@@ -32,8 +36,30 @@ const ROUTES = [
 ];
 
 describe("route guides", () => {
-  it("covers every supported route exactly once", () => {
-    expect(ARTICLES.map((a) => a.route).sort()).toEqual([...ROUTES].sort());
+  it("covers every route the engine checks, and no route twice", () => {
+    const routes = ARTICLES.map((a) => a.route);
+    expect(new Set(routes).size).toBe(routes.length);
+    for (const route of ENGINE_ROUTES) expect(routes).toContain(route);
+  });
+
+  it("covers Canada's routes", () => {
+    const canada = ARTICLES.filter((a) => a.country === "CA").map((a) => a.route);
+    for (const route of [
+      "ca-express-entry",
+      "ca-fsw",
+      "ca-cec",
+      "ca-fst",
+      "ca-pnp",
+      "ca-study-permit",
+      "ca-pgwp",
+      "ca-work-permit",
+      "ca-aip",
+      "ca-community-pilots",
+      "ca-spousal-sponsorship",
+      "ca-quebec-skilled-worker",
+    ]) {
+      expect(canada).toContain(route);
+    }
   });
 
   it("has unique, URL-safe slugs", () => {

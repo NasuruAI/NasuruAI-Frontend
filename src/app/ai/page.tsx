@@ -469,7 +469,7 @@ export default function AiLandingPage() {
                 </Link>
               </Button>
             </div>
-            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {featuredArticles().map((article) => (
                 <li key={article.slug}>
                   <ArticleCard article={article} />
