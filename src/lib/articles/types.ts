@@ -1,11 +1,12 @@
 /**
  * The route guides: one long-form article per route Nasuru checks. Written by
  * hand, server-rendered, and sourced only from official government pages
- * (GOV.UK, the German federal law and portals, US federal agencies) so every
+ * (GOV.UK, the German federal law and portals, US federal agencies, the
+ * Government of Canada and Quebec) so every
  * figure can be checked at the link beside it.
  */
 
-export type CountryCode = "GB" | "DE" | "US";
+export type CountryCode = "GB" | "DE" | "US" | "CA";
 
 /** An official source. Only government (or government-run) pages belong here. */
 export interface Source {
@@ -40,7 +41,10 @@ export interface Section {
 
 export interface Article {
   slug: string;
-  /** The rules-engine route code this guide explains. */
+  /**
+   * The route this guide explains: a rules-engine route code where Nasuru
+   * checks it, otherwise a descriptive code (Canada's routes).
+   */
   route: string;
   country: CountryCode;
   countryName: string;
@@ -68,4 +72,6 @@ export interface Article {
   sources: Source[];
   /** Slugs of related guides. */
   related: string[];
+  /** The call to action at the end; defaults to the eligibility checker. */
+  cta?: { title: string; text: string; label: string; href: string };
 }
