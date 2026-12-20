@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
+import { HelpRouteContext, OPEN_HELP_EVENT } from "@/lib/ai/help";
 import type { CompareRow, EligibilityResult } from "@/lib/ai/onboarding";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
 import {
@@ -280,57 +281,30 @@ describe("RouteView", () => {
     expect(screen.getByText("How we worked this out")).toBeInTheDocument();
   });
 
-  it("asks the guide and shows the answer with the quotes it rests on", async () => {
-    const answering = {
-      id: "a1",
-      route: "de-blue-card",
-      question: "Can my spouse work on this visa?",
-      status: "answering",
-      answer: "",
-      citations: [],
-      partial: false,
-      created_at: "2026-09-25T10:00:00Z",
-      disclaimer: "Information from the official pages, not legal advice.",
-    };
-    const answered = {
-      ...answering,
-      status: "answered",
-      answer: "Yes. Family members of a Blue Card holder may work in Germany.",
-      citations: [
-        {
-          name: "Make it in Germany",
-          url: "https://example.org/blue-card",
-          quote: "Your spouse is permitted to work in Germany without restriction.",
-        },
-      ],
-    };
-    api.POST.mockImplementation(() => ok(answering, 202));
-    renderRoute();
-    const base = api.GET.getMockImplementation() as (path: string, options: unknown) => unknown;
-    api.GET.mockImplementation((path: string, options: unknown) =>
-      path.includes("/guide/answers/") ? ok(answered) : base(path, options),
+  it("points the help assistant at this route and opens it from the Guide tab", async () => {
+    const setRoute = vi.fn();
+    const opened = vi.fn();
+    window.addEventListener(OPEN_HELP_EVENT, opened);
+    api.GET.mockImplementation((path: string) => {
+      if (path.includes("/me/eligibility/")) return ok(detail);
+      if (path.includes("/routes/")) return ok(route);
+      if (path.includes("/me/plan/")) return ok({ plan: null, todos: [], share: null });
+      return ok([]);
+    });
+    render(
+      <QueryClientProvider client={makeQueryClient()}>
+        <AnnouncerProvider>
+          <HelpRouteContext.Provider value={{ route: "", setRoute }}>
+            <RouteView code="de-blue-card" />
+          </HelpRouteContext.Provider>
+        </AnnouncerProvider>
+      </QueryClientProvider>,
     );
     await userEvent.click(await screen.findByRole("tab", { name: "Guide" }));
-    // The Q&A now lives in a sheet opened by a persistent trigger.
+    expect(setRoute).toHaveBeenCalledWith("de-blue-card");
     fireEvent.click(screen.getByRole("button", { name: "Ask about this route" }));
-    fireEvent.change(screen.getByLabelText("Your question"), {
-      target: { value: "Can my spouse work on this visa?" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
-    expect(
-      await screen.findByText("Yes. Family members of a Blue Card holder may work in Germany."),
-    ).toBeInTheDocument();
-    expect(api.POST.mock.calls[0][1].body).toEqual({
-      route: "de-blue-card",
-      question: "Can my spouse work on this visa?",
-    });
-    expect(
-      screen.getByText("Your spouse is permitted to work in Germany without restriction."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Make it in Germany/ })).toHaveAttribute(
-      "href",
-      "https://example.org/blue-card",
-    );
+    expect(opened).toHaveBeenCalledTimes(1);
+    window.removeEventListener(OPEN_HELP_EVENT, opened);
   });
 
   it("adds a gap to the plan under its route's key", async () => {

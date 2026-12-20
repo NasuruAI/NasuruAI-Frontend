@@ -16,6 +16,7 @@ import {
   Gift,
   GraduationCap,
   KanbanSquare,
+  LifeBuoy,
   Landmark,
   type LucideIcon,
   Mail,
@@ -122,6 +123,12 @@ export const NAV_MODULES: NavModule[] = [
       { href: "/ai/settings/extension", label: "Extension", icon: Plug },
       { href: "/ai/settings/connections", label: "Connections", icon: Mail },
       { href: "/ai/settings/data", label: "Your data", icon: Database, detail: "Export or delete" },
+      {
+        href: "/ai/help",
+        label: "Help & support",
+        icon: LifeBuoy,
+        detail: "Ask a question or talk to us",
+      },
     ],
   },
 ];
