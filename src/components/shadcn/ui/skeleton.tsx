@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /** Shaped like what it stands in for, so nothing jumps when data arrives. */
 function Skeleton({ className, ...props }: React.ComponentProps<"span">) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { useFieldControl } from "@/components/shadcn/ui/field-context";

@@ -14,7 +14,7 @@
  */
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { CircleAlert } from "lucide-react";
 import { useCallback, useContext, useEffect, useId, useMemo, useState } from "react";
 

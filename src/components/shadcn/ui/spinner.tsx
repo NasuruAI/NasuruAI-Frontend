@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Loader2Icon } from "lucide-react";
 
 /** Pass `aria-hidden` when the surrounding element already announces the busy state. */

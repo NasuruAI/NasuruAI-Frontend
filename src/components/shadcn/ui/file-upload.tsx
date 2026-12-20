@@ -9,7 +9,7 @@
  * shadcn parts: Progress for each upload, Button for retry and remove.
  */
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   CircleAlert,
   CircleCheck,

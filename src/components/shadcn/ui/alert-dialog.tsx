@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useReturnFocus } from "@/components/shadcn/hooks/use-return-focus";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 

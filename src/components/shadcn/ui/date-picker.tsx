@@ -8,7 +8,7 @@
  * `Field` the trigger is labelled and described like any control.
  */
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { format, isValid, parseISO } from "date-fns";
 import { CalendarIcon, X } from "lucide-react";
 import { useState } from "react";
