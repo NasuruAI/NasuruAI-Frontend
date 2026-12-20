@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 

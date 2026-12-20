@@ -1,2 +1,5 @@
 # Generated from the backend OpenAPI schema (npm run api:types); never hand-edited.
 src/lib/ai/schema.d.ts
+
+# Compiled class-merge tables (npm run cn:tables); never hand-edited.
+src/lib/cn-tables.ts

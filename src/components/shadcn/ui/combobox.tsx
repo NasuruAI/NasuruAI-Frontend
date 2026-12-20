@@ -7,7 +7,7 @@
  * field and, inside a `Field`, is labelled and described like any control.
  */
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 

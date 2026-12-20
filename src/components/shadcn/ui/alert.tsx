@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { publishToast } from "@/lib/api";
 import { toastText } from "@/lib/ai/toastText";

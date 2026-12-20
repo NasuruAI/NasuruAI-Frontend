@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /**
  * Data tables. The container scrolls sideways on narrow screens, so give the
