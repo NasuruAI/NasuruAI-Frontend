@@ -12,6 +12,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type CSSProperties, useEffect } from "react";
+import { HelpRouteContext, useHelpRouteState } from "@/lib/ai/help";
+import { HelpAssistant } from "../help/HelpAssistant";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
 import { BrandLockup } from "@/components/ai/Brand";
@@ -125,6 +127,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const palette = useCommandPalette();
+  const helpRoute = useHelpRouteState();
 
   useEffect(() => {
     if (!loading && !session) router.replace(`/ai/login?next=${encodeURIComponent(pathname)}`);
@@ -139,7 +142,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <HelpRouteContext.Provider value={helpRoute}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-r-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow-e2"
@@ -226,6 +229,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
         />
       )}
       <WelcomeTour userId={session.user.id} firstName={session.user.first_name} />
-    </>
+      <HelpAssistant />
+    </HelpRouteContext.Provider>
   );
 }

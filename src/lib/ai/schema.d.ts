@@ -1558,6 +1558,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/v1/extension/check-page/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Scam signs in the page's own words, and whether it's a job we've checked. */
+        post: operations["ai_v1_extension_check_page_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/v1/extension/match/": {
         parameters: {
             query?: never;
@@ -1637,6 +1654,57 @@ export interface paths {
         put?: never;
         /** @description The extension exchanges a code for its scoped token. No session needed. */
         post: operations["ai_v1_extension_pair_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/extension/track/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Save the job on this page to the board, or mark it applied. */
+        post: operations["ai_v1_extension_track_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/extension/write/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Written answers for a page on a site we don't list. One answer pack per page. */
+        post: operations["ai_v1_extension_write_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/extension/write/{page_answers_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Accepts only an extension token, and only with the view's scope. */
+        get: operations["ai_v1_extension_write_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1804,6 +1872,42 @@ export interface paths {
         get: operations["ai_handoff_disclosure"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/help/conversations/{conversation_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ai_v1_help_conversations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/help/messages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Send a message to the help assistant. Answers come only from the official
+         *     pages and Nasuru's help pages; asking for a person returns the WhatsApp offer.
+         */
+        post: operations["ai_v1_help_messages_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7078,6 +7182,7 @@ export interface components {
             /** Format: date */
             readonly deadline: string;
             notes?: string;
+            source_url?: string;
             /**
              * @description The board shows at most one dashed "suggested move" ghost per card
              *     (web.md §11.1); `pending_suggestions` is prefetched by BoardView.
@@ -7114,6 +7219,7 @@ export interface components {
             /** Format: date */
             readonly deadline: string;
             notes?: string;
+            source_url?: string;
             /**
              * @description The board shows at most one dashed "suggested move" ghost per card
              *     (web.md §11.1); `pending_suggestions` is prefetched by BoardView.
@@ -8512,7 +8618,7 @@ export interface components {
             /** @description Body written in the destination's language (German, Dutch), not English. */
             in_local_language?: boolean;
             profile_version: number;
-            status?: components["schemas"]["GeneratedDocumentStatusEnum"];
+            status?: components["schemas"]["PageAnswersStatusEnum"];
             pages?: number | null;
             /** @description Longer than this format's usual page count. */
             over_length?: boolean;
@@ -8553,13 +8659,6 @@ export interface components {
              */
             in_local_language: boolean;
         };
-        /**
-         * @description * `queued` - Being written
-         *     * `ready` - Ready
-         *     * `failed` - Failed
-         * @enum {string}
-         */
-        GeneratedDocumentStatusEnum: "queued" | "ready" | "failed";
         /** @description Input for the free public grade converter (web.md §3.3). */
         GradeToolRequest: {
             grade: string;
@@ -8830,6 +8929,60 @@ export interface components {
          * @enum {string}
          */
         HandoffStatusEnum: "requested" | "in_progress" | "closed" | "withdrawn";
+        HelpCitation: {
+            source_id: string;
+            name: string;
+            url: string;
+            quote: string;
+            page_changed?: boolean;
+        };
+        HelpConversation: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly messages: components["schemas"]["HelpMessage"][];
+            readonly answering: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        HelpMessage: {
+            /** Format: uuid */
+            readonly id: string;
+            role: components["schemas"]["HelpMessageRoleEnum"];
+            kind: components["schemas"]["HelpMessageKindEnum"];
+            text?: string;
+            readonly citations: components["schemas"]["HelpCitation"][];
+            partial?: boolean;
+            /** @description Show the WhatsApp button with this message: a person was asked for, or we couldn't answer. */
+            readonly offer_support: boolean;
+            /** Format: uuid */
+            task_id?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        HelpMessageInputRequest: {
+            message: string;
+            /** Format: uuid */
+            conversation?: string | null;
+            route?: string;
+        };
+        /**
+         * @description * `question` - Question
+         *     * `answering` - Being answered
+         *     * `answer` - Answer from verified pages
+         *     * `not_found` - Not in the verified pages
+         *     * `off_topic` - Not about moving abroad or Nasuru
+         *     * `greeting` - Greeting
+         *     * `human` - Handed to a person
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        HelpMessageKindEnum: "question" | "answering" | "answer" | "not_found" | "off_topic" | "greeting" | "human" | "failed";
+        /**
+         * @description * `user` - User
+         *     * `assistant` - Assistant
+         * @enum {string}
+         */
+        HelpMessageRoleEnum: "user" | "assistant";
         Inbox: {
             /** Format: uuid */
             readonly id: string;
@@ -9313,6 +9466,34 @@ export interface components {
             done?: number;
             total?: number;
         };
+        PageAnswers: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uri */
+            url: string;
+            status?: components["schemas"]["PageAnswersStatusEnum"];
+            /** @description [{'key', 'kind', 'value', 'source', 'guidance', 'flagged'}] */
+            answers?: unknown;
+            error?: string;
+            error_code?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            completed_at?: string | null;
+        };
+        /**
+         * @description * `queued` - Being written
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        PageAnswersStatusEnum: "queued" | "ready" | "failed";
+        PageCheckRequestRequest: {
+            /** Format: uri */
+            url: string;
+            /** @default  */
+            text: string;
+        };
         PageFieldRequest: {
             key: string;
             label: string;
@@ -9326,6 +9507,20 @@ export interface components {
             max_length?: number | null;
             /** @default  */
             autocomplete: string;
+        };
+        PageQuestionRequest: {
+            key: string;
+            label: string;
+            max_length?: number | null;
+        };
+        PageWriteRequestRequest: {
+            /** Format: uri */
+            url: string;
+            /** @default  */
+            title: string;
+            /** @default  */
+            job_text: string;
+            questions: components["schemas"]["PageQuestionRequest"][];
         };
         PaginatedAdminCommentList: {
             /** @example 123 */
@@ -13149,6 +13344,16 @@ export interface components {
         TokenVerifyRequest: {
             token: string;
         };
+        TrackRequestRequest: {
+            /** Format: uri */
+            url: string;
+            /** @default  */
+            title: string;
+            /** @default  */
+            organisation: string;
+            /** @default false */
+            applied: boolean;
+        };
         /**
          * @description * `high` - High trust
          *     * `verified` - Verified
@@ -16683,6 +16888,33 @@ export interface operations {
             };
         };
     };
+    ai_v1_extension_check_page_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageCheckRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PageCheckRequestRequest"];
+                "multipart/form-data": components["schemas"]["PageCheckRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     ai_v1_extension_match_create: {
         parameters: {
             query?: never;
@@ -16794,6 +17026,97 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    ai_v1_extension_track_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TrackRequestRequest"];
+                "multipart/form-data": components["schemas"]["TrackRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ai_v1_extension_write_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageWriteRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PageWriteRequestRequest"];
+                "multipart/form-data": components["schemas"]["PageWriteRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageAnswers"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageAnswers"];
+                };
+            };
+        };
+    };
+    ai_v1_extension_write_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page_answers_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageAnswers"];
                 };
             };
         };
@@ -17033,6 +17356,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HandoffDisclosure"];
+                };
+            };
+        };
+    };
+    ai_v1_help_conversations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpConversation"];
+                };
+            };
+        };
+    };
+    ai_v1_help_messages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpMessageInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HelpMessageInputRequest"];
+                "multipart/form-data": components["schemas"]["HelpMessageInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpConversation"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpConversation"];
                 };
             };
         };
