@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArticleCard } from "@/components/ai/articles/ArticleCard";
+import { JsonLd } from "@/components/ai/articles/JsonLd";
+import { ARTICLES, articlePath, featuredArticles } from "@/lib/articles";
+import { SITE_NAME, absoluteUrl } from "@/lib/seo";
+
+const TITLE = "Visa guides for Nigerians: UK, Germany and US routes";
+const DESCRIPTION =
+  "Step-by-step guides to every route Nasuru checks: UK Skilled Worker, Student and Graduate visas, Germany's Blue Card, Opportunity Card and Ausbildung, and US visas.";
+
+export const metadata: Metadata = {
+  title: `${TITLE} · Nasuru AI`,
+  description: DESCRIPTION,
+  alternates: { canonical: "/ai/articles" },
+  openGraph: {
+    type: "website",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/ai/articles",
+    siteName: SITE_NAME,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const COUNTRIES = [
+  { code: "DE", name: "Germany" },
+  { code: "GB", name: "United Kingdom" },
+  { code: "US", name: "United States" },
+] as const;
+
+export default function ArticlesPage() {
+  const featured = featuredArticles();
+  return (
+    <main id="main" className="bg-canvas">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: TITLE,
+          description: DESCRIPTION,
+          url: absoluteUrl("/ai/articles"),
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: ARTICLES.map((article, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              url: absoluteUrl(articlePath(article.slug)),
+              name: article.title,
+            })),
+          },
+        }}
+      />
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <header className="max-w-3xl">
+          <p className="text-overline font-semibold text-accent uppercase">Route guides</p>
+          <h1 className="mt-3 text-display-xl text-balance">{TITLE}</h1>
+          <p className="mt-5 text-body-l leading-relaxed text-muted">
+            Exactly what each route takes, step by step, written for people applying from Nigeria.
+            Every fee and rule links to the official government page it comes from.
+          </p>
+          <nav aria-label="Guides by country" className="mt-6 flex flex-wrap gap-2">
+            {COUNTRIES.map((country) => (
+              <Link
+                key={country.code}
+                href={`#${country.code.toLowerCase()}`}
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-body-s font-semibold text-ink transition hover:border-line-strong"
+              >
+                {country.name} guides
+              </Link>
+            ))}
+          </nav>
+        </header>
+
+        <section aria-labelledby="featured" className="mt-14">
+          <h2 id="featured" className="text-h2">
+            Featured guides
+          </h2>
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((article, index) => (
+              <li key={article.slug}>
+                <ArticleCard article={article} priority={index === 0} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {COUNTRIES.map((country) => {
+          const list = ARTICLES.filter((article) => article.country === country.code);
+          return (
+            <section
+              key={country.code}
+              id={country.code.toLowerCase()}
+              aria-labelledby={`${country.code}-heading`}
+              className="mt-16 scroll-mt-24"
+            >
+              <h2 id={`${country.code}-heading`} className="text-h2">
+                {country.name}
+              </h2>
+              <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {list.map((article) => (
+                  <li key={article.slug}>
+                    <ArticleCard article={article} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </main>
+  );
+}

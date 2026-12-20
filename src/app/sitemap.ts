@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ARTICLES, articlePath } from "@/lib/articles";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
@@ -18,6 +19,7 @@ const STATIC_PAGES: {
   { path: "/ai/how-ranking-works", priority: 0.6, changeFrequency: "monthly" },
   { path: "/ai/pricing", priority: 0.8, changeFrequency: "monthly" },
   { path: "/ai/programs", priority: 0.8, changeFrequency: "daily" },
+  { path: "/ai/articles", priority: 0.9, changeFrequency: "weekly" },
   { path: "/ai/changes", priority: 0.6, changeFrequency: "daily" },
   { path: "/ai/scams", priority: 0.6, changeFrequency: "weekly" },
   { path: "/ai/trust", priority: 0.5, changeFrequency: "monthly" },
@@ -36,10 +38,18 @@ const STATIC_PAGES: {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  return STATIC_PAGES.map((page) => ({
+  const pages: MetadataRoute.Sitemap = STATIC_PAGES.map((page) => ({
     url: absoluteUrl(page.path),
     lastModified: now,
     changeFrequency: page.changeFrequency,
     priority: page.priority,
   }));
+  // Each guide carries its own last-updated date, so crawlers re-read it only when it changed.
+  const guides: MetadataRoute.Sitemap = ARTICLES.map((article) => ({
+    url: absoluteUrl(articlePath(article.slug)),
+    lastModified: new Date(`${article.updated}T00:00:00Z`),
+    changeFrequency: "monthly",
+    priority: article.featured ? 0.9 : 0.8,
+  }));
+  return [...pages, ...guides];
 }

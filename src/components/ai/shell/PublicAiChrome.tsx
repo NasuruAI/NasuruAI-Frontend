@@ -19,6 +19,7 @@ import { SkipLink } from "../SkipLink";
 const PUBLIC_PREFIXES = [
   "/ai/tools",
   "/ai/programs",
+  "/ai/articles",
   "/ai/how-it-works",
   "/ai/how-ranking-works",
   "/ai/pricing",
@@ -41,6 +42,7 @@ function isPublicPage(pathname: string): boolean {
 const MAIN_LINKS = [
   { href: "/ai/tools", label: "Free tools" },
   { href: "/ai/programs", label: "Programs" },
+  { href: "/ai/articles", label: "Guides" },
   { href: "/ai/how-it-works", label: "How it works" },
   { href: "/ai/pricing", label: "Pricing" },
 ] as const;
@@ -141,6 +143,9 @@ function PublicFooter() {
           </Link>
           <Link href="/ai/programs" className="transition hover:text-ink">
             Programs
+          </Link>
+          <Link href="/ai/articles" className="transition hover:text-ink">
+            Visa guides
           </Link>
           <Link href="/ai/how-ranking-works" className="transition hover:text-ink">
             How ranking works
