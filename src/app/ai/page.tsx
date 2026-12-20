@@ -196,7 +196,7 @@ export default function AiLandingPage() {
                 <Star aria-hidden className="size-4 fill-brand-gold-deep" />
                 Your global immigration companion
               </p>
-              <h1 className="mt-6 text-display-xl font-extrabold tracking-[-0.03em] text-balance">
+              <h1 className="mt-6 text-display-xl text-balance">
                 Plan your move abroad with{" "}
                 <span className="relative whitespace-nowrap text-accent">
                   confidence
@@ -402,7 +402,7 @@ export default function AiLandingPage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-overline font-bold text-accent uppercase">Where people go</p>
-                <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
+                <h2 className="mt-3 text-h1 text-balance">
                   Seven destinations, checked route by route.
                 </h2>
               </div>
@@ -451,10 +451,7 @@ export default function AiLandingPage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-overline font-bold text-accent uppercase">Route guides</p>
-                <h2
-                  id="guides-heading"
-                  className="mt-3 text-h1 font-extrabold tracking-tight text-balance"
-                >
+                <h2 id="guides-heading" className="mt-3 text-h1 text-balance">
                   Exactly what each route takes.
                 </h2>
                 <p className="mt-3 max-w-xl text-body-l leading-relaxed text-muted">
@@ -484,9 +481,7 @@ export default function AiLandingPage() {
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
             <div className="lg:sticky lg:top-24">
               <p className="text-overline font-bold text-accent uppercase">Powerful tools</p>
-              <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
-                No shortcuts with your future.
-              </h2>
+              <h2 className="mt-3 text-h1 text-balance">No shortcuts with your future.</h2>
               <p className="mt-4 max-w-md text-body-l leading-relaxed text-muted">
                 Explore visa options, check your eligibility, and discover opportunities in top
                 countries — every figure shows where it comes from.
@@ -525,7 +520,7 @@ export default function AiLandingPage() {
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
               <p className="text-overline font-bold text-accent uppercase">Simple by design</p>
-              <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
+              <h2 className="mt-3 text-h1 text-balance">
                 From first question to a plan you understand.
               </h2>
               <p className="mt-4 max-w-md text-body-l leading-relaxed text-muted">
@@ -570,9 +565,7 @@ export default function AiLandingPage() {
                 <p className="text-overline font-bold text-accent uppercase">
                   Plans that grow with you
                 </p>
-                <h2 className="mt-3 text-h1 font-extrabold tracking-tight text-balance">
-                  Start free. Upgrade when it helps.
-                </h2>
+                <h2 className="mt-3 text-h1 text-balance">Start free. Upgrade when it helps.</h2>
                 <p className="mt-4 max-w-md leading-relaxed text-muted">
                   Explore the tools first. Choose a plan only when you need more support.
                 </p>
@@ -604,9 +597,7 @@ export default function AiLandingPage() {
                       {plan.line}
                     </p>
                     <p className="mt-3">
-                      <span
-                        className={`text-h2 font-extrabold ${plan.popular ? "text-accent" : "text-ink"}`}
-                      >
+                      <span className={`text-h2 ${plan.popular ? "text-accent" : "text-ink"}`}>
                         {plan.price}
                       </span>
                       {plan.unit ? (
@@ -633,7 +624,7 @@ export default function AiLandingPage() {
                 <p className="text-overline font-bold text-brand-gold-on-ink uppercase">
                   Your next step is free
                 </p>
-                <h2 className="mt-3 max-w-2xl text-h1 font-extrabold text-balance">
+                <h2 className="mt-3 max-w-2xl text-h1 text-balance">
                   Get a clearer picture of your options.
                 </h2>
                 <p className="mt-3 max-w-xl leading-relaxed text-ink-inverse/75">

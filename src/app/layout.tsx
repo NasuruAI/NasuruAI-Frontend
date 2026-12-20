@@ -1,29 +1,27 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Poppins } from "next/font/google";
+import { Google_Sans, JetBrains_Mono } from "next/font/google";
 import { SessionProvider } from "@/lib/auth/SessionProvider";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 /**
- * Poppins carries the whole product — headings and body alike.
+ * Google Sans carries the whole product, headings and body alike.
  *
- * It is the rounded geometric sans the brand's travel identity is built on: the
- * semibold weights give headings their confident, friendly presence, and the 400/500
- * weights stay clean in UI text and long documents. One family everywhere keeps
- * the system coherent; the weight does the work the old display/body split did.
+ * The voice is calm and light: page titles sit at regular weight and get their
+ * presence from size, body text is regular, and medium (500) is the strongest
+ * weight most screens use, on buttons, tabs and labels. globals.css maps the
+ * named weights to that range, so `font-semibold` and `font-bold` both render
+ * medium and nothing in the UI shouts.
  *
- * Poppins is not a variable font, so the weights in use are requested explicitly
- * (400 body; 500 for semibold UI text and sub-headings; 600 for bold and
- * headings; 700 for the rare extrabold). Poppins runs heavy, so globals.css
- * maps each named weight one step lighter than its number.. The CSS var feeds both
- * `--font-sans` and `--font-display` in globals.css.
+ * It is a variable font (weights 400-700), so one file serves every weight.
+ * The CSS var feeds both `--font-sans` and `--font-display` in globals.css.
  */
-const poppins = Poppins({
+const googleSans = Google_Sans({
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
+  weight: "variable",
+  variable: "--font-google-sans",
 });
 
 /**
@@ -71,7 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${poppins.variable} ${jetbrainsMono.variable}`}
+      className={`${googleSans.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
