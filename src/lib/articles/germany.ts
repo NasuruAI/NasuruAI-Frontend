@@ -41,14 +41,15 @@ export const GERMANY_ARTICLES: Article[] = [
     route: "de-ausbildung",
     country: "DE",
     countryName: "Germany",
-    title: "Ausbildung in Germany from Nigeria: the visa process",
+    title: "Ausbildung in Germany from Nigeria: complete 2026 guide",
     description:
-      "Paid vocational training (Ausbildung) in Germany from Nigeria: German level, training contract, the visa steps, working alongside, and staying after.",
+      "The complete Ausbildung guide for Nigerians: German level, finding and applying to training places, the contract, the visa application, pay, and staying after.",
     excerpt:
-      "Get paid to train as a nurse or technician in Germany. The German you need, the contract, every visa step, and what happens after you qualify.",
+      "Get paid to train as a nurse or technician in Germany. Where to find training places, how to apply, every visa step with the official links, and what happens after.",
     keywords: [
       "Ausbildung Germany Nigeria",
       "vocational training visa Germany",
+      "how to apply for Ausbildung",
       "nursing Ausbildung requirements",
       "Ausbildung German B2",
       "Pflegefachkraft Ausbildung",
@@ -57,86 +58,150 @@ export const GERMANY_ARTICLES: Article[] = [
     updated: "2026-12-20",
     featured: true,
     intro: [
-      "An Ausbildung is Germany's dual vocational training: you work for an employer and attend vocational school, usually for two to three and a half years. You are paid a training salary the whole time and pay no tuition.",
-      "Nursing (Pflegefachkraft) is the best-known path for Nigerians, but many trades and service jobs train this way. The visa is a residence permit for vocational training under section 16a of the Residence Act, and the hardest part for most people is the German language.",
+      "An Ausbildung is Germany's vocational training. In the dual system you sign a training contract with an employer, learn on the job and attend a vocational school (Berufsschule), usually for two to three and a half years. You are paid a training allowance every month and pay no tuition.",
+      "Nursing (Pflegefachfrau or Pflegefachmann) is the best-known path for Nigerians, but trades, hospitality, logistics and IT jobs train this way too. The visa is a residence permit for vocational training under [section 16a of the Residence Act](https://www.gesetze-im-internet.de/aufenthg_2004/__16a.html). This guide walks you through every stage, from your first German lesson to staying as a skilled worker, with the official link for each action.",
     ],
     glance: [
       {
         label: "Who it's for",
         value: "School leavers and career changers with a German training contract",
       },
-      { label: "German", value: "Usually B1 to B2; nursing schools generally ask for B2" },
-      { label: "Pay", value: "A training salary from your employer, every month" },
+      { label: "German", value: "B1 by law; nursing and many employers ask for B2" },
+      { label: "Pay", value: "A monthly training allowance from your employer" },
+      { label: "Tuition", value: "None" },
       { label: "Side work allowed", value: "Up to 20 hours a week" },
+      { label: "Visa fee", value: "€75" },
       { label: "After you qualify", value: "Up to 18 months to find a skilled job" },
     ],
     steps: [
       {
-        title: "Learn German to the level your training needs",
-        text: "If the training provider hasn't tested your German and you're not joining a preparatory language course, you must prove sufficient German (B1). In practice nursing and many other programmes ask for B2, so plan for it from the start. A Goethe-Institut or telc certificate is the usual proof.",
-      },
-      {
-        title: "Check your school-leaving certificate",
-        text: "Training providers look at your secondary school certificate (WAEC or NECO SSCE). Use anabin or the recognition portal to see how it compares with German school qualifications, and keep certified copies and translations ready.",
-      },
-      {
-        title: "Find a training place and sign a contract",
-        text: "Apply to employers offering Ausbildung places in your field. The visa is issued for a specific training contract (Ausbildungsvertrag). Never pay an agent for a 'guaranteed' training place.",
+        title: "Choose your training occupation",
+        text: "Pick the occupation first, because it decides the German level, the school certificate you need and where you'll look for places. Browse current vacancies on the [Federal Employment Agency's job search with the Ausbildung filter](https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4) to see which fields are hiring and what they ask for.",
         points: [
-          "If you are under 35, have a qualifying school certificate, sufficient German and can support yourself, you may instead get a permit of up to 9 months to look for a training place in Germany (section 17).",
+          "Nursing is a 3-year full-time training (up to 5 years part-time) combining classes at a nursing school with practical placements, under [section 6 of the Nursing Professions Act](https://www.gesetze-im-internet.de/pflbg/__6.html).",
+          "Most other occupations follow the dual system: an employer trains you and you attend a vocational school one or two days a week.",
         ],
       },
       {
-        title: "Wait for the employment agency's approval",
-        text: "For in-company training, the Federal Employment Agency usually has to approve the training place. Your employer can speed things up with the accelerated skilled worker procedure, which also covers vocational training (fee: €411).",
+        title: "Learn German to B1, and ideally B2",
+        text: "By law you need sufficient German (B1) unless your training provider has tested your German or you'll attend a preparatory language course. In practice nursing schools and most employers ask for B2, so aim for it from the start. Book classes and the exam at the [Goethe-Institut Nigeria](https://www.goethe.de/ins/ng/en/), whose certificates German missions and employers accept.",
+        points: [
+          "Budget several months per level. Going from zero to B2 commonly takes a year or more of steady study.",
+          "Put your certificate level in every application: it is the first thing employers check.",
+        ],
+      },
+      {
+        title: "Check that your school certificate qualifies",
+        text: "Your WAEC or NECO SSCE is compared with German school qualifications. Look it up in [anabin](https://anabin.kmk.org/), the database of the Central Office for Foreign Education, or ask that office for a [certificate evaluation (Zeugnisbewertung)](https://zab.kmk.org/de/zeugnisbewertung) if your employer or school wants one.",
+        points: [
+          "For nursing, the law asks for a school-leaving certificate equivalent to Germany's intermediate qualification, or a lower one plus a completed vocational qualification ([Nursing Professions Act, section 11](https://www.gesetze-im-internet.de/pflbg/__11.html)).",
+          "Get certified copies and sworn German translations of your certificates now. You'll need them for applications and for the visa.",
+        ],
+      },
+      {
+        title: "Find training places and apply",
+        text: "Apply directly to employers. These are the official places to search:",
+        points: [
+          "The [Federal Employment Agency's Ausbildung search](https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4): the largest list of training places in Germany.",
+          "The [IHK apprenticeship exchange (Lehrstellenbörse)](https://www.ihk-lehrstellenboerse.de/) from the Chambers of Commerce, for commercial and technical occupations.",
+          "[pflegeausbildung.net](https://www.pflegeausbildung.net/), the federal government's site on nursing training, to find nursing schools and training providers.",
+          "[Make it in Germany's job listings](https://www.make-it-in-germany.com/en/working-in-germany/job-listings), which show employers looking for international applicants.",
+          "The Federal Employment Agency's [International Placement Services (ZAV)](https://www.arbeitsagentur.de/vor-ort/zav/), which places foreign candidates with German employers.",
+        ],
+      },
+      {
+        title: "Send a German application and prepare for interviews",
+        text: "A German application (Bewerbung) is a cover letter, a tabular CV (Lebenslauf) and your certificates, all in German and sent as one PDF. Interviews are usually by video. Expect questions in German about why you chose the occupation and why Germany.",
+        points: [
+          "Never pay an agent for a 'guaranteed' training place. Real employers don't charge you for a contract.",
+        ],
+      },
+      {
+        title: "Sign your training contract",
+        text: "Once an employer offers you a place, you sign a training contract (Ausbildungsvertrag). It sets out the occupation, start date, length, working hours and your monthly training allowance. The visa is issued for this specific contract.",
+        points: [
+          "In nursing you sign with the training provider (usually a hospital or care home), which must pay you an appropriate allowance for the whole training ([Nursing Professions Act, section 19](https://www.gesetze-im-internet.de/pflbg/__19.html)).",
+          "Other occupations are covered by a statutory minimum training allowance that rises in each year of training ([Vocational Training Act, section 17](https://www.gesetze-im-internet.de/bbig_2005/__17.html)).",
+        ],
+      },
+      {
+        title: "Get the employment agency's approval, or use the fast track",
+        text: "For in-company training the Federal Employment Agency usually has to approve the training place, which the mission requests when you apply. To speed things up, your employer can apply to its local foreigners authority for the [accelerated skilled worker procedure](https://www.gesetze-im-internet.de/aufenthg_2004/__81a.html), which also covers vocational training. The authority gets the approval in advance and the embassy then gives you an appointment within weeks. The fee is €411, usually paid by the employer.",
       },
       {
         title: "Show you can support yourself",
-        text: "Your living costs must be covered. Your training salary counts. If it is lower than the amount the German mission requires, you'll need to top it up, for example with a blocked account. The mission states the current amount.",
+        text: "Your living costs must be covered for the whole stay. Your training allowance counts. If it is below the amount the German mission requires, you'll need to top it up, for example with a blocked account (Sperrkonto) or a formal declaration of commitment from a sponsor in Germany. Check the current amount on the [German Embassy in Nigeria's website](https://nigeria.diplo.de/ng-en) before you apply.",
       },
       {
         title: "Apply for the national (D) visa",
-        text: "Apply to the German mission responsible for you in Nigeria, or online through the Federal Foreign Office's Consular Services Portal if your visa type is offered there. The national visa fee is €75.",
+        text: "Apply online through the Federal Foreign Office's [Consular Services Portal](https://digital.diplo.de/visa): create an account, choose the visa for vocational training, upload your documents and pay. If your visa type isn't offered there, follow the appointment instructions on the [German Embassy in Nigeria's website](https://nigeria.diplo.de/ng-en). The national visa fee is €75.",
+        points: [
+          "You'll give fingerprints and your passport at the embassy in Abuja or the Consulate General in Lagos.",
+          "Book your appointment as soon as you have the contract. Waiting times can be long unless you used the accelerated procedure.",
+        ],
       },
       {
         title: "Arrive, register and get your residence permit",
-        text: "After you arrive, register your address and apply for your residence permit for vocational training at the local foreigners authority (Ausländerbehörde) before your visa expires.",
+        text: "Register your address at the local residents' office (Bürgeramt) within two weeks of moving in ([Federal Registration Act, section 17](https://www.gesetze-im-internet.de/bmg/__17.html)). Then apply for your residence permit for vocational training at the foreigners authority (Ausländerbehörde) before your visa expires, and join statutory health insurance through your employer.",
       },
     ],
     documents: [
       "A valid passport",
+      "The completed visa application from the [Consular Services Portal](https://digital.diplo.de/visa)",
       "Your signed training contract (Ausbildungsvertrag)",
-      "Proof of German (Goethe or telc certificate), unless your provider tested it",
-      "Your school-leaving certificate, with certified translation",
-      "Proof that your living costs are covered (training salary, plus a blocked account if needed)",
-      "Health insurance",
-      "The Federal Employment Agency's approval or the pre-approval from the accelerated procedure, where required",
+      "Proof of German, such as a [Goethe-Institut](https://www.goethe.de/ins/ng/en/) certificate, unless your provider tested your German",
+      "Your WAEC or NECO certificate with a sworn German translation, plus the [ZAB evaluation](https://zab.kmk.org/de/zeugnisbewertung) if asked",
+      "A German CV and cover letter",
+      "Proof that your living costs are covered (training allowance, plus a blocked account or sponsor if needed)",
+      "Health insurance for the start of your stay",
+      "The Federal Employment Agency's approval or the pre-approval from the accelerated procedure, where you have it",
     ],
     costs: [
       { item: "National (D) visa", amount: "€75" },
       {
-        item: "Accelerated skilled worker procedure (optional, paid by the employer)",
+        item: "Accelerated skilled worker procedure (optional)",
         amount: "€411",
+        note: "Usually paid by the employer",
       },
       { item: "German course and exam to B1/B2", amount: "Varies by provider" },
+      {
+        item: "Sworn translations and certified copies",
+        amount: "Varies by translator",
+      },
       {
         item: "Blocked account top-up",
         amount: "Only if your training pay is below the required amount",
       },
     ],
-    costNote: "Fees from the Residence Ordinance (sections 46 and 47).",
+    costNote:
+      "Visa and fast-track fees from the [Residence Ordinance, sections 46](https://www.gesetze-im-internet.de/aufenthv/__46.html) [and 47](https://www.gesetze-im-internet.de/aufenthv/__47.html).",
     sections: [
+      {
+        heading: "Dual training or school-based training?",
+        paragraphs: [
+          "In dual training you are an employee in training from day one: the employer pays you and you spend most of your week at work. School-based training (for example some health and social care occupations) is mainly at a vocational school, and not all of it is paid.",
+          "Nursing is a mix: theory at a state or state-recognised nursing school, and practical training that makes up the larger part, with an allowance throughout. For the visa, look for paid training, because the allowance is how most people show they can support themselves.",
+        ],
+      },
+      {
+        heading: "Looking for a training place from inside Germany",
+        paragraphs: [
+          "If you are under 35, have a school certificate that qualifies you, sufficient German (usually B2) and can support yourself, you can get a permit of up to 9 months to come and look for a training place ([Residence Act, section 17](https://www.gesetze-im-internet.de/aufenthg_2004/__17.html)). You can also do trial work while you look.",
+          "Another route is the [Opportunity Card](/ai/articles/germany-opportunity-card-guide), which lets you search for work or training with up to 20 hours a week of side work.",
+        ],
+      },
       {
         heading: "Working alongside your training",
         paragraphs: [
           "Your residence permit allows up to 20 hours a week of work unrelated to your training. The permit also covers a German course that prepares you for the training itself.",
-          "If your permit is withdrawn for reasons that aren't your fault, you get up to 6 months to find another training place.",
+          "If your permit is withdrawn for reasons that aren't your fault, for example because the employer closes, you get up to 6 months to find another training place.",
         ],
       },
       {
         heading: "What happens after you qualify",
         paragraphs: [
-          "When you complete a qualified Ausbildung in Germany, you are entitled to a residence permit of up to 18 months to find a job that matches your qualification. Once you work as a skilled worker, a German qualification shortens the road to a settlement permit to 2 years.",
+          "When you pass your final exam, you are entitled to a residence permit of up to 18 months to find a job that matches your qualification ([Residence Act, section 20](https://www.gesetze-im-internet.de/aufenthg_2004/__20.html)). Many trainees are kept on by the employer that trained them.",
+          "With a job, you switch to a residence permit as a skilled worker with vocational training ([section 18a](https://www.gesetze-im-internet.de/aufenthg_2004/__18a.html)). Because your qualification is German, you can get a settlement permit after just 2 years as a skilled worker ([section 18c](https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html)).",
         ],
       },
     ],
@@ -147,9 +212,19 @@ export const GERMANY_ARTICLES: Article[] = [
           "By law, sufficient German (B1) unless your training provider tested your German or you'll attend a preparatory course. Nursing and many other programmes ask for B2 in practice.",
       },
       {
+        question: "Where do I apply for Ausbildung places?",
+        answer:
+          "Directly to employers. Search the [Federal Employment Agency's Ausbildung listings](https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4), the [IHK Lehrstellenbörse](https://www.ihk-lehrstellenboerse.de/) and, for nursing, [pflegeausbildung.net](https://www.pflegeausbildung.net/).",
+      },
+      {
+        question: "Where do I apply for the Ausbildung visa?",
+        answer:
+          "Online through the [Consular Services Portal](https://digital.diplo.de/visa), or by appointment with the German Embassy in Abuja or the Consulate General in Lagos as explained on the [embassy's website](https://nigeria.diplo.de/ng-en).",
+      },
+      {
         question: "Do I get paid during an Ausbildung?",
         answer:
-          "Yes. Your employer pays a training salary every month, and you pay no tuition. The salary counts towards proving you can support yourself.",
+          "Yes. Your employer pays a training allowance every month, and you pay no tuition. The allowance counts towards proving you can support yourself.",
       },
       {
         question: "Is there an age limit?",
@@ -159,24 +234,44 @@ export const GERMANY_ARTICLES: Article[] = [
       {
         question: "Can I stay in Germany after my Ausbildung?",
         answer:
-          "Yes. You can get up to 18 months to find a matching job, and then a residence permit as a skilled worker, which can lead to settlement.",
+          "Yes. You can get up to 18 months to find a matching job, then a residence permit as a skilled worker, and a settlement permit after 2 years of skilled work.",
       },
     ],
     sources: [
       law("§16a", "vocational training"),
       law("§17", "looking for a training place"),
+      law("§18a", "skilled workers with vocational training"),
       law("§20", "looking for work after training"),
       law("§18c", "settlement permit for skilled workers"),
       law("§81a", "accelerated skilled worker procedure"),
       VISA_FEE,
       FAST_TRACK_FEE,
       {
+        name: "Nursing Professions Act §6, §11 and §19: length, entry requirements and allowance",
+        publisher: LAW,
+        url: "https://www.gesetze-im-internet.de/pflbg/__11.html",
+      },
+      {
+        name: "Vocational Training Act §17: training allowance",
+        publisher: LAW,
+        url: "https://www.gesetze-im-internet.de/bbig_2005/__17.html",
+      },
+      {
+        name: "Federal Registration Act §17: registering your address",
+        publisher: LAW,
+        url: "https://www.gesetze-im-internet.de/bmg/__17.html",
+      },
+      {
         name: "Visa for vocational training",
         publisher: MIIG,
         url: "https://www.make-it-in-germany.com/en/visa-residence/types/vocational-training",
       },
+      {
+        name: "Job search: training places (Ausbildung)",
+        publisher: "Federal Employment Agency (Bundesagentur für Arbeit)",
+        url: "https://www.arbeitsagentur.de/jobsuche/suche?angebotsart=4",
+      },
       ANABIN,
-      RECOGNITION,
       CONSULAR_PORTAL,
     ],
     related: [
@@ -222,11 +317,11 @@ export const GERMANY_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check your degree's recognition",
-        text: "Look up your university and degree in anabin. If the university is listed as 'H+' and your degree type is shown as equivalent, that's usually enough. Otherwise, apply to the Central Office for Foreign Education (ZAB) for a Statement of Comparability. Regulated professions such as medicine also need a licence to practise.",
+        text: "Look up your university and degree in [anabin](https://anabin.kmk.org/). If the university is listed as 'H+' and your degree type is shown as equivalent, that's usually enough. Otherwise, apply to the [Central Office for Foreign Education (ZAB)](https://zab.kmk.org/en) for a Statement of Comparability. Regulated professions such as medicine also need a licence to practise: the [Recognition in Germany finder](https://www.anerkennung-in-deutschland.de/html/en/index.php) tells you which authority grants it.",
       },
       {
         title: "Get a job offer that matches your degree",
-        text: "The job must be appropriate to your qualification. Apply directly to German employers or through their careers pages.",
+        text: "The job must be appropriate to your qualification. Apply directly to German employers, or search [Make it in Germany's job listings](https://www.make-it-in-germany.com/en/working-in-germany/job-listings) and the [Federal Employment Agency's job search](https://www.arbeitsagentur.de/jobsuche/).",
       },
       {
         title: "Make sure the salary meets the threshold",
@@ -238,15 +333,15 @@ export const GERMANY_ARTICLES: Article[] = [
       },
       {
         title: "Consider the accelerated procedure",
-        text: "Your employer can apply to the local foreigners authority, on your behalf, for the accelerated skilled worker procedure. The authority handles recognition and the Federal Employment Agency's approval, then tells the embassy to expect you. The fee is €411.",
+        text: "Your employer can apply to the local foreigners authority, on your behalf, for the [accelerated skilled worker procedure](https://www.gesetze-im-internet.de/aufenthg_2004/__81a.html). The authority handles recognition and the Federal Employment Agency's approval, then tells the embassy to expect you. The fee is [€411](https://www.gesetze-im-internet.de/aufenthv/__47.html).",
       },
       {
         title: "Apply for the national (D) visa",
-        text: "Apply to the German mission responsible for you in Nigeria, or online through the Consular Services Portal if your visa type is offered there. Bring the documents below. The visa fee is €75.",
+        text: "Apply online through the [Consular Services Portal](https://digital.diplo.de/visa), or follow the appointment instructions on the [German Embassy in Nigeria's website](https://nigeria.diplo.de/ng-en) if your visa type isn't offered there. Bring the documents below. The visa fee is [€75](https://www.gesetze-im-internet.de/aufenthv/__46.html).",
       },
       {
         title: "Arrive and collect your Blue Card",
-        text: "Register your address and apply for the Blue Card itself at the local foreigners authority before your entry visa expires.",
+        text: "Register your address within two weeks of moving in ([Federal Registration Act, section 17](https://www.gesetze-im-internet.de/bmg/__17.html)) and apply for the Blue Card itself at the local foreigners authority before your entry visa expires.",
       },
     ],
     documents: [
@@ -271,12 +366,13 @@ export const GERMANY_ARTICLES: Article[] = [
         note: "Only if anabin doesn't cover your degree",
       },
     ],
-    costNote: "Fees from the Residence Ordinance (sections 46 and 47).",
+    costNote:
+      "Fees from the [Residence Ordinance, sections 46](https://www.gesetze-im-internet.de/aufenthv/__46.html) [and 47](https://www.gesetze-im-internet.de/aufenthv/__47.html).",
     sections: [
       {
         heading: "The road to settlement",
         paragraphs: [
-          "Blue Card holders can get a settlement permit after 27 months of Blue Card employment with pension contributions and basic German (A1). With B1 German, it's 21 months.",
+          "Blue Card holders can get a [settlement permit](https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html) after 27 months of Blue Card employment with pension contributions and basic German (A1). With B1 German, it's 21 months.",
         ],
       },
     ],
@@ -294,7 +390,7 @@ export const GERMANY_ARTICLES: Article[] = [
       {
         question: "Is my Nigerian degree recognised in Germany?",
         answer:
-          "Check anabin. If your university is rated 'H+' and the degree is listed as equivalent, it usually is. If not, ask ZAB for a Statement of Comparability.",
+          "Check [anabin](https://anabin.kmk.org/). If your university is rated 'H+' and the degree is listed as equivalent, it usually is. If not, ask [ZAB](https://zab.kmk.org/en) for a Statement of Comparability.",
       },
       {
         question: "Can my family join me?",
@@ -357,11 +453,11 @@ export const GERMANY_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check the basic requirements",
-        text: "Unless your qualification is fully recognised in Germany, you need a university degree, or a vocational qualification of at least 2 years, that is state-recognised in the country where you got it. You also need basic German (A1) or English at B2. A competent German body must confirm your qualification, which for degrees usually means anabin or a ZAB statement.",
+        text: "Unless your qualification is fully recognised in Germany, you need a university degree, or a vocational qualification of at least 2 years, that is state-recognised in the country where you got it. You also need basic German (A1) or English at B2. A competent German body must confirm your qualification, which for degrees usually means [anabin](https://anabin.kmk.org/) or a [ZAB statement](https://zab.kmk.org/en). For vocational qualifications, use the [Recognition in Germany finder](https://www.anerkennung-in-deutschland.de/html/en/index.php).",
       },
       {
         title: "Count your points",
-        text: "You need at least 6 points from the table below. Partial recognition of your qualification in Germany gives the most.",
+        text: "You need at least 6 points from the table below, set out in the [Residence Act's points annex](https://www.gesetze-im-internet.de/aufenthg_2004/anlage.html). Partial recognition of your qualification in Germany gives the most.",
         points: [
           "Partial recognition of your qualification in Germany: 4 points",
           "German B2: 3 points (B1: 2 points; A2: 1 point)",
@@ -375,15 +471,15 @@ export const GERMANY_ARTICLES: Article[] = [
       },
       {
         title: "Show you can support yourself",
-        text: "Your living costs must be covered for your stay, usually with a blocked account or a part-time job contract. The German mission states the current monthly amount.",
+        text: "Your living costs must be covered for your stay, usually with a blocked account or a part-time job contract. The [German Embassy in Nigeria](https://nigeria.diplo.de/ng-en) states the current monthly amount.",
       },
       {
         title: "Apply for the national (D) visa",
-        text: "Apply to the German mission responsible for you in Nigeria, or online through the Consular Services Portal if the Opportunity Card is offered there. The visa fee is €75.",
+        text: "Apply online through the [Consular Services Portal](https://digital.diplo.de/visa), or by appointment with the German mission responsible for you as explained on the [embassy's website](https://nigeria.diplo.de/ng-en). The visa fee is [€75](https://www.gesetze-im-internet.de/aufenthv/__46.html).",
       },
       {
         title: "Search, work part-time, and switch",
-        text: "In Germany, you can work up to 20 hours a week on average and do trial jobs of up to 2 weeks each with potential employers. When you find a qualified job, switch to a work permit such as the EU Blue Card.",
+        text: "In Germany, you can work up to 20 hours a week on average and do trial jobs of up to 2 weeks each with potential employers. Look for jobs on [Make it in Germany](https://www.make-it-in-germany.com/en/working-in-germany/job-listings) and the [Federal Employment Agency's job search](https://www.arbeitsagentur.de/jobsuche/). When you find a qualified job, switch to a work permit such as the [EU Blue Card](/ai/articles/germany-eu-blue-card-from-nigeria).",
       },
     ],
     documents: [
@@ -399,12 +495,13 @@ export const GERMANY_ARTICLES: Article[] = [
       { item: "Blocked account", amount: "The monthly amount set by the German mission" },
       { item: "Recognition or ZAB statement", amount: "Set by the issuing body" },
     ],
-    costNote: "Visa fee from the Residence Ordinance (section 46).",
+    costNote:
+      "Visa fee from the [Residence Ordinance, section 46](https://www.gesetze-im-internet.de/aufenthv/__46.html).",
     sections: [
       {
         heading: "Extending the Opportunity Card",
         paragraphs: [
-          "If you get a job offer for qualified work but don't yet meet the requirements for another work permit, the card can be extended as a follow-up Opportunity Card for up to 2 years, with the Federal Employment Agency's approval.",
+          "If you get a job offer for qualified work but don't yet meet the requirements for another work permit, the card can be extended as a [follow-up Opportunity Card](https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html) for up to 2 years, with the Federal Employment Agency's approval.",
         ],
       },
     ],

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleCard } from "@/components/ai/articles/ArticleCard";
 import { JsonLd } from "@/components/ai/articles/JsonLd";
+import { RichText } from "@/components/ai/articles/RichText";
 import { Flag } from "@/components/ai/Flag";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import {
@@ -16,6 +17,7 @@ import {
   readingMinutes,
   relatedArticles,
 } from "@/lib/articles";
+import { plainText } from "@/lib/articles/text";
 import { SITE_NAME, absoluteUrl } from "@/lib/seo";
 
 /** Only the guides we wrote exist; anything else is a real 404. */
@@ -107,7 +109,7 @@ function structuredData(slug: string) {
         "@type": "HowToStep",
         position: index + 1,
         name: step.title,
-        text: step.text,
+        text: plainText(step.text),
         url: `${url}#step-${index + 1}`,
       })),
     },
@@ -117,7 +119,7 @@ function structuredData(slug: string) {
       mainEntity: article.faqs.map((faq) => ({
         "@type": "Question",
         name: faq.question,
-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        acceptedAnswer: { "@type": "Answer", text: plainText(faq.answer) },
       })),
     },
     {
@@ -206,14 +208,18 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
             <AlertTriangle aria-hidden className="mt-0.5 size-5 shrink-0" />
             <div>
               <p className="font-semibold">{article.alert.title}</p>
-              <p className="mt-1 text-body-s leading-relaxed text-ink">{article.alert.text}</p>
+              <p className="mt-1 text-body-s leading-relaxed text-ink">
+                <RichText text={article.alert.text} />
+              </p>
             </div>
           </div>
         )}
 
         <div className="post-body mt-8">
           {article.intro.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+            <p key={paragraph.slice(0, 40)}>
+              <RichText text={paragraph} />
+            </p>
           ))}
         </div>
 
@@ -228,7 +234,9 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
             {article.glance.map((item) => (
               <div key={item.label}>
                 <dt className="text-caption font-semibold text-muted uppercase">{item.label}</dt>
-                <dd className="mt-1 text-body-s text-ink">{item.value}</dd>
+                <dd className="mt-1 text-body-s text-ink">
+                  <RichText text={item.value} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -270,11 +278,15 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
                     <span className="sr-only">Step {index + 1}: </span>
                     {step.title}
                   </h3>
-                  <p className="mt-2 leading-relaxed text-ink">{step.text}</p>
+                  <p className="mt-2 leading-relaxed text-ink">
+                    <RichText text={step.text} />
+                  </p>
                   {step.points && (
                     <ul className="mt-3 list-disc space-y-1.5 pl-5 text-body-s leading-relaxed text-ink marker:text-subtle">
                       {step.points.map((point) => (
-                        <li key={point}>{point}</li>
+                        <li key={point}>
+                          <RichText text={point} />
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -296,7 +308,9 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
                   className="mt-1 size-4 shrink-0 text-success"
                   strokeWidth={2.5}
                 />
-                {doc}
+                <span>
+                  <RichText text={doc} />
+                </span>
               </li>
             ))}
           </ul>
@@ -325,7 +339,9 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
                     <th scope="row" className="px-4 py-3 align-top font-normal text-ink">
                       {cost.item}
                       {cost.note && (
-                        <span className="mt-0.5 block text-caption text-muted">{cost.note}</span>
+                        <span className="mt-0.5 block text-caption text-muted">
+                          <RichText text={cost.note} />
+                        </span>
                       )}
                     </th>
                     <td className="px-4 py-3 align-top font-semibold whitespace-nowrap text-ink">
@@ -336,19 +352,27 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
               </tbody>
             </table>
           </div>
-          {article.costNote && <p className="mt-3 text-body-s text-muted">{article.costNote}</p>}
+          {article.costNote && (
+            <p className="mt-3 text-body-s text-muted">
+              <RichText text={article.costNote} />
+            </p>
+          )}
         </section>
 
         {article.sections.map((section) => (
           <section key={section.heading} className="post-body mt-4">
             <h2>{section.heading}</h2>
             {section.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+              <p key={paragraph.slice(0, 40)}>
+                <RichText text={paragraph} />
+              </p>
             ))}
             {section.points && (
               <ul>
                 {section.points.map((point) => (
-                  <li key={point}>{point}</li>
+                  <li key={point}>
+                    <RichText text={point} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -363,7 +387,9 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
             {article.faqs.map((faq) => (
               <div key={faq.question} className="py-5">
                 <h3 className="text-h4">{faq.question}</h3>
-                <p className="mt-2 leading-relaxed text-ink">{faq.answer}</p>
+                <p className="mt-2 leading-relaxed text-ink">
+                  <RichText text={faq.answer} />
+                </p>
               </div>
             ))}
           </div>

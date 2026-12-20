@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLES, featuredArticles, getArticle, readingMinutes, relatedArticles } from "./index";
+import { linksIn } from "./text";
+import type { Article } from "./types";
 
 /**
  * Official sources only: government sites and the portals governments run.
@@ -21,7 +23,35 @@ const OFFICIAL_HOSTS = [
   "www.canada.ca",
   "ircc.canada.ca",
   "www.quebec.ca",
+  "www.arbeitsagentur.de",
+  "www.ihk-lehrstellenboerse.de",
+  "www.pflegeausbildung.net",
+  "zab.kmk.org",
+  "www.goethe.de",
+  "nigeria.diplo.de",
+  "ceac.state.gov",
+  "flag.dol.gov",
+  "www.jobbank.gc.ca",
+  "secure.cic.gc.ca",
 ];
+
+/** Internal pages an inline link may point at, besides other guides. */
+const INTERNAL_PAGES = ["/ai/tools/crs", "/ai/articles"];
+
+/** Every piece of prose in a guide that can carry an inline action link. */
+function prose(article: Article): string[] {
+  return [
+    article.alert?.text ?? "",
+    ...article.intro,
+    ...article.glance.map((g) => g.value),
+    ...article.steps.flatMap((s) => [s.text, ...(s.points ?? [])]),
+    ...article.documents,
+    ...article.costs.map((c) => c.note ?? ""),
+    article.costNote ?? "",
+    ...article.sections.flatMap((s) => [...s.paragraphs, ...(s.points ?? [])]),
+    ...article.faqs.map((f) => f.answer),
+  ];
+}
 
 /** Routes the rules engine checks: each needs a guide. */
 const ENGINE_ROUTES = [
@@ -89,6 +119,24 @@ describe("route guides", () => {
       expect(article.steps.length).toBeGreaterThanOrEqual(4);
       expect(article.faqs.length).toBeGreaterThanOrEqual(3);
       expect(readingMinutes(article)).toBeGreaterThan(0);
+    },
+  );
+
+  it.each(ARTICLES.map((a) => [a.slug, a] as const))(
+    "%s links each action to an official page or another guide",
+    (_, article) => {
+      const links = prose(article).flatMap(linksIn);
+      expect(links.length).toBeGreaterThanOrEqual(5);
+      for (const { href } of links) {
+        if (href.startsWith("/")) {
+          const slug = href.replace(/^\/ai\/articles\//, "");
+          if (!INTERNAL_PAGES.includes(href)) expect(getArticle(slug)).toBeDefined();
+          continue;
+        }
+        const url = new URL(href);
+        expect(url.protocol).toBe("https:");
+        expect(OFFICIAL_HOSTS).toContain(url.host);
+      }
     },
   );
 

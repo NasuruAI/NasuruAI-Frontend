@@ -39,10 +39,26 @@ describe("visa guide pages", () => {
       );
     }
 
-    const types = [...container.querySelectorAll('script[type="application/ld+json"]')].map(
-      (node) => JSON.parse(node.textContent ?? "{}")["@type"],
+    // Each action links to the official page right where the step mentions it.
+    expect(
+      within(steps).getByRole("link", { name: "UKVI-approved clinic in Nigeria" }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/government/publications/tuberculosis-test-for-a-uk-visa-clinics-in-nigeria",
     );
-    expect(types).toEqual(["Article", "HowTo", "FAQPage", "BreadcrumbList"]);
+    expect(container.textContent).not.toContain("](");
+
+    const scripts = [...container.querySelectorAll('script[type="application/ld+json"]')].map(
+      (node) => JSON.parse(node.textContent ?? "{}"),
+    );
+    expect(scripts.map((s) => s["@type"])).toEqual([
+      "Article",
+      "HowTo",
+      "FAQPage",
+      "BreadcrumbList",
+    ]);
+    // Structured data carries plain text, not link markup.
+    expect(JSON.stringify(scripts[1])).not.toContain("](");
   });
 
   it("sets a canonical URL and article metadata", async () => {

@@ -1,6 +1,7 @@
 import { CANADA_ARTICLES } from "./canada";
 import { GERMANY_ARTICLES } from "./germany";
 import type { Article } from "./types";
+import { plainText } from "./text";
 import { UK_ARTICLES } from "./uk";
 import { US_ARTICLES } from "./us";
 
@@ -38,7 +39,9 @@ function words(article: Article): number {
     ...article.documents,
     ...article.sections.flatMap((section) => [...section.paragraphs, ...(section.points ?? [])]),
     ...article.faqs.flatMap((faq) => [faq.question, faq.answer]),
-  ].join(" ");
+  ]
+    .map(plainText)
+    .join(" ");
   return text.split(/\s+/).filter(Boolean).length;
 }
 
