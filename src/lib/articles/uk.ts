@@ -93,19 +93,19 @@ export const UK_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check that your job is eligible",
-        text: "Every job has a 4-digit occupation code. Your employer can give you yours. The code must be listed as 'higher skilled' in the table of eligible jobs. 'Medium skilled' jobs only qualify if they are on the immigration salary list or the temporary shortage list.",
+        text: "Every job has a 4-digit occupation code. Your employer can give you yours. The code must be listed as 'higher skilled' in the [table of eligible occupations](https://www.gov.uk/government/publications/skilled-worker-visa-eligible-occupations). 'Medium skilled' jobs only qualify if they are on the [immigration salary list](https://www.gov.uk/government/publications/skilled-worker-visa-immigration-salary-list) or the temporary shortage list.",
       },
       {
         title: "Find an employer with a sponsor licence",
-        text: "Only employers on the Home Office register of licensed sponsors can hire you on this visa. Search the register by company name before you apply or pay anyone. A genuine employer never charges you for a job or a certificate of sponsorship.",
+        text: "Only employers on the Home Office [register of licensed sponsors (workers)](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) can hire you on this visa. Search the register by company name before you apply or pay anyone. A genuine employer never charges you for a job or a certificate of sponsorship.",
       },
       {
         title: "Make sure the salary meets the threshold",
-        text: "You'll usually need to be paid at least £41,700 a year, or the going rate for your occupation code if that is higher. Some applicants can be paid less, but not below £33,400 a year (for example, new entrants under 26). Healthcare and education jobs follow national pay scales instead.",
+        text: "You'll usually need to be paid at least £41,700 a year, or the [going rate for your occupation code](https://www.gov.uk/government/publications/skilled-worker-visa-going-rates-for-eligible-occupations) if that is higher. [Some applicants can be paid less](https://www.gov.uk/skilled-worker-visa/when-you-can-be-paid-less), but not below £33,400 a year (for example, new entrants under 26). Healthcare and education jobs follow national pay scales instead.",
       },
       {
         title: "Prove your English at B2",
-        text: "New applicants must show English at CEFR level B2. You can use a degree taught in English (confirmed through an Ecctis assessment), a UK degree or school qualification, or a pass in an approved Secure English Language Test (SELT).",
+        text: "New applicants must show [English at CEFR level B2](https://www.gov.uk/skilled-worker-visa/knowledge-of-english). You can use a degree taught in English (confirmed through an Ecctis assessment), a UK degree or school qualification, or a pass in an [approved Secure English Language Test (SELT)](https://www.gov.uk/guidance/prove-your-english-language-abilities-with-a-secure-english-language-test-selt).",
       },
       {
         title: "Get your certificate of sponsorship",
@@ -113,19 +113,19 @@ export const UK_ARTICLES: Article[] = [
       },
       {
         title: "Do your TB test at an approved clinic",
-        text: "Nigeria is on the list of countries where a tuberculosis test is required for stays of 6 months or more. Book a chest x-ray at a UKVI-approved clinic in Nigeria. The certificate is valid for 6 months from the x-ray date.",
+        text: "Nigeria is on the [list of countries where a tuberculosis test is required](https://www.gov.uk/tb-test-visa/countries-where-you-need-a-tb-test-to-enter-the-uk) for stays of 6 months or more. Book a chest x-ray at a [UKVI-approved clinic in Nigeria](https://www.gov.uk/government/publications/tuberculosis-test-for-a-uk-visa-clinics-in-nigeria). The certificate is valid for 6 months from the x-ray date.",
       },
       {
         title: "Gather the rest of your documents",
-        text: "Prepare your passport, proof of English, bank statements if needed, and a criminal record certificate if your job requires one (see the documents list below). Documents not in English need a certified translation.",
+        text: "Prepare your passport, proof of English, bank statements if needed, and a [criminal record certificate](https://www.gov.uk/government/publications/criminal-records-checks-for-overseas-applicants) if your job requires one (see the [full documents list](https://www.gov.uk/skilled-worker-visa/documents-you-must-provide)). Documents not in English need a certified translation.",
       },
       {
         title: "Apply online and pay the fees",
-        text: "Complete the online application on GOV.UK and pay the application fee and the immigration health surcharge for each year of your visa. You can save the form and come back to it.",
+        text: "Complete the [online application on GOV.UK](https://www.gov.uk/skilled-worker-visa/apply-from-outside-the-uk) and pay the application fee and the [immigration health surcharge](https://www.gov.uk/healthcare-immigration-application/how-much-pay) for each year of your visa. You can save the form and come back to it.",
       },
       {
         title: "Prove your identity",
-        text: "You'll either scan your passport with the 'UK Immigration: ID Check' app or attend a visa application centre for fingerprints and a photo. You'll be told which when you apply.",
+        text: "You'll either scan your passport with the ['UK Immigration: ID Check' app](https://www.gov.uk/guidance/using-the-uk-immigration-id-check-app) or attend a visa application centre for fingerprints and a photo. You'll be told which when you apply.",
       },
       {
         title: "Get your decision and travel",
@@ -176,7 +176,7 @@ export const UK_ARTICLES: Article[] = [
       {
         heading: "If you work in healthcare",
         paragraphs: [
-          "Doctors, nurses and many health and adult social care workers may qualify for the Health and Care Worker visa instead. It has lower fees and no immigration health surcharge. The sponsor, job code and English rules are similar.",
+          "Doctors, nurses and many health and adult social care workers may qualify for the [Health and Care Worker visa](https://www.gov.uk/health-care-worker-visa) instead. It has lower fees and no immigration health surcharge. The sponsor, job code and English rules are similar.",
         ],
       },
       {
@@ -261,7 +261,7 @@ export const UK_ARTICLES: Article[] = [
     steps: [
       {
         title: "Choose a licensed student sponsor",
-        text: "Your university or college must be on the Home Office register of licensed student sponsors. Check it before you pay any deposit.",
+        text: "Your university or college must be on the Home Office [register of licensed student sponsors](https://www.gov.uk/government/publications/register-of-licensed-sponsors-students). Check it before you pay any deposit.",
       },
       {
         title: "Accept an unconditional offer and get your CAS",
@@ -269,7 +269,7 @@ export const UK_ARTICLES: Article[] = [
       },
       {
         title: "Put the money in place for 28 days",
-        text: "You need your first year's course fees (as shown on the CAS) plus living costs: £1,570 a month for courses in London, or £1,203 a month elsewhere, for up to 9 months. The money must stay in the account for 28 days in a row, and that period must end within 31 days of your application.",
+        text: "You need your first year's course fees (as shown on the CAS) plus [living costs](https://www.gov.uk/student-visa/money): £1,570 a month for courses in London, or £1,203 a month elsewhere, for up to 9 months. The money must stay in the account for 28 days in a row, and that period must end within 31 days of your application.",
         points: [
           "If you have a student loan or official financial sponsorship, you need evidence from the loan or sponsorship company.",
           "If you've received sponsorship for fees and living costs in the last 12 months, you need your sponsor's written consent.",
@@ -277,15 +277,15 @@ export const UK_ARTICLES: Article[] = [
       },
       {
         title: "Do your TB test",
-        text: "Applicants from Nigeria coming for more than 6 months need a TB test certificate from a UKVI-approved clinic. It is valid for 6 months.",
+        text: "Applicants from Nigeria coming for more than 6 months need a TB test certificate from a [UKVI-approved clinic in Nigeria](https://www.gov.uk/government/publications/tuberculosis-test-for-a-uk-visa-clinics-in-nigeria). It is valid for 6 months.",
       },
       {
         title: "Apply online and pay",
-        text: "Apply on GOV.UK no earlier than 6 months before your course starts. Pay the £558 application fee and the immigration health surcharge (£776 per year of your visa).",
+        text: "[Apply on GOV.UK](https://www.gov.uk/student-visa/apply-from-outside-the-uk) no earlier than 6 months before your course starts. Pay the £558 application fee and the [immigration health surcharge](https://www.gov.uk/healthcare-immigration-application/how-much-pay) (£776 per year of your visa).",
       },
       {
         title: "Prove your identity",
-        text: "Use the 'UK Immigration: ID Check' app or attend a visa application centre for fingerprints and a photo, as instructed.",
+        text: "Use the ['UK Immigration: ID Check' app](https://www.gov.uk/guidance/using-the-uk-immigration-id-check-app) or attend a visa application centre for fingerprints and a photo, as instructed.",
       },
       {
         title: "Get your decision and travel",
@@ -321,13 +321,13 @@ export const UK_ARTICLES: Article[] = [
       {
         heading: "Can I bring my family?",
         paragraphs: [
-          "Only in limited cases. For courses starting on or after 1 January 2024, you can bring a partner or children only if you're on a PhD, another doctorate or a research-based higher degree, or you're a government-sponsored student on a course longer than 6 months. Taught master's students can no longer bring dependants.",
+          "Only in [limited cases](https://www.gov.uk/student-visa/family-members). For courses starting on or after 1 January 2024, you can bring a partner or children only if you're on a PhD, another doctorate or a research-based higher degree, or you're a government-sponsored student on a course longer than 6 months. Taught master's students can no longer bring dependants.",
         ],
       },
       {
         heading: "After your degree",
         paragraphs: [
-          "When you finish, you may be able to switch to the Graduate visa from inside the UK, which lets you work without a sponsor. From then, many people move on to a Skilled Worker visa.",
+          "When you finish, you may be able to switch to the [Graduate visa](/ai/articles/uk-graduate-visa-guide) from inside the UK, which lets you work without a sponsor. From then, many people move on to a [Skilled Worker visa](/ai/articles/uk-skilled-worker-visa-from-nigeria).",
         ],
       },
     ],
@@ -436,7 +436,7 @@ export const UK_ARTICLES: Article[] = [
     steps: [
       {
         title: "Finish your course on a Student visa",
-        text: "You must have studied a UK bachelor's degree, postgraduate degree or other eligible course for the minimum time, on a Student (or Tier 4) visa.",
+        text: "You must have studied a UK bachelor's degree, postgraduate degree or other eligible course for the minimum time, on a [Student](/ai/articles/uk-student-visa-from-nigeria) (or Tier 4) visa.",
       },
       {
         title: "Wait for your university to report your completion",
@@ -444,15 +444,15 @@ export const UK_ARTICLES: Article[] = [
       },
       {
         title: "Apply online before your Student visa expires",
-        text: "You must be in the UK and apply before your current visa ends. Pay the £937 fee and the immigration health surcharge for the length of the visa.",
+        text: "You must be in the UK and [apply online](https://www.gov.uk/graduate-visa/apply) before your current visa ends. Pay the £937 fee and the [immigration health surcharge](https://www.gov.uk/healthcare-immigration-application/how-much-pay) for the length of the visa.",
       },
       {
         title: "Prove your identity",
-        text: "You'll be told if you can use the app or need an appointment. You can stay in the UK while you wait for a decision.",
+        text: "You'll be told if you can use the [ID Check app](https://www.gov.uk/guidance/using-the-uk-immigration-id-check-app) or need an appointment. You can stay in the UK while you wait for a decision.",
       },
       {
         title: "Plan your next visa",
-        text: "The Graduate visa can't be extended. Use the time to find a job with a licensed sponsor so you can switch to a Skilled Worker visa before it ends.",
+        text: "The Graduate visa can't be extended. Use the time to find a job with a [licensed sponsor](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) so you can switch to a [Skilled Worker visa](/ai/articles/uk-skilled-worker-visa-from-nigeria) before it ends.",
       },
     ],
     documents: ["Your passport", "Your CAS reference number from the course you completed"],

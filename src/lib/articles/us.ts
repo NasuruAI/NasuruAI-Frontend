@@ -29,11 +29,11 @@ export const US_ARTICLES: Article[] = [
     featured: false,
     alert: {
       title: "F-1 visas are suspended for Nigerian nationals",
-      text: "Since 12:01 a.m. EST on 1 January 2026, Presidential Proclamation 10998 has suspended the entry of Nigerian nationals on F, M and J visas (and B visas and immigrant visas). Don't pay a US school or agent on the promise of an F-1 visa until this changes.",
+      text: "Since 12:01 a.m. EST on 1 January 2026, [Presidential Proclamation 10998](https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states) has suspended the entry of Nigerian nationals on F, M and J visas (and B visas and immigrant visas). Don't pay a US school or agent on the promise of an F-1 visa until this changes.",
     },
     intro: [
       "Nigeria is one of 15 countries under partial entry restrictions in Proclamation 10998, signed on 16 December 2025. For Nigerian nationals, it suspends entry as immigrants and on B-1/B-2 visitor, F and M student, and J exchange visas. Consular officers are also told to reduce the validity of other nonimmigrant visas issued to Nigerians.",
-      "This guide explains who is still exempt and how the F-1 process normally works, so you're ready if the rules change. If you want to study abroad now, the UK Student visa and Germany's study and training routes remain open to Nigerians.",
+      "This guide explains who is still exempt and how the F-1 process normally works, so you're ready if the rules change. If you want to study abroad now, the [UK Student visa](/ai/articles/uk-student-visa-from-nigeria), [Canada's study permit](/ai/articles/canada-study-permit-from-nigeria) and [Germany's Ausbildung route](/ai/articles/germany-ausbildung-visa-from-nigeria) remain open to Nigerians.",
     ],
     glance: [
       { label: "Status for Nigerians", value: "Suspended since 1 January 2026" },
@@ -47,11 +47,11 @@ export const US_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check whether an exception applies to you",
-        text: "The suspension doesn't apply to US lawful permanent residents, or to dual nationals travelling on a passport from a country that isn't restricted. There are also narrow exceptions, such as athletes travelling for major sporting events. If none applies, an F-1 visa can't currently be issued to you as a Nigerian national.",
+        text: "The suspension doesn't apply to US lawful permanent residents, or to dual nationals travelling on a passport from a country that isn't restricted. There are also narrow exceptions, such as athletes travelling for major sporting events, listed in the [text of the proclamation](https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states). If none applies, an F-1 visa can't currently be issued to you as a Nigerian national.",
       },
       {
         title: "Normally: get admitted by a SEVP-certified school",
-        text: "Only schools certified by the Student and Exchange Visitor Program can enrol F-1 students. You can check any school on the official Study in the States school search.",
+        text: "Only schools certified by the Student and Exchange Visitor Program can enrol F-1 students. You can check any school on the official [Study in the States school search](https://studyinthestates.dhs.gov/school-search).",
       },
       {
         title: "Normally: receive your Form I-20",
@@ -59,11 +59,11 @@ export const US_ARTICLES: Article[] = [
       },
       {
         title: "Normally: pay the I-901 SEVIS fee",
-        text: "Pay the I-901 SEVIS fee only on the official fmjfee.com site run by the Department of Homeland Security, and keep the receipt.",
+        text: "Pay the I-901 SEVIS fee only on the official [fmjfee.com](https://www.fmjfee.com/) site run by the Department of Homeland Security, and keep the receipt.",
       },
       {
         title: "Normally: complete the DS-160 and book an interview",
-        text: "Fill in the online DS-160 form, pay the visa application fee, and book an interview at the US Embassy in Abuja or the Consulate General in Lagos. Bring your passport, I-20, SEVIS fee receipt and financial evidence.",
+        text: "Fill in the online [DS-160 form](https://ceac.state.gov/genniv/), pay the visa application fee, and book an interview at the US Embassy in Abuja or the Consulate General in Lagos through the [US Mission Nigeria visa pages](https://ng.usembassy.gov/visas/). Bring your passport, I-20, SEVIS fee receipt and financial evidence.",
       },
     ],
     documents: [
@@ -75,16 +75,20 @@ export const US_ARTICLES: Article[] = [
       "Academic transcripts and test scores the school relied on",
     ],
     costs: [
-      { item: "I-901 SEVIS fee", amount: "As shown on fmjfee.com" },
+      {
+        item: "I-901 SEVIS fee",
+        amount: "As shown on fmjfee.com",
+        note: "Pay only on [fmjfee.com](https://www.fmjfee.com/)",
+      },
       { item: "Visa application fee", amount: "As set by the US Department of State" },
     ],
     costNote:
-      "We don't quote US fees here because they're set and updated by US agencies; check the official pages linked below.",
+      "We don't quote US fees here because they're set and updated by US agencies; check the [State Department's student visa page](https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html) and the official pages linked below.",
     sections: [
       {
         heading: "Alternatives while the suspension lasts",
         paragraphs: [
-          "If your plan is a degree abroad, the UK Student visa is open to Nigerians, and the UK Graduate visa lets you work after you finish. In Germany, a paid Ausbildung (vocational training) or a degree can lead to work and settlement.",
+          "If your plan is a degree abroad, the [UK Student visa](/ai/articles/uk-student-visa-from-nigeria) is open to Nigerians, and the [UK Graduate visa](/ai/articles/uk-graduate-visa-guide) lets you work after you finish. A [Canadian study permit](/ai/articles/canada-study-permit-from-nigeria) can lead to a [post-graduation work permit](/ai/articles/canada-pgwp-guide). In Germany, a paid [Ausbildung](/ai/articles/germany-ausbildung-visa-from-nigeria) (vocational training) can lead to work and settlement.",
         ],
       },
       {
@@ -113,7 +117,7 @@ export const US_ARTICLES: Article[] = [
       {
         question: "Where can I check if a US school is genuine?",
         answer:
-          "Use the Study in the States school search from the Department of Homeland Security, which lists SEVP-certified schools.",
+          "Use the [Study in the States school search](https://studyinthestates.dhs.gov/school-search) from the Department of Homeland Security, which lists SEVP-certified schools.",
       },
     ],
     sources: [
@@ -179,7 +183,7 @@ export const US_ARTICLES: Article[] = [
       },
       {
         title: "Your employer registers you in March",
-        text: "For cap-subject jobs, the employer submits an electronic registration during USCIS's March registration period and pays a non-refundable $215 fee per person. Universities and non-profit research organisations are exempt from the cap and skip this step.",
+        text: "For cap-subject jobs, the employer submits an [electronic registration](https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/h-1b-electronic-registration-process) during USCIS's March registration period and pays a non-refundable $215 fee per person. Universities and non-profit research organisations are exempt from the cap and skip this step.",
       },
       {
         title: "Selection, weighted by wage",
@@ -187,15 +191,15 @@ export const US_ARTICLES: Article[] = [
       },
       {
         title: "Labor Condition Application",
-        text: "Your employer must get a Labor Condition Application (Form ETA-9035/9035E) certified by the Department of Labor before filing the petition.",
+        text: "Your employer must get a Labor Condition Application (Form ETA-9035/9035E) certified by the Department of Labor, filed through its [FLAG system](https://flag.dol.gov/), before filing the petition.",
       },
       {
         title: "The employer files Form I-129",
-        text: "From 1 April, a selected employer can file the H-1B petition on Form I-129, for a start date of 1 October or later, no more than 6 months ahead.",
+        text: "From 1 April, a selected employer can file the H-1B petition on [Form I-129](https://www.uscis.gov/i-129), for a start date of 1 October or later, no more than 6 months ahead.",
       },
       {
         title: "Visa interview in Nigeria",
-        text: "Once USCIS approves the petition, you apply for the H-1B visa at the US Embassy in Abuja or the Consulate General in Lagos. Note that Proclamation 10998 tells consular officers to reduce the validity of nonimmigrant visas issued to Nigerians.",
+        text: "Once USCIS approves the petition, you fill in the [DS-160 form](https://ceac.state.gov/genniv/) and book your H-1B interview at the US Embassy in Abuja or the Consulate General in Lagos through the [US Mission Nigeria visa pages](https://ng.usembassy.gov/visas/). Note that [Proclamation 10998](https://www.federalregister.gov/documents/2025/12/19/2025-23570/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states) tells consular officers to reduce the validity of nonimmigrant visas issued to Nigerians.",
       },
     ],
     documents: [
@@ -236,7 +240,8 @@ export const US_ARTICLES: Article[] = [
     faqs: [
       {
         question: "Can I apply for an H-1B myself?",
-        answer: "No. A US employer must register you, file the petition and sponsor you.",
+        answer:
+          "No. A US employer must [register you](https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/h-1b-electronic-registration-process), file the petition and sponsor you.",
       },
       {
         question: "Is the H-1B still a lottery?",

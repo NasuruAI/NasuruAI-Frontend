@@ -104,35 +104,35 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check which program you qualify for",
-        text: "From Nigeria, most people apply as federal skilled workers (at least 1 year of skilled work in the last 10 years). Skilled trades workers can use the Federal Skilled Trades Program. The Canadian Experience Class is for people who already have work experience in Canada.",
+        text: "From Nigeria, most people apply as [federal skilled workers](/ai/articles/canada-federal-skilled-worker-program) (at least 1 year of skilled work in the last 10 years). Skilled trades workers can use the [Federal Skilled Trades Program](/ai/articles/canada-federal-skilled-trades-program). The [Canadian Experience Class](/ai/articles/canada-experience-class-guide) is for people who already have work experience in Canada. IRCC's [eligibility page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/eligibility.html) lets you check.",
       },
       {
         title: "Take an approved language test",
-        text: "For English, take IELTS General Training, CELPIP-General or PTE Core. For French, take TEF Canada or TCF Canada. Results must be less than 2 years old when you create your profile and when you apply.",
+        text: "For English, take IELTS General Training, CELPIP-General or PTE Core. For French, take TEF Canada or TCF Canada. See IRCC's [list of approved language tests](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html). Results must be less than 2 years old when you create your profile and when you apply.",
       },
       {
         title: "Get your Educational Credential Assessment",
-        text: "If you studied outside Canada, have your degree or diploma assessed by a designated organization, such as World Education Services (WES), the International Credential Assessment Service of Canada, IQAS, the University of Toronto's Comparative Education Service or BCIT's ICES. The ECA must be less than 5 years old.",
+        text: "If you studied outside Canada, have your degree or diploma assessed by a [designated organization](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessed.html), such as World Education Services (WES), the International Credential Assessment Service of Canada, IQAS, the University of Toronto's Comparative Education Service or BCIT's ICES. The ECA must be less than 5 years old.",
       },
       {
         title: "Put your proof of funds in place",
-        text: "Federal skilled worker and skilled trades candidates must show settlement funds for their family size, for example CAD 15,263 for one person. You don't need it under the Canadian Experience Class, or if you're authorized to work in Canada and have a valid job offer.",
+        text: "Federal skilled worker and skilled trades candidates must show [settlement funds for their family size](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html), for example CAD 15,263 for one person. You don't need it under the Canadian Experience Class, or if you're authorized to work in Canada and have a valid job offer.",
       },
       {
         title: "Create your Express Entry profile",
-        text: "Enter your details online. If you're eligible for a program, you join the pool with a CRS score out of 1,270, built from your age, education, language, work experience and other factors.",
+        text: "[Create your profile online](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html) through your [IRCC secure account](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/account.html). If you're eligible for a program, you join the pool with a CRS score out of 1,270, built from your age, education, language, work experience and other factors.",
       },
       {
         title: "Wait for a round of invitations",
-        text: "Canada holds general rounds, program-specific rounds and category-based rounds. The current categories include French-language proficiency, healthcare and social services, STEM, trades, education and transport occupations. A provincial nomination adds 600 points.",
+        text: "Canada holds general rounds, program-specific rounds and [category-based rounds](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html), with each round's cut-off published on the [rounds of invitations page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html). The current categories include French-language proficiency, healthcare and social services, STEM, trades, education and transport occupations. A [provincial nomination](/ai/articles/canada-provincial-nominee-program) adds 600 points.",
       },
       {
         title: "Apply within 60 days of your invitation",
-        text: "Your invitation to apply is valid for 60 days only. Upload your documents, including police certificates and proof of funds, and pay the fees.",
+        text: "Your invitation to apply is valid for 60 days only. [Submit your application](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html), upload your documents, including [police certificates](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/police-certificates.html) and proof of funds, and [pay the fees](https://ircc.canada.ca/english/information/fees/fees.asp).",
       },
       {
         title: "Medical exam, biometrics and decision",
-        text: "Every family member needs an immigration medical exam from a panel physician, even those not coming with you. Give your fingerprints and photo when asked, then wait for a decision. If you're approved, you'll be told how to confirm your permanent residence.",
+        text: "Every family member needs an [immigration medical exam](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/medical-police/medical-exams/requirements-permanent-residents.html) from a [panel physician](https://secure.cic.gc.ca/pp-md/pp-list.aspx) (there are approved doctors in Nigeria), even those not coming with you. [Give your fingerprints and photo](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/biometrics/how-to-give-biometrics.html) when asked, then wait for a decision. If you're approved, you'll be told how to confirm your permanent residence.",
       },
     ],
     documents: [
@@ -156,7 +156,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         heading: "How the CRS score works",
         paragraphs: [
-          "Your score combines core factors (age, education, official languages and, since November 3, 2026, a labour market integration factor that counts Canadian work experience or a high-wage job offer), your spouse's factors, skill transferability, and additional points.",
+          "Your [score](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html) combines core factors (age, education, official languages and, since November 3, 2026, a labour market integration factor that counts Canadian work experience or a high-wage job offer), your spouse's factors, skill transferability, and additional points.",
         ],
         points: [
           "A provincial or territorial nomination: 600 points",
@@ -181,7 +181,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         question: "What CRS score do I need?",
         answer:
-          "There's no fixed pass mark. Each round has its own cut-off, published on IRCC's rounds of invitations page, and it varies by round type.",
+          "There's no fixed pass mark. Each round has its own cut-off, published on IRCC's [rounds of invitations page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html), and it varies by round type. Estimate yours with [our CRS calculator](/ai/tools/crs) or [IRCC's tool](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score.html).",
       },
       {
         question: "Which English test is accepted for Express Entry?",
@@ -239,15 +239,15 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Confirm your work experience",
-        text: "You need at least 1 year of continuous paid work, or 1,560 hours in total (30 hours a week), in one occupation in TEER category 0, 1, 2 or 3, within the last 10 years.",
+        text: "You need at least 1 year of continuous paid work, or 1,560 hours in total (30 hours a week), in one occupation in TEER category 0, 1, 2 or 3, within the last 10 years. See the [program's full requirements](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html).",
       },
       {
         title: "Reach CLB 7 in your first official language",
-        text: "Score at least CLB 7 in speaking, listening, reading and writing on an approved test (IELTS General Training, CELPIP-General, PTE Core, TEF Canada or TCF Canada).",
+        text: "Score at least CLB 7 in speaking, listening, reading and writing on an [approved test](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html) (IELTS General Training, CELPIP-General, PTE Core, TEF Canada or TCF Canada).",
       },
       {
         title: "Get your education assessed",
-        text: "Foreign education needs a completed credential and an Educational Credential Assessment from a designated organization.",
+        text: "Foreign education needs a completed credential and an [Educational Credential Assessment from a designated organization](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessed.html).",
       },
       {
         title: "Score at least 67 on the selection grid",
@@ -263,11 +263,11 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Show proof of funds",
-        text: "Show settlement funds for your family size, unless you're authorized to work in Canada and have a valid job offer. You must also plan to live outside Quebec.",
+        text: "Show [settlement funds for your family size](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html), unless you're authorized to work in Canada and have a valid job offer. You must also plan to live outside Quebec.",
       },
       {
         title: "Create your Express Entry profile and wait for an invitation",
-        text: "If you meet the requirements, you enter the Express Entry pool. If you're invited, you have 60 days to submit your full application.",
+        text: "If you meet the requirements, [create your profile](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html) to enter the [Express Entry](/ai/articles/canada-express-entry-from-nigeria) pool. If you're invited, you have 60 days to [submit your full application](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html).",
       },
     ],
     documents: [
@@ -350,19 +350,19 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Build 1 year of skilled Canadian experience",
-        text: "Work at least 1 year, or 1,560 hours in total (30 hours a week), in Canada in TEER category 0, 1, 2 or 3, in the 3 years before you apply. The work must be paid and done while you were authorized to work under temporary resident status.",
+        text: "Work at least 1 year, or 1,560 hours in total (30 hours a week), in Canada in TEER category 0, 1, 2 or 3, in the 3 years before you apply. The work must be paid and done while you were authorized to work under temporary resident status. See the [program's full requirements](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html).",
       },
       {
         title: "Take an approved language test",
-        text: "You need CLB 7 in all four abilities if your job is TEER 0 or 1, or CLB 5 if it's TEER 2 or 3.",
+        text: "You need CLB 7 in all four abilities if your job is TEER 0 or 1, or CLB 5 if it's TEER 2 or 3, on an [approved test](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html).",
       },
       {
         title: "Create your Express Entry profile",
-        text: "Enter your details and join the pool. Canada holds rounds for the Canadian Experience Class specifically as well as general rounds.",
+        text: "[Create your profile](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html) and join the pool. Canada holds rounds for the Canadian Experience Class specifically as well as general rounds.",
       },
       {
         title: "Apply within 60 days of an invitation",
-        text: "Submit your application with police certificates, your medical exam and work references, and pay the fees.",
+        text: "[Submit your application](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html) with [police certificates](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/police-certificates.html), your medical exam and work references, and [pay the fees](https://ircc.canada.ca/english/information/fees/fees.asp).",
       },
     ],
     documents: [
@@ -377,7 +377,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         heading: "The study-to-residence path",
         paragraphs: [
-          "Many people reach the Canadian Experience Class by studying in Canada, getting a Post-Graduation Work Permit, and working a year in a skilled job. Canadian study also adds CRS points.",
+          "Many people reach the Canadian Experience Class by [studying in Canada](/ai/articles/canada-study-permit-from-nigeria), getting a [Post-Graduation Work Permit](/ai/articles/canada-pgwp-guide), and working a year in a skilled job. Canadian study also adds CRS points.",
         ],
       },
     ],
@@ -449,7 +449,7 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check that your trade is eligible",
-        text: "Your trade must be in one of the eligible National Occupational Classification groups, which cover technical, construction, maintenance, equipment, natural resources, processing and manufacturing supervisor trades, plus chefs, cooks and butchers.",
+        text: "Your trade must be in one of the [eligible National Occupational Classification groups](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-trades.html), which cover technical, construction, maintenance, equipment, natural resources, processing and manufacturing supervisor trades, plus chefs, cooks and butchers.",
       },
       {
         title: "Confirm 2 years of experience",
@@ -457,15 +457,15 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Get a job offer or a certificate of qualification",
-        text: "You need either a valid full-time job offer for at least 1 year, or a certificate of qualification in your trade from a Canadian provincial, territorial or federal authority.",
+        text: "You need either a valid full-time job offer for at least 1 year (search the government's [Job Bank](https://www.jobbank.gc.ca/)), or a certificate of qualification in your trade from a Canadian provincial, territorial or federal authority.",
       },
       {
         title: "Pass a language test",
-        text: "Score at least CLB 5 for speaking and listening and CLB 4 for reading and writing.",
+        text: "Score at least CLB 5 for speaking and listening and CLB 4 for reading and writing on an [approved test](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html).",
       },
       {
         title: "Enter Express Entry and apply when invited",
-        text: "Create your profile. Canada holds trade-focused category rounds. Once invited, you have 60 days to apply.",
+        text: "[Create your profile](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html). Canada holds [trade-focused category rounds](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html). Once invited, you have 60 days to [apply](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html).",
       },
     ],
     documents: [
@@ -549,23 +549,23 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Choose a province and check its streams",
-        text: "Each province publishes its own streams, often for specific occupations, graduates, or people with a job offer there. Read the province's official immigration site for the current rules.",
+        text: "Each province publishes its own streams, often for specific occupations, graduates, or people with a job offer there. IRCC's [Provincial Nominee Program page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees.html) links to every province's official immigration site.",
       },
       {
         title: "Apply to the province",
-        text: "Apply through the province's own process. Some streams require an Express Entry profile first; others don't.",
+        text: "Apply through the province's own process. Some streams require an [Express Entry profile](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html) first; others don't.",
       },
       {
         title: "Express Entry route: accept the nomination in your profile",
-        text: "If you're nominated through an Express Entry-linked stream, accept it in your profile and you get 600 extra points, which places you near the top of the pool.",
+        text: "If you're nominated through an Express Entry-linked stream, accept it in your profile and you get [600 extra points](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html), which places you near the top of the pool.",
       },
       {
         title: "Non-Express Entry route: apply to IRCC directly",
-        text: "If you qualify for the province's stream but not for a federal Express Entry program, you apply for permanent residence directly with your nomination certificate.",
+        text: "If you qualify for the province's stream but not for a federal Express Entry program, you apply for permanent residence directly with your nomination certificate, through your [IRCC secure account](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/account.html).",
       },
       {
         title: "Medical exam, police certificates and decision",
-        text: "As with every permanent residence application, you'll need a medical exam, police certificates and biometrics.",
+        text: "As with every permanent residence application, you'll need a [medical exam](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/medical-police/medical-exams/requirements-permanent-residents.html) from a [panel physician](https://secure.cic.gc.ca/pp-md/pp-list.aspx), police certificates and [biometrics](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/biometrics/how-to-give-biometrics.html).",
       },
     ],
     documents: [
@@ -581,7 +581,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         heading: "What about Quebec?",
         paragraphs: [
-          "Quebec doesn't use the PNP. It selects skilled workers through its own program and issues a Quebec Selection Certificate before you apply for federal permanent residence.",
+          "Quebec doesn't use the PNP. It selects skilled workers through [its own program](/ai/articles/quebec-skilled-worker-program-pstq) and issues a Quebec Selection Certificate before you apply for federal permanent residence.",
         ],
       },
     ],
@@ -655,23 +655,23 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Get a letter of acceptance from a DLI",
-        text: "Apply to a designated learning institution. Your school must validate your letter of acceptance.",
+        text: "Apply to a school on the [designated learning institutions list](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/prepare/designated-learning-institutions-list.html). Your school must validate your letter of acceptance.",
       },
       {
         title: "Get your provincial attestation letter",
-        text: "The province or territory where you'll study issues the PAL/TAL through your school, usually after you accept the offer and pay some or all of your tuition. Master's and doctoral students at public DLIs starting from January 1, 2026 are exempt. In Quebec, you need a Quebec Acceptance Certificate (CAQ) instead.",
+        text: "The province or territory where you'll study issues the [PAL/TAL](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/provincial-attestation-letter.html) through your school, usually after you accept the offer and pay some or all of your tuition. Master's and doctoral students at public DLIs starting from January 1, 2026 are exempt. In Quebec, you need a Quebec Acceptance Certificate (CAQ) instead.",
       },
       {
         title: "Prepare your proof of funds",
-        text: "Show you can pay your first year's tuition, travel to and from Canada, and living costs without working. For applications from September 1, 2026, living costs for one person outside Quebec are CAD 23,448 a year, and more for each family member.",
+        text: "Show you can pay your first year's tuition, travel to and from Canada, and [living costs](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html) without working. For applications from September 1, 2026, living costs for one person outside Quebec are CAD 23,448 a year, and more for each family member.",
       },
       {
         title: "Apply online",
-        text: "Study permit applications must be made online, from outside or inside Canada. Pay the CAD 150 fee and the biometrics fee when you submit.",
+        text: "Study permit applications must be made [online](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/apply.html), from outside or inside Canada, through your [IRCC secure account](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/account.html). Pay the CAD 150 fee and the biometrics fee when you submit.",
       },
       {
         title: "Give biometrics and do a medical exam if asked",
-        text: "If you're 14 to 79, you'll usually need to give fingerprints and a photo within 30 days of the instruction letter. Staying more than 6 months can trigger a medical exam.",
+        text: "If you're 14 to 79, you'll usually need to [give fingerprints and a photo](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/biometrics/how-to-give-biometrics.html) within 30 days of the instruction letter. Staying more than 6 months can trigger a medical exam with a [panel physician](https://secure.cic.gc.ca/pp-md/pp-list.aspx).",
       },
       {
         title: "Travel and keep your permit valid",
@@ -706,7 +706,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         heading: "Can my spouse come with me?",
         paragraphs: [
-          "Since January 21, 2025, a spouse or partner can get an open work permit only if you study a master's program of 16 months or longer, a doctorate, certain professional degrees (such as medicine, law, nursing, education or engineering), or another eligible program. Other spouses may qualify for a different type of permit.",
+          "Since January 21, 2025, a spouse or partner can get an [open work permit](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/help-your-spouse-common-law-partner-work-canada.html) only if you study a master's program of 16 months or longer, a doctorate, certain professional degrees (such as medicine, law, nursing, education or engineering), or another eligible program. Other spouses may qualify for a different type of permit.",
         ],
       },
     ],
@@ -724,7 +724,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         question: "Can I work while studying in Canada?",
         answer:
-          "Usually yes: up to 24 hours a week off campus during regular terms, and unlimited hours during scheduled breaks, if you meet the conditions.",
+          "Usually yes: up to 24 hours a week off campus during regular terms, and unlimited hours during scheduled breaks, if you meet the [conditions](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html).",
       },
     ],
     sources: [
@@ -783,19 +783,19 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Finish an eligible program",
-        text: "Complete a program of at least 8 months at a PGWP-eligible designated learning institution, studying full-time in each semester (part-time is allowed in your final semester).",
+        text: "Complete a program of at least 8 months at a PGWP-eligible [designated learning institution](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/prepare/designated-learning-institutions-list.html), studying full-time in each semester (part-time is allowed in your final semester).",
       },
       {
         title: "Meet the language requirement",
-        text: "Bachelor's, master's and doctoral graduates, and other university programs, need CLB 7 (or NCLC 7) in all four abilities. College and other non-university graduates need CLB 5.",
+        text: "Bachelor's, master's and doctoral graduates, and other university programs, need CLB 7 (or NCLC 7) in all four abilities. College and other non-university graduates need CLB 5. The [eligibility page](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/eligibility.html) lists the accepted tests.",
       },
       {
         title: "Check the field-of-study rule",
-        text: "Bachelor's, master's and doctoral graduates have no field-of-study requirement. For other programs, if you applied for your study permit on or after November 1, 2024, your program must lead to an occupation in long-term shortage.",
+        text: "Bachelor's, master's and doctoral graduates have no field-of-study requirement. For other programs, if you applied for your study permit on or after November 1, 2024, your program must lead to an [occupation in long-term shortage](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/eligibility.html).",
       },
       {
         title: "Apply within 180 days",
-        text: "Apply within 180 days of getting confirmation that you completed your program. Your study permit must have been valid at some point in those 180 days.",
+        text: "[Apply online](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/apply.html) within 180 days of getting confirmation that you completed your program. Your study permit must have been valid at some point in those 180 days.",
       },
     ],
     documents: [
@@ -813,7 +813,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         heading: "How long your PGWP lasts",
         paragraphs: [
-          "Programs of 2 years or more get a 3-year PGWP. Programs of 8 months to 2 years usually get a permit the same length as the program, except master's programs, which can get 3 years. It can't outlast your passport.",
+          "[Programs of 2 years or more](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/about.html) get a 3-year PGWP. Programs of 8 months to 2 years usually get a permit the same length as the program, except master's programs, which can get 3 years. It can't outlast your passport.",
         ],
       },
     ],
@@ -880,19 +880,19 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Get a genuine job offer",
-        text: "The employer must not be on the government's list of non-compliant employers. Be wary of anyone who asks you to pay for a job or an LMIA.",
+        text: "Search for jobs on the government's [Job Bank](https://www.jobbank.gc.ca/). The employer must not be on the [list of non-compliant employers](https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employers-non-compliant.html). Be wary of anyone who asks you to pay for a job or an LMIA.",
       },
       {
         title: "Your employer checks if an LMIA is needed",
-        text: "Most jobs need one. If the job is LMIA-exempt, the employer includes the LMIA exemption code in the job offer.",
+        text: "Most jobs need one; IRCC explains [how to find out if an LMIA is needed](https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/hire-temporary-foreign/find-need-labour-market-impact-assessment.html). If the job is LMIA-exempt, the employer includes the LMIA exemption code in the job offer.",
       },
       {
         title: "Your employer applies for the LMIA",
-        text: "The employer applies through LMIA Online and pays CAD 1,000 per position. The fee isn't refunded if the LMIA is negative or withdrawn. If it's positive, they send you the LMIA letter and Annex A.",
+        text: "The employer applies through [ESDC's Temporary Foreign Worker Program](https://www.canada.ca/en/employment-social-development/services/foreign-workers.html) and pays CAD 1,000 per position. The fee isn't refunded if the LMIA is negative or withdrawn. If it's positive, they send you the LMIA letter and Annex A.",
       },
       {
         title: "Apply for your work permit",
-        text: "Apply online with your job offer and LMIA (or exemption code), and pay the CAD 155 fee and biometrics. You may also need a medical exam and police certificate.",
+        text: "[Apply online](https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employer-specific.html) with your job offer and LMIA (or exemption code), and pay the CAD 155 fee and [biometrics](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/biometrics/how-to-give-biometrics.html). You may also need a medical exam and police certificate.",
       },
       {
         title: "Work for that employer",
@@ -1002,15 +1002,15 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Check your work experience",
-        text: "You need at least 1,560 hours of related work over the past 5 years, across at least 1 year. Recent graduates of a recognized Atlantic post-secondary institution are exempt.",
+        text: "You need at least 1,560 hours of related work over the past 5 years, across at least 1 year, as set out in the [eligibility rules](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate/eligibility.html). Recent graduates of a recognized Atlantic post-secondary institution are exempt.",
       },
       {
         title: "Meet the education and language levels",
-        text: "TEER 0 or 1 jobs need a one-year Canadian post-secondary credential or foreign equivalent; TEER 2 to 4 need a high school diploma or equivalent. Foreign credentials need an ECA. Language: CLB 5 for TEER 0 to 3, CLB 4 for TEER 4.",
+        text: "TEER 0 or 1 jobs need a one-year Canadian post-secondary credential or foreign equivalent; TEER 2 to 4 need a high school diploma or equivalent. Foreign credentials need an [ECA](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessed.html). Language: CLB 5 for TEER 0 to 3, CLB 4 for TEER 4.",
       },
       {
         title: "Get a settlement plan",
-        text: "Contact a settlement service provider organization for a needs assessment and settlement plan, then send it to your employer.",
+        text: "Contact a settlement service provider organization for a needs assessment and settlement plan, then send it to your employer. [IRCC's step-by-step page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate.html) explains how.",
       },
       {
         title: "Your employer applies for provincial endorsement",
@@ -1018,7 +1018,7 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Apply for permanent residence",
-        text: "Submit your application to IRCC with the endorsement certificate, proof of funds and the usual documents.",
+        text: "Submit your application to IRCC through your [secure account](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/account.html) with the endorsement certificate, proof of funds and the usual documents, and [pay the fees](https://ircc.canada.ca/english/information/fees/fees.asp).",
       },
     ],
     documents: [
@@ -1048,7 +1048,8 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         question: "Is the Atlantic Immigration Program open?",
-        answer: "Yes, it's open at the time of writing.",
+        answer:
+          "Yes, it's open at the time of writing. Check the status on [IRCC's program page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration.html).",
       },
     ],
     sources: [
@@ -1091,7 +1092,7 @@ export const CANADA_ARTICLES: Article[] = [
     featured: false,
     alert: {
       title: "The rural pilot closes on 1 January 2027",
-      text: "The Rural Community Immigration Pilot closes on 1 January 2027; applications received before then are still processed. A permanent Rural Community Immigration Program opens the same day. The Francophone Community Immigration Pilot remains open.",
+      text: "The [Rural Community Immigration Pilot](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-franco-pilots/rural-immigration.html) closes on 1 January 2027; applications received before then are still processed. A permanent [Rural Community Immigration Program](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-franco-pilots/rural-immigration-program.html) opens the same day. The Francophone Community Immigration Pilot remains open.",
     },
     intro: [
       "These community-driven routes help smaller communities attract workers. You need a job offer from a designated employer in a participating community and, for the rural route, a recommendation from the community itself.",
@@ -1109,11 +1110,11 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Find a job with a designated employer in a participating community",
-        text: "The job offer must come from an employer the community has designated.",
+        text: "The job offer must come from an employer the community has designated. IRCC's [community pilots page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-franco-pilots.html) links to each community's list.",
       },
       {
         title: "Check the requirements",
-        text: "You need at least 1 year (1,560 hours) of related work experience in the past 3 years, a Canadian educational credential or foreign equivalent, an approved language test, and enough money to support your family.",
+        text: "You need at least 1 year (1,560 hours) of related work experience in the past 3 years, a Canadian educational credential or foreign equivalent (with an [ECA](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessed.html) for foreign education), an [approved language test](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html), and enough money to support your family.",
         points: [
           "Rural: CLB 6 for TEER 0 or 1, CLB 5 for TEER 2 or 3, CLB 4 for TEER 4 or 5",
           "Francophone: NCLC 5 in all four abilities",
@@ -1121,11 +1122,11 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Rural route: get a community recommendation",
-        text: "Apply to the community for a recommendation certificate. The Francophone pilot doesn't need a community recommendation.",
+        text: "Apply to the community for a recommendation certificate. The [Francophone pilot](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/rural-franco-pilots/franco-immigration.html) doesn't need a community recommendation.",
       },
       {
         title: "Apply for permanent residence",
-        text: "Submit your application to IRCC with your recommendation certificate (rural) and job offer.",
+        text: "Submit your application to IRCC through your [secure account](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/account.html) with your recommendation certificate (rural) and job offer.",
       },
     ],
     documents: [
@@ -1211,11 +1212,11 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check the sponsor is eligible",
-        text: "The sponsor must be 18 or older, a Canadian citizen, permanent resident or person registered under the Indian Act, and live in Canada. A citizen living abroad must show they plan to live in Canada when you become a permanent resident. A permanent resident living outside Canada can't sponsor.",
+        text: "The [sponsor must be](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/eligibility.html) 18 or older, a Canadian citizen, permanent resident or person registered under the Indian Act, and live in Canada. A citizen living abroad must show they plan to live in Canada when you become a permanent resident. A permanent resident living outside Canada can't sponsor.",
       },
       {
         title: "Understand the undertaking",
-        text: "The sponsor promises to support you financially for 3 years from the day you become a permanent resident. It can't be cancelled once you're a permanent resident.",
+        text: "The sponsor [promises to support you](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/undertaking.html) financially for 3 years from the day you become a permanent resident. It can't be cancelled once you're a permanent resident.",
       },
       {
         title: "Gather proof of your relationship",
@@ -1223,11 +1224,11 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Apply online",
-        text: "The person being sponsored submits both applications together through the Permanent Residence Portal, and pays the fees. Quebec residents also need a Quebec undertaking.",
+        text: "The person being sponsored [submits both applications together](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/apply.html) through the Permanent Residence Portal, and [pays the fees](https://ircc.canada.ca/english/information/fees/fees.asp). Quebec residents also need a Quebec undertaking.",
       },
       {
         title: "Biometrics, medical exam and decision",
-        text: "Give biometrics and do a medical exam when asked. Family members can apply for an open work permit when they arrive in Canada.",
+        text: "[Give biometrics](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/biometrics/how-to-give-biometrics.html) and do a medical exam with a [panel physician](https://secure.cic.gc.ca/pp-md/pp-list.aspx) when asked. Family members can apply for an open work permit when they arrive in Canada.",
       },
     ],
     documents: [
@@ -1320,11 +1321,11 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Submit an expression of interest on Arrima",
-        text: "You can express interest at any time, free of charge. You have 90 days to complete and submit it, and it stays valid for 12 months.",
+        text: "You can [express interest](https://www.quebec.ca/en/immigration/permanent/skilled-workers) at any time, free of charge. You have 90 days to complete and submit it, and it stays valid for 12 months.",
       },
       {
         title: "Meet the French requirement",
-        text: "For jobs in FEER 0, 1 or 2, you need oral French at level 7 or higher and written French at level 5 or higher on the Quebec scale. For FEER 3, 4 or 5, you need spoken French at level 5. An accompanying spouse needs spoken level 4.",
+        text: "For jobs in FEER 0, 1 or 2, you need oral French at level 7 or higher and written French at level 5 or higher on the [Quebec scale](https://www.quebec.ca/en/immigration/permanent/skilled-workers). For FEER 3, 4 or 5, you need spoken French at level 5. An accompanying spouse needs spoken level 4.",
       },
       {
         title: "Wait for an invitation",
@@ -1336,7 +1337,7 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Apply for federal permanent residence",
-        text: "With your CSQ, apply to IRCC for permanent residence, with medical exams, police certificates and biometrics.",
+        text: "With your CSQ, [apply to IRCC](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/quebec-skilled-workers.html) for permanent residence, with [medical exams](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/medical-police/medical-exams/requirements-permanent-residents.html), police certificates and [biometrics](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/biometrics/how-to-give-biometrics.html).",
       },
     ],
     documents: [
@@ -1362,7 +1363,7 @@ export const CANADA_ARTICLES: Article[] = [
       {
         question: "Can I use Express Entry to move to Quebec?",
         answer:
-          "No. Quebec runs its own selection, and Express Entry programs require you to plan to live outside Quebec.",
+          "No. Quebec runs its own selection, and [Express Entry](/ai/articles/canada-express-entry-from-nigeria) programs require you to plan to live outside Quebec.",
       },
       {
         question: "Does an Arrima profile cost anything?",
@@ -1402,7 +1403,7 @@ export const CANADA_ARTICLES: Article[] = [
     featured: false,
     alert: {
       title: "Neither route is taking new applicants",
-      text: "IRCC lists the Start-up Visa as paused and the Home Care Worker Immigration Pilots as closed. Anyone selling you a place on either is misleading you.",
+      text: "IRCC lists the [Start-up Visa](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa.html) as paused and the [Home Care Worker Immigration Pilots](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/caregivers/home-care-worker-immigration-pilots.html) as closed. Anyone selling you a place on either is misleading you.",
     },
     intro: [
       "The Start-up Visa (for entrepreneurs backed by a designated Canadian investor or incubator) and the caregiver pilots (for home child care and home support workers) were popular routes. Both are currently unavailable to new applicants.",
@@ -1420,7 +1421,7 @@ export const CANADA_ARTICLES: Article[] = [
     steps: [
       {
         title: "Check the official status before you pay anyone",
-        text: "IRCC shows each program's status on its page. The Start-up Visa says 'Paused' and the caregiver pilots say 'Closed'.",
+        text: "IRCC shows each program's status on its page. The [Start-up Visa page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/start-visa.html) says 'Paused' and the [caregiver pilots page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/caregivers.html) says 'Closed'.",
       },
       {
         title: "Start-up Visa: only existing commitments",
@@ -1428,11 +1429,11 @@ export const CANADA_ARTICLES: Article[] = [
       },
       {
         title: "Caregivers: look at open routes",
-        text: "The Home Care Worker Immigration Pilots are closed, as are the earlier Home Child Care Provider and Home Support Worker pilots (last day 17 June 2024) and the Live-in Caregiver Program for new applicants. Caregivers may still qualify through Express Entry, a provincial program or an employer-specific work permit.",
+        text: "The Home Care Worker Immigration Pilots are closed, as are the earlier Home Child Care Provider and Home Support Worker pilots (last day 17 June 2024) and the Live-in Caregiver Program for new applicants. Caregivers may still qualify through [Express Entry](/ai/articles/canada-express-entry-from-nigeria), a [provincial program](/ai/articles/canada-provincial-nominee-program) or an [employer-specific work permit](/ai/articles/canada-work-permit-lmia).",
       },
       {
         title: "Choose an open route instead",
-        text: "Express Entry, the Provincial Nominee Program, the Atlantic Immigration Program and employer-specific work permits are open. Compare them in our other Canada guides.",
+        text: "[Express Entry](/ai/articles/canada-express-entry-from-nigeria), the [Provincial Nominee Program](/ai/articles/canada-provincial-nominee-program), the [Atlantic Immigration Program](/ai/articles/canada-atlantic-immigration-program) and [employer-specific work permits](/ai/articles/canada-work-permit-lmia) are open. Compare them in our [other Canada guides](/ai/articles).",
       },
     ],
     documents: [
