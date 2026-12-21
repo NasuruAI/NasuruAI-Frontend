@@ -4053,38 +4053,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ai/v1/staff/institutions/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ai_v1_staff_institutions_list"];
-        put?: never;
-        post: operations["ai_v1_staff_institutions_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ai/v1/staff/institutions/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ai_v1_staff_institutions_retrieve"];
-        put: operations["ai_v1_staff_institutions_update"];
-        post?: never;
-        delete: operations["ai_v1_staff_institutions_destroy"];
-        options?: never;
-        head?: never;
-        patch: operations["ai_v1_staff_institutions_partial_update"];
-        trace?: never;
-    };
     "/api/ai/v1/staff/intakes/": {
         parameters: {
             query?: never;
@@ -4384,9 +4352,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description The study details of the agency's programmes. Programmes are created and
+         *     removed in the agency's own catalogue, so this only reads and edits.
+         */
         get: operations["ai_v1_staff_programmes_list"];
         put?: never;
-        post: operations["ai_v1_staff_programmes_create"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4400,12 +4372,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description The study details of the agency's programmes. Programmes are created and
+         *     removed in the agency's own catalogue, so this only reads and edits.
+         */
         get: operations["ai_v1_staff_programmes_retrieve"];
-        put: operations["ai_v1_staff_programmes_update"];
+        put?: never;
         post?: never;
-        delete: operations["ai_v1_staff_programmes_destroy"];
+        delete?: never;
         options?: never;
         head?: never;
+        /**
+         * @description The study details of the agency's programmes. Programmes are created and
+         *     removed in the agency's own catalogue, so this only reads and edits.
+         */
         patch: operations["ai_v1_staff_programmes_partial_update"];
         trace?: never;
     };
@@ -7234,53 +7214,6 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
-        CatalogueInstitution: {
-            /** Format: uuid */
-            readonly id: string;
-            name: string;
-            country: string;
-            city?: string;
-            kind?: components["schemas"]["CatalogueInstitutionKindEnum"];
-            is_public?: boolean | null;
-            website?: string;
-            /** @description UK: on the register of licensed student sponsors. */
-            licensed_student_sponsor?: boolean | null;
-            /** @description Canada: Designated Learning Institution number. */
-            dli_number?: string;
-            /** @description e.g. {"ukprn": "10007774", "ipeds": "166027"} */
-            identifiers?: unknown;
-            /** Format: uuid */
-            source: string;
-            /** Format: date-time */
-            readonly verified_at: string;
-            /** Format: date-time */
-            readonly recheck_after: string;
-        };
-        /**
-         * @description * `university` - University
-         *     * `applied_sciences` - University of applied sciences
-         *     * `college` - College
-         *     * `training` - Vocational training provider
-         *     * `other` - Other
-         * @enum {string}
-         */
-        CatalogueInstitutionKindEnum: "university" | "applied_sciences" | "college" | "training" | "other";
-        CatalogueInstitutionRequest: {
-            name: string;
-            country: string;
-            city?: string;
-            kind?: components["schemas"]["CatalogueInstitutionKindEnum"];
-            is_public?: boolean | null;
-            website?: string;
-            /** @description UK: on the register of licensed student sponsors. */
-            licensed_student_sponsor?: boolean | null;
-            /** @description Canada: Designated Learning Institution number. */
-            dli_number?: string;
-            /** @description e.g. {"ukprn": "10007774", "ipeds": "166027"} */
-            identifiers?: unknown;
-            /** Format: uuid */
-            source: string;
-        };
         CatalogueIntake: {
             /** Format: uuid */
             readonly id: string;
@@ -7313,24 +7246,35 @@ export interface components {
             /** @description e.g. via uni-assist; rolling admissions */
             deadline_note?: string;
         };
+        /**
+         * @description A researcher's view of one of the agency's programmes: what study search
+         *     shows. The programme itself (name, school, tuition) is the agency's to edit.
+         */
         CatalogueProgramme: {
             /** Format: uuid */
             readonly id: string;
-            /** Format: uuid */
-            institution: string;
-            name: string;
-            level: components["schemas"]["StudyProgrammeLevelEnum"];
+            readonly school: string;
+            readonly country: string;
+            readonly name: string;
+            /**
+             * @description The level study search files it under. Blank: not shown in study search.
+             *
+             *     * `foundation` - Foundation
+             *     * `vocational` - Vocational training (Ausbildung)
+             *     * `diploma` - Diploma or certificate
+             *     * `bachelor` - Bachelor's
+             *     * `master` - Master's
+             *     * `doctorate` - Doctorate
+             */
+            study_level?: components["schemas"]["StudyProgrammeLevelEnum"] | components["schemas"]["BlankEnum"];
             /** @description Field of study, e.g. Computer Science */
             subject?: string;
-            /** @description Language of instruction (ISO 639-1). */
-            language?: string;
-            duration_months: number;
-            /**
-             * Format: decimal
-             * @description For international students. 0 for tuition-free.
-             */
-            tuition_amount?: string | null;
-            tuition_currency?: string;
+            /** @description Language of instruction (ISO 639-1), from the field above. */
+            readonly language: string;
+            readonly duration_months: number | null;
+            /** Format: decimal */
+            readonly tuition_amount: string | null;
+            readonly tuition_currency: string;
             tuition_period?: components["schemas"]["TuitionPeriodEnum"];
             url?: string;
             /** @description Leads to a post-study work permit. */
@@ -7343,47 +7287,18 @@ export interface components {
             recommended?: boolean;
             /** @description Monthly training salary for a paid route, e.g. "€1,340–1,500/month". Blank for study. */
             training_pay?: string;
-            is_active?: boolean;
+            readonly is_active: boolean;
             readonly requirements: components["schemas"]["CatalogueRequirement"][];
             readonly intakes: components["schemas"]["CatalogueIntake"][];
-            /** Format: uuid */
-            source: string;
-            /** Format: date-time */
-            readonly verified_at: string;
-            /** Format: date-time */
-            readonly recheck_after: string;
-        };
-        CatalogueProgrammeRequest: {
-            /** Format: uuid */
-            institution: string;
-            name: string;
-            level: components["schemas"]["StudyProgrammeLevelEnum"];
-            /** @description Field of study, e.g. Computer Science */
-            subject?: string;
-            /** @description Language of instruction (ISO 639-1). */
-            language?: string;
-            duration_months: number;
             /**
-             * Format: decimal
-             * @description For international students. 0 for tuition-free.
+             * Format: uuid
+             * @description Where the study details came from. Blank: entered by the agency.
              */
-            tuition_amount?: string | null;
-            tuition_currency?: string;
-            tuition_period?: components["schemas"]["TuitionPeriodEnum"];
-            url?: string;
-            /** @description Leads to a post-study work permit. */
-            post_study_work?: boolean | null;
-            /** @description Canada: PGWP-eligible programme. */
-            pgwp_eligible?: boolean | null;
-            /** @description On the destination's shortage list. */
-            shortage_subject?: boolean;
-            /** @description A curated 'go for this one' pick (e.g. the nursing Ausbildung). */
-            recommended?: boolean;
-            /** @description Monthly training salary for a paid route, e.g. "€1,340–1,500/month". Blank for study. */
-            training_pay?: string;
-            is_active?: boolean;
-            /** Format: uuid */
-            source: string;
+            source?: string | null;
+            /** Format: date-time */
+            readonly verified_at: string | null;
+            /** Format: date-time */
+            readonly recheck_after: string | null;
         };
         CataloguePublicScholarship: {
             /** Format: uuid */
@@ -9567,21 +9482,6 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Application"][];
         };
-        PaginatedCatalogueInstitutionList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["CatalogueInstitution"][];
-        };
         PaginatedCatalogueIntakeList: {
             /** @example 123 */
             count: number;
@@ -10500,22 +10400,6 @@ export interface components {
         PatchedBulletOrderRequest: {
             order?: string[];
         };
-        PatchedCatalogueInstitutionRequest: {
-            name?: string;
-            country?: string;
-            city?: string;
-            kind?: components["schemas"]["CatalogueInstitutionKindEnum"];
-            is_public?: boolean | null;
-            website?: string;
-            /** @description UK: on the register of licensed student sponsors. */
-            licensed_student_sponsor?: boolean | null;
-            /** @description Canada: Designated Learning Institution number. */
-            dli_number?: string;
-            /** @description e.g. {"ukprn": "10007774", "ipeds": "166027"} */
-            identifiers?: unknown;
-            /** Format: uuid */
-            source?: string;
-        };
         PatchedCatalogueIntakeRequest: {
             /** Format: uuid */
             programme?: string;
@@ -10531,22 +10415,24 @@ export interface components {
             /** @description e.g. via uni-assist; rolling admissions */
             deadline_note?: string;
         };
+        /**
+         * @description A researcher's view of one of the agency's programmes: what study search
+         *     shows. The programme itself (name, school, tuition) is the agency's to edit.
+         */
         PatchedCatalogueProgrammeRequest: {
-            /** Format: uuid */
-            institution?: string;
-            name?: string;
-            level?: components["schemas"]["StudyProgrammeLevelEnum"];
+            /**
+             * @description The level study search files it under. Blank: not shown in study search.
+             *
+             *     * `foundation` - Foundation
+             *     * `vocational` - Vocational training (Ausbildung)
+             *     * `diploma` - Diploma or certificate
+             *     * `bachelor` - Bachelor's
+             *     * `master` - Master's
+             *     * `doctorate` - Doctorate
+             */
+            study_level?: components["schemas"]["StudyProgrammeLevelEnum"] | components["schemas"]["BlankEnum"];
             /** @description Field of study, e.g. Computer Science */
             subject?: string;
-            /** @description Language of instruction (ISO 639-1). */
-            language?: string;
-            duration_months?: number;
-            /**
-             * Format: decimal
-             * @description For international students. 0 for tuition-free.
-             */
-            tuition_amount?: string | null;
-            tuition_currency?: string;
             tuition_period?: components["schemas"]["TuitionPeriodEnum"];
             url?: string;
             /** @description Leads to a post-study work permit. */
@@ -10559,9 +10445,11 @@ export interface components {
             recommended?: boolean;
             /** @description Monthly training salary for a paid route, e.g. "€1,340–1,500/month". Blank for study. */
             training_pay?: string;
-            is_active?: boolean;
-            /** Format: uuid */
-            source?: string;
+            /**
+             * Format: uuid
+             * @description Where the study details came from. Blank: entered by the agency.
+             */
+            source?: string | null;
         };
         PatchedCatalogueRequirementRequest: {
             /** Format: uuid */
@@ -11671,11 +11559,12 @@ export interface components {
          *     * `undergraduate` - Undergraduate
          *     * `postgraduate` - Postgraduate
          *     * `doctorate` - Doctorate
+         *     * `vocational` - Vocational training
          *     * `secondary` - Secondary school
          *     * `language` - Language course
          * @enum {string}
          */
-        ProgrammeLevelEnum: "foundation" | "undergraduate" | "postgraduate" | "doctorate" | "secondary" | "language";
+        ProgrammeLevelEnum: "foundation" | "undergraduate" | "postgraduate" | "doctorate" | "vocational" | "secondary" | "language";
         ProgrammeNotShown: {
             not_admissible: number;
         };
@@ -12652,10 +12541,12 @@ export interface components {
          *     * `college` - College
          *     * `language_school` - Language school
          *     * `pathway` - Pathway / foundation provider
+         *     * `applied_sciences` - University of applied sciences
+         *     * `training` - Vocational training provider
          *     * `other` - Other
          * @enum {string}
          */
-        SchoolKindEnum: "university" | "college" | "language_school" | "pathway" | "other";
+        SchoolKindEnum: "university" | "college" | "language_school" | "pathway" | "applied_sciences" | "training" | "other";
         SchoolRequest: {
             name: string;
             kind?: components["schemas"]["SchoolKindEnum"];
@@ -21773,168 +21664,6 @@ export interface operations {
             };
         };
     };
-    ai_v1_staff_institutions_list: {
-        parameters: {
-            query?: {
-                country?: string;
-                /**
-                 * @description * `university` - University
-                 *     * `applied_sciences` - University of applied sciences
-                 *     * `college` - College
-                 *     * `training` - Vocational training provider
-                 *     * `other` - Other
-                 */
-                kind?: "applied_sciences" | "college" | "other" | "training" | "university";
-                licensed_student_sponsor?: boolean;
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                /** @description A search term. */
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedCatalogueInstitutionList"];
-                };
-            };
-        };
-    };
-    ai_v1_staff_institutions_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CatalogueInstitutionRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CatalogueInstitutionRequest"];
-                "multipart/form-data": components["schemas"]["CatalogueInstitutionRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogueInstitution"];
-                };
-            };
-        };
-    };
-    ai_v1_staff_institutions_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this institution. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogueInstitution"];
-                };
-            };
-        };
-    };
-    ai_v1_staff_institutions_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this institution. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CatalogueInstitutionRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CatalogueInstitutionRequest"];
-                "multipart/form-data": components["schemas"]["CatalogueInstitutionRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogueInstitution"];
-                };
-            };
-        };
-    };
-    ai_v1_staff_institutions_destroy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this institution. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ai_v1_staff_institutions_partial_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this institution. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedCatalogueInstitutionRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedCatalogueInstitutionRequest"];
-                "multipart/form-data": components["schemas"]["PatchedCatalogueInstitutionRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogueInstitution"];
-                };
-            };
-        };
-    };
     ai_v1_staff_intakes_list: {
         parameters: {
             query?: {
@@ -22877,26 +22606,29 @@ export interface operations {
     ai_v1_staff_programmes_list: {
         parameters: {
             query?: {
-                institution?: string;
                 is_active?: boolean;
                 language?: string;
-                /**
-                 * @description * `foundation` - Foundation
-                 *     * `vocational` - Vocational training (Ausbildung)
-                 *     * `diploma` - Diploma or certificate
-                 *     * `bachelor` - Bachelor's
-                 *     * `master` - Master's
-                 *     * `doctorate` - Doctorate
-                 */
-                level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master" | "vocational";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                recommended?: boolean;
+                school?: string;
                 /** @description A search term. */
                 search?: string;
+                /**
+                 * @description The level study search files it under. Blank: not shown in study search.
+                 *
+                 *     * `foundation` - Foundation
+                 *     * `vocational` - Vocational training (Ausbildung)
+                 *     * `diploma` - Diploma or certificate
+                 *     * `bachelor` - Bachelor's
+                 *     * `master` - Master's
+                 *     * `doctorate` - Doctorate
+                 */
+                study_level?: "bachelor" | "diploma" | "doctorate" | "foundation" | "master" | "vocational";
             };
             header?: never;
             path?: never;
@@ -22910,31 +22642,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedCatalogueProgrammeList"];
-                };
-            };
-        };
-    };
-    ai_v1_staff_programmes_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CatalogueProgrammeRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CatalogueProgrammeRequest"];
-                "multipart/form-data": components["schemas"]["CatalogueProgrammeRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogueProgramme"];
                 };
             };
         };
@@ -22958,55 +22665,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CatalogueProgramme"];
                 };
-            };
-        };
-    };
-    ai_v1_staff_programmes_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this programme. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CatalogueProgrammeRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CatalogueProgrammeRequest"];
-                "multipart/form-data": components["schemas"]["CatalogueProgrammeRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogueProgramme"];
-                };
-            };
-        };
-    };
-    ai_v1_staff_programmes_destroy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this programme. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -25831,10 +25489,11 @@ export interface operations {
                  *     * `undergraduate` - Undergraduate
                  *     * `postgraduate` - Postgraduate
                  *     * `doctorate` - Doctorate
+                 *     * `vocational` - Vocational training
                  *     * `secondary` - Secondary school
                  *     * `language` - Language course
                  */
-                level?: "doctorate" | "foundation" | "language" | "postgraduate" | "secondary" | "undergraduate";
+                level?: "doctorate" | "foundation" | "language" | "postgraduate" | "secondary" | "undergraduate" | "vocational";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -25848,9 +25507,11 @@ export interface operations {
                  *     * `college` - College
                  *     * `language_school` - Language school
                  *     * `pathway` - Pathway / foundation provider
+                 *     * `applied_sciences` - University of applied sciences
+                 *     * `training` - Vocational training provider
                  *     * `other` - Other
                  */
-                school_type?: "college" | "language_school" | "other" | "pathway" | "university";
+                school_type?: "applied_sciences" | "college" | "language_school" | "other" | "pathway" | "training" | "university";
                 tuition_max?: number;
                 tuition_min?: number;
             };
@@ -26573,10 +26234,11 @@ export interface operations {
                  *     * `undergraduate` - Undergraduate
                  *     * `postgraduate` - Postgraduate
                  *     * `doctorate` - Doctorate
+                 *     * `vocational` - Vocational training
                  *     * `secondary` - Secondary school
                  *     * `language` - Language course
                  */
-                level?: "doctorate" | "foundation" | "language" | "postgraduate" | "secondary" | "undergraduate";
+                level?: "doctorate" | "foundation" | "language" | "postgraduate" | "secondary" | "undergraduate" | "vocational";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -26951,9 +26613,11 @@ export interface operations {
                  *     * `college` - College
                  *     * `language_school` - Language school
                  *     * `pathway` - Pathway / foundation provider
+                 *     * `applied_sciences` - University of applied sciences
+                 *     * `training` - Vocational training provider
                  *     * `other` - Other
                  */
-                kind?: "college" | "language_school" | "other" | "pathway" | "university";
+                kind?: "applied_sciences" | "college" | "language_school" | "other" | "pathway" | "training" | "university";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
