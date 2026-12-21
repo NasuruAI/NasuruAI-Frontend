@@ -157,7 +157,7 @@ const MENU = [
   { href: "/ai/settings/notifications", label: "Settings", icon: Settings },
   { href: "/ai/settings/data", label: "Your data", icon: ShieldCheck },
   { href: "/ai/settings/extension", label: "Extension", icon: Plug },
-  { href: "/contact", label: "Help", icon: HelpCircle },
+  { href: "/ai/help", label: "Help & support", icon: HelpCircle },
 ];
 
 export function AvatarMenu() {
