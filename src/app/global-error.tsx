@@ -39,7 +39,7 @@ export default function GlobalError({
         }}
       >
         <main style={{ maxWidth: "28rem" }}>
-          <h1 style={{ fontSize: "1.5rem", fontWeight: 600, margin: 0 }}>Nasuru is unavailable</h1>
+          <h1 style={{ fontSize: "1.5rem", fontWeight: 400, margin: 0 }}>Nasuru is unavailable</h1>
           <p style={{ marginTop: "0.75rem", lineHeight: 1.6, color: "#40546c" }}>
             The application failed to start. This is a fault on our side, not with your account.
             Your documents and answers are safe.

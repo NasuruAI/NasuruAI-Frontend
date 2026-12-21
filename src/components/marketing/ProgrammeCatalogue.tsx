@@ -440,7 +440,7 @@ export function ProgrammeCatalogue({
       <section aria-label="Programme search results" className="mt-8">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold text-ink">{resultsTitle}</h2>
+            <h2 className="font-display text-2xl text-ink">{resultsTitle}</h2>
             {pageData && (
               <p className="mt-1 text-sm text-muted" role="status" aria-live="polite">
                 {count.toLocaleString("en")} {itemNoun} · Showing {firstResult.toLocaleString("en")}

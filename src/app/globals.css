@@ -79,8 +79,8 @@
   --color-ink-inverse: var(--ink-inverse);
   --color-scrim: var(--scrim);
 
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* shadcn/ui semantic utilities, bridged to the Nasuru tokens above. Only
@@ -359,34 +359,35 @@
  *   rounded-r-sm / r-md / r-lg   shadow-e1 / e2 / e3   duration-m-* ease-m
  */
 @theme {
-  /* Poppins runs heavy: at its nominal weights the UI reads as shouting. Each
-     named weight renders one step lighter, so font-semibold is Poppins 500,
-     font-bold 600 and font-extrabold 700, everywhere at once. */
+  /* A light, calm voice: regular for titles and text, medium for what you act
+     on. Named weights cap at medium, so font-semibold and font-bold both render
+     Google Sans 500 everywhere at once; font-extrabold is the one step above. */
   --font-weight-semibold: 500;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 700;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
 
-  --text-display-xl: clamp(2.125rem, 5vw, 3.5rem);
-  --text-display-xl--line-height: 1.08;
-  --text-display-xl--letter-spacing: -0.025em;
-  --text-display-xl--font-weight: 600;
-  --text-display-l: clamp(2rem, 4.2vw, 2.5rem);
-  --text-display-l--line-height: 1.12;
-  --text-display-l--letter-spacing: -0.02em;
-  --text-display-l--font-weight: 600;
+  /* Titles get their presence from size, not weight: regular through h2,
+     medium for the small headings that label a card or a section. */
+  --text-display-xl: clamp(2.25rem, 4.6vw, 3rem);
+  --text-display-xl--line-height: 1.15;
+  --text-display-xl--letter-spacing: -0.01em;
+  --text-display-xl--font-weight: 400;
+  --text-display-l: clamp(2rem, 3.8vw, 2.5rem);
+  --text-display-l--line-height: 1.2;
+  --text-display-l--letter-spacing: -0.008em;
+  --text-display-l--font-weight: 400;
   --text-h1: 2rem;
   --text-h1--line-height: 2.5rem;
-  --text-h1--letter-spacing: -0.015em;
-  --text-h1--font-weight: 600;
+  --text-h1--letter-spacing: -0.008em;
+  --text-h1--font-weight: 400;
   --text-h2: 1.5rem;
   --text-h2--line-height: 2rem;
-  --text-h2--letter-spacing: -0.01em;
-  --text-h2--font-weight: 500;
-  --text-h3: 1.1875rem;
-  --text-h3--line-height: 1.625rem;
-  --text-h3--letter-spacing: -0.005em;
+  --text-h2--letter-spacing: -0.005em;
+  --text-h2--font-weight: 400;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
   --text-h3--font-weight: 500;
-  --text-h4: 1rem;
+  --text-h4: 1.0625rem;
   --text-h4--line-height: 1.5rem;
   --text-h4--font-weight: 500;
   --text-body-l: 1.125rem;
@@ -401,11 +402,11 @@
   --text-overline: 0.75rem;
   --text-overline--line-height: 1rem;
   --text-overline--letter-spacing: 0.08em;
-  --text-overline--font-weight: 600;
+  --text-overline--font-weight: 500;
   --text-metric-xl: 3rem;
   --text-metric-xl--line-height: 3.25rem;
   --text-metric-xl--letter-spacing: -0.02em;
-  --text-metric-xl--font-weight: 600;
+  --text-metric-xl--font-weight: 400;
   --text-metric: 1.5rem;
   --text-metric--line-height: 1.75rem;
   --text-metric--letter-spacing: -0.01em;
@@ -468,7 +469,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.005em;
   }
 
   /* Reference codes, payment references and amounts line up in columns. */
@@ -566,7 +567,7 @@
 .post-body h4 {
   font-family: var(--font-display);
   color: var(--ink);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
   text-wrap: balance;
   /* Anchored headings are jump targets; without this the sticky-free layout
      still lands them flush against the viewport edge. */
@@ -576,21 +577,21 @@
 .post-body h2 {
   margin-top: 2.5em;
   font-size: 1.625rem;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.25;
 }
 
 .post-body h3 {
   margin-top: 2em;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .post-body h4 {
   margin-top: 1.75em;
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .post-body a {
@@ -741,7 +742,7 @@
 .driver-popover.nasuru-tour button {
   text-shadow: none;
   border-radius: var(--radius-r-sm);
-  font-weight: 600;
+  font-weight: 500;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--line);
   background: var(--surface);

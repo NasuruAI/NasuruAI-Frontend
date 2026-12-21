@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
       <p className="font-mono text-sm text-subtle">404</p>
-      <h1 className="mt-2 text-2xl font-semibold text-ink">We can&apos;t find that page</h1>
+      <h1 className="mt-2 text-2xl text-ink">We can&apos;t find that page</h1>
       <p className="mt-3 text-sm text-muted">
         The link may be out of date, or the page may have moved.
       </p>

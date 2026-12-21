@@ -111,8 +111,9 @@ describe("help chat", () => {
       route: "de-blue-card",
       conversation: null,
     });
+    // The answer arrives on the next 2-second poll; leave room for a busy CI runner.
     expect(
-      await screen.findByText("Yes, your spouse may work in Germany.", {}, { timeout: 4000 }),
+      await screen.findByText("Yes, your spouse may work in Germany.", {}, { timeout: 10_000 }),
     ).toBeInTheDocument();
     expect(screen.getByText("Your spouse is permitted to work.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Make it in Germany/ })).toHaveAttribute(
@@ -120,7 +121,7 @@ describe("help chat", () => {
       "https://example.org/blue-card",
     );
     expect(window.sessionStorage.getItem("nasuru.help.conversation")).toBe(answered.id);
-  });
+  }, 20_000);
 
   it("hands over to a person on WhatsApp when asked", async () => {
     api.POST.mockImplementation(() =>

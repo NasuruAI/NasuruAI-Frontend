@@ -26,7 +26,7 @@ export default function Error({
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold text-ink">This page didn&apos;t load</h1>
+      <h1 className="text-2xl text-ink">This page didn&apos;t load</h1>
       <p className="mt-3 text-sm text-muted">
         Something on our side failed while building this page. Your documents and answers are safe —
         nothing you have already submitted is affected.

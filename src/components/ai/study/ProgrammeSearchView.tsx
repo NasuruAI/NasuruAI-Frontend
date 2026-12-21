@@ -450,7 +450,7 @@ export function ProgrammeSearchView() {
             </>
           ) : (
             <section aria-label="All study programmes">
-              <h2 className="font-display text-2xl font-bold text-ink">All programmes</h2>
+              <h2 className="font-display text-2xl text-ink">All programmes</h2>
               <p className="mt-2 mb-5 max-w-3xl text-body text-muted">
                 Browse the full school and programme catalogue, including options not yet assessed
                 for your profile.

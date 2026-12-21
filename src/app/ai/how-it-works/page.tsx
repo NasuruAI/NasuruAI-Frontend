@@ -111,7 +111,7 @@ export default function HowItWorksPage() {
             <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-on-ink uppercase">
               Your future stays yours
             </p>
-            <h2 className="mt-3 font-display text-2xl font-bold text-balance sm:text-3xl">
+            <h2 className="mt-3 font-display text-2xl text-balance sm:text-3xl">
               Clear boundaries. No false promises.
             </h2>
             <Link
