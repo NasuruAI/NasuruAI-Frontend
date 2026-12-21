@@ -50,11 +50,14 @@ export function DestinationSwitcher({ compact = false }: { compact?: boolean }) 
   const active = data?.active?.country;
 
   if (isLoading)
-    return <span className="h-9 w-32 animate-pulse rounded-r-md bg-sunken" aria-hidden />;
+    return <span className="h-9 w-14 animate-pulse rounded-r-md bg-sunken sm:w-32" aria-hidden />;
   if (!active) {
     return (
       <Button asChild variant="outline" size="sm">
-        <Link href="/ai/start/destination">Choose a destination</Link>
+        <Link href="/ai/start/destination">
+          <span className="sm:hidden">Destination</span>
+          <span className="hidden sm:inline">Choose a destination</span>
+        </Link>
       </Button>
     );
   }
@@ -65,10 +68,13 @@ export function DestinationSwitcher({ compact = false }: { compact?: boolean }) 
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="inline-flex h-10 items-center gap-2 rounded-r-md px-2 text-body font-semibold text-ink hover:bg-sunken"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-r-md px-1.5 text-body font-semibold text-ink hover:bg-sunken sm:gap-2 sm:px-2"
           >
             <Flag country={active} />
-            <span className={cx(compact && "sr-only")}>{COUNTRY_NAMES[active] ?? active}</span>
+            {/* Phones show the flag alone; the name stays for screen readers. */}
+            <span className={cx("sr-only", !compact && "sm:not-sr-only")}>
+              {COUNTRY_NAMES[active] ?? active}
+            </span>
             <span className="sr-only">: change destination</span>
             <ChevronDown aria-hidden className="size-4 text-muted" />
           </button>

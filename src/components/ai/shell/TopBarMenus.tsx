@@ -11,9 +11,11 @@ import {
   CreditCard,
   HelpCircle,
   LogOut,
+  Moon,
   Plug,
   Settings,
   ShieldCheck,
+  Sun,
   User,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +30,7 @@ import {
 } from "@/components/shadcn/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shadcn/ui/popover";
 import { useSession } from "@/lib/auth/SessionProvider";
+import { useTheme } from "../ThemeToggle";
 import { inboxGroup, type InboxItem, useInbox, useMarkAllRead } from "@/lib/ai/shell";
 import { cx } from "../cx";
 import {
@@ -162,6 +165,7 @@ const MENU = [
 
 export function AvatarMenu() {
   const { session, signOut } = useSession();
+  const theme = useTheme();
   const user = session?.user;
   return (
     <DropdownMenu>
@@ -192,6 +196,21 @@ export function AvatarMenu() {
             </Link>
           </DropdownMenuItem>
         ))}
+        {/* On phones the header has no room for the theme button, so it lives here. */}
+        <DropdownMenuItem
+          className="text-body sm:hidden"
+          onSelect={(event) => {
+            event.preventDefault();
+            theme.toggle();
+          }}
+        >
+          {theme.theme === "dark" ? (
+            <Sun aria-hidden className="text-muted" />
+          ) : (
+            <Moon aria-hidden className="text-muted" />
+          )}
+          {theme.theme === "dark" ? "Light mode" : "Dark mode"}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="text-body" onSelect={() => signOut()}>
           <LogOut aria-hidden className="text-muted" />
