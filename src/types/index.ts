@@ -10,6 +10,16 @@ export type ChecklistItemStatus =
   | "waived"
   | "not_applicable";
 
+/** A question a requirement asks (`apps.applications.answers`). */
+export interface ChecklistQuestion {
+  key: string;
+  label: string;
+  type: "text" | "textarea" | "number" | "date" | "select" | "boolean";
+  required: boolean;
+  options: string[];
+  help: string;
+}
+
 export interface ChecklistItem {
   id: string;
   label: string;
@@ -37,6 +47,11 @@ export interface ChecklistItem {
    * the fixture drift guard (backend/tests/test_frontend_contract.py).
    */
   document: StudentDocument | null;
+  /** What it asks, for questionnaire items; empty for uploads. */
+  questions?: ChecklistQuestion[];
+  /** The student's saved answers, keyed by question. */
+  data?: Record<string, string | number | boolean>;
+  student_note?: string;
   updated_at: string;
 }
 
@@ -104,6 +119,10 @@ export interface Application {
   /** The school's id. `ApplicationSerializer` sends the FK, not a nested object. */
   school: string;
   school_name: string;
+  school_city?: string;
+  school_country?: string | null;
+  /** An uploaded logo, else ApplyBoard's; null when there's neither. */
+  school_logo_url?: string | null;
   /** The programme's id, when one was chosen. */
   programme: string | null;
   programme_name: string | null;
@@ -111,6 +130,8 @@ export interface Application {
   status: string;
   status_display: string;
   target_submission_date: string | null;
+  external_reference?: string;
+  created_at?: string;
   checklist: Pick<
     Checklist,
     "percent_complete" | "percent_uploaded" | "required_count" | "verified_count"

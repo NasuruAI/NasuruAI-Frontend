@@ -20,7 +20,7 @@ import { ProgrammeSearchView } from "./ProgrammeSearchView";
 import { ScholarshipDetailView } from "./ScholarshipDetailView";
 import { ScholarshipsView } from "./ScholarshipsView";
 
-const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn() }));
+const { apiFetch, push } = vi.hoisted(() => ({ apiFetch: vi.fn(), push: vi.fn() }));
 
 vi.mock("@/lib/ai/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/ai/client")>();
@@ -34,7 +34,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
 
 // The shared ProgrammeCatalogue syncs its search to the URL via the app router.
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/ai/study",
 }));
@@ -330,9 +330,17 @@ describe("ProgrammeSearchView", () => {
 });
 
 describe("ProgrammeDetailView", () => {
-  function detailApi(detail: ProgrammeDetail) {
+  function detailApi(detail: ProgrammeDetail, applications: unknown[] = []) {
     api.GET.mockImplementation((path: string) => {
       if (path === "/api/ai/v1/study/programmes/{programme_id}/") return ok(detail);
+      if (path === "/api/applications/") {
+        return ok({
+          count: applications.length,
+          next: null,
+          previous: null,
+          results: applications,
+        });
+      }
       if (path === "/api/ai/v1/me/applications/") return ok({ columns: [] });
       if (path === "/api/ai/v1/handoff/disclosure/") {
         return ok({ version: "v1", text: "We'll only contact you about what you send us." });
@@ -354,6 +362,38 @@ describe("ProgrammeDetailView", () => {
     await waitFor(() => expect(api.POST).toHaveBeenCalled());
     expect(api.POST.mock.calls[0][0]).toBe("/api/ai/v1/me/applications/");
     expect(api.POST.mock.calls[0][1].body).toEqual({ programme: "p1", intake: "intake-1" });
+  });
+
+  it("starts an application for the programme's intake and opens it", async () => {
+    const detail = programmeDetail("p1");
+    detailApi(detail);
+    api.POST.mockImplementation(() => ok({ id: "a1", status: "draft" }, 201));
+    render(wrap(<ProgrammeDetailView id="p1" />));
+    await screen.findByText("MSc Data Science p1");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("Start your application")).toBeInTheDocument();
+    expect(screen.getByText("Intake: September 2027")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Start application" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalled());
+    expect(api.POST.mock.calls[0][0]).toBe("/api/applications/");
+    expect(api.POST.mock.calls[0][1].body).toEqual({
+      school: detail.institution.id,
+      programme: "p1",
+      intake: "September 2027",
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/ai/my-application/a1"));
+  });
+
+  it("links to the application already open for this programme", async () => {
+    detailApi(programmeDetail("p1"), [
+      { id: "a9", programme: "p1", status: "preparing", status_display: "Preparing documents" },
+    ]);
+    render(wrap(<ProgrammeDetailView id="p1" />));
+    await screen.findByText("MSc Data Science p1");
+    const link = await screen.findByRole("link", { name: /View your application/ });
+    expect(link).toHaveAttribute("href", "/ai/my-application/a9");
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument();
   });
 
   it("only sends the handoff request once the disclosure is agreed to", async () => {

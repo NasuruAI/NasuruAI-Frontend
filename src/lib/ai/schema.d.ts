@@ -5851,6 +5851,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/checklist-items/{id}/answer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Save a student's answers to an item's questions, or mark a task done.
+         *
+         *     Either way the item goes to staff for review, like an upload. Answers
+         *     are checked against the item's own snapshotted questions. A document +
+         *     form item waits for its file before it's reviewed.
+         */
+        post: operations["checklist_items_answer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/checklist-items/{id}/review/": {
         parameters: {
             query?: never;
@@ -6725,6 +6748,16 @@ export interface components {
             readonly regenerations_left: number;
         };
         /**
+         * @description A student's answers to a checklist item's questions (``answers``), keyed
+         *     by question; or, for a task, just an optional note that it's done.
+         */
+        AnswerItemRequest: {
+            data?: {
+                [key: string]: unknown;
+            };
+            note?: string;
+        };
+        /**
          * @description * `filled` - From your profile
          *     * `written` - Written from your profile
          *     * `you_answer` - You answer
@@ -6801,6 +6834,10 @@ export interface components {
             /** Format: uuid */
             school: string;
             readonly school_name: string;
+            readonly school_city: string;
+            readonly school_country: string;
+            /** @description The school's logo: an uploaded one, else ApplyBoard's. */
+            readonly school_logo_url: string | null;
             /** Format: uuid */
             programme?: string | null;
             readonly programme_name: string;
@@ -7490,6 +7527,10 @@ export interface components {
             /** @description Required when rejecting (§10) — 'rejected' with no explanation just creates a support ticket. */
             readonly rejection_reason: string;
             student_note?: string;
+            /** @description What the item asks, for the student to answer (``answers.questions``). */
+            readonly questions: {
+                [key: string]: unknown;
+            }[];
             /** @description Inline structured answers (e.g. {'ielts_overall': 6.5}). */
             data?: unknown;
             readonly document: components["schemas"]["StudentDocument"];
@@ -24473,6 +24514,7 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                programme?: string;
                 school?: string;
                 /** @description A search term. */
                 search?: string;
@@ -25584,6 +25626,34 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItem"];
+                };
+            };
+        };
+    };
+    checklist_items_answer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this checklist item instance. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["AnswerItemRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AnswerItemRequest"];
+                "application/json": components["schemas"]["AnswerItemRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

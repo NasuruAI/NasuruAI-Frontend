@@ -100,6 +100,26 @@ export function useMyChecklist(applicationId: string) {
   });
 }
 
+/** The candidate's live application for one programme, if any — so a
+ * programme page offers "View application" instead of a second one. */
+export function useMyApplicationFor(programmeId: string) {
+  return useQuery({
+    queryKey: [...applicationsKey, "programme", programmeId] as const,
+    queryFn: async () => {
+      const page = (await unwrap(
+        ai.GET("/api/applications/", {
+          params: { query: { programme: programmeId } as never },
+        }),
+      )) as unknown as Paginated<Application>;
+      return (page.results ?? []).find((application) => !CLOSED.has(application.status)) ?? null;
+    },
+    enabled: Boolean(programmeId),
+  });
+}
+
+/** Statuses after which an application is over (``Application.CLOSED_STATUSES``). */
+const CLOSED = new Set(["rejected", "visa_refused", "enrolled", "withdrawn"]);
+
 export function useSchools(search: string, page: number) {
   return useQuery({
     queryKey: ["ai", "schools", search, page] as const,
@@ -141,6 +161,29 @@ export function useUploadChecklistDocument(applicationId: string) {
         }),
       );
     },
+    onSuccess: () => void client.invalidateQueries({ queryKey: checklistKey(applicationId) }),
+  });
+}
+
+/** Save answers to an item's questions, or mark a task done; it then goes for review. */
+export function useAnswerChecklistItem(applicationId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      itemId,
+      data,
+      note,
+    }: {
+      itemId: string;
+      data?: Record<string, string | number | boolean>;
+      note?: string;
+    }) =>
+      unwrap(
+        ai.POST("/api/checklist-items/{id}/answer/", {
+          params: { path: { id: itemId } },
+          body: { data, note } as never,
+        }),
+      ),
     onSuccess: () => void client.invalidateQueries({ queryKey: checklistKey(applicationId) }),
   });
 }
