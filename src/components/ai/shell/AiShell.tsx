@@ -16,7 +16,7 @@ import { HelpRouteContext, useHelpRouteState } from "@/lib/ai/help";
 import { HelpAssistant } from "../help/HelpAssistant";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/shadcn/ui/sidebar";
-import { BrandLockup } from "@/components/ai/Brand";
+import { BrandLockup, BrandMark } from "@/components/ai/Brand";
 import { ThemeToggle } from "@/components/ai/ThemeToggle";
 import { type PaletteResult, useCommandPalette } from "./usePalette";
 import { WelcomeTour } from "../onboarding/WelcomeTour";
@@ -156,21 +156,27 @@ export function AiShell({ children }: { children: React.ReactNode }) {
             account row is hidden here to avoid showing it twice. */}
         <AppSidebar showAccount={false} />
         <SidebarInset className="min-w-0 bg-canvas">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-surface/90 px-3 shadow-e1 backdrop-blur-md md:px-4">
-            <SidebarTrigger className="size-9 text-ink" data-tour="nav" />
+          <header className="sticky top-0 z-30 flex h-16 min-w-0 items-center gap-1 border-b border-line bg-surface/90 px-2 shadow-e1 backdrop-blur-md sm:gap-2 sm:px-3 md:px-4">
+            <SidebarTrigger className="size-9 shrink-0 text-ink" data-tour="nav" />
             {/* On desktop the brand lives in the sidebar; on mobile the sidebar is a
-                closed sheet, so the header carries the brand there. */}
+                closed sheet, so the header carries the brand there: the mark
+                alone on phones, where every pixel of the bar is spoken for. */}
             <Link
               href="/ai/plan"
-              className="flex items-center rounded-r-md px-1 py-1 md:hidden"
+              className="flex shrink-0 items-center rounded-r-md px-1 py-1 md:hidden"
               aria-label="Nasuru AI, your plan"
             >
-              <BrandLockup name="Nasuru" size="sm" />
+              <span className="sm:hidden">
+                <BrandMark size="sm" />
+              </span>
+              <span className="hidden sm:contents">
+                <BrandLockup name="Nasuru" size="sm" />
+              </span>
             </Link>
-            <div className="ml-1">
+            <div className="shrink-0 sm:ml-1">
               <DestinationSwitcher />
             </div>
-            <div className="flex flex-1 justify-center">
+            <div className="flex min-w-0 flex-1 justify-center">
               <button
                 type="button"
                 onClick={palette.open}
@@ -187,13 +193,16 @@ export function AiShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={palette.open}
               aria-label="Search"
-              className="inline-flex size-11 items-center justify-center rounded-r-md text-ink hover:bg-sunken md:hidden"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-r-md text-ink hover:bg-sunken md:hidden"
             >
               <Search aria-hidden className="size-5" />
             </button>
-            <ThemeToggle />
-            <NotificationsBell />
-            <span data-tour="account" className="inline-flex">
+            {/* On phones the theme switch is in the account menu instead. */}
+            <ThemeToggle className="hidden sm:inline-flex" />
+            <span className="inline-flex shrink-0">
+              <NotificationsBell />
+            </span>
+            <span data-tour="account" className="inline-flex shrink-0">
               <AvatarMenu />
             </span>
           </header>

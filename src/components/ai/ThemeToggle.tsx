@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "nasuru-theme";
 const THEME_EVENT = "nasuru-theme-change";
@@ -27,7 +28,8 @@ function subscribe(callback: () => void): () => void {
   };
 }
 
-export function ThemeToggle({ className = "" }: { className?: string }) {
+/** The current theme and a switch for it, shared by the toggle and the phone menu. */
+export function useTheme(): { theme: Theme; toggle: () => void; label: string } {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function toggle() {
@@ -42,6 +44,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   }
 
   const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  return { theme, toggle, label };
+}
+
+export function ThemeToggle({ className = "" }: { className?: string }) {
+  const { theme, toggle, label } = useTheme();
 
   return (
     <button
@@ -49,7 +56,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-e1 transition-colors duration-m-fast ease-m hover:border-line-strong hover:bg-sunken hover:text-ink ${className}`}
+      className={cn(
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-e1 transition-colors duration-m-fast ease-m hover:border-line-strong hover:bg-sunken hover:text-ink",
+        className,
+      )}
     >
       {theme === "dark" ? (
         <Sun aria-hidden className="size-4" />
