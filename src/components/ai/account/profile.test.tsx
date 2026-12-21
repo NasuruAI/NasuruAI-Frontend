@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { ProfileView } from "./ProfileView";
+import { chipDisc, ProfileView } from "./ProfileView";
 
 vi.mock("@/lib/ai/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/ai/client")>();
@@ -106,5 +106,42 @@ describe("ProfileView", () => {
     expect(api.POST).not.toHaveBeenCalled();
     expect(api.PATCH).not.toHaveBeenCalled();
     expect(api.DELETE).not.toHaveBeenCalled();
+  });
+
+  it("shows skills as removable chips, dashed until confirmed", async () => {
+    const skills = [
+      { id: "s1", kind: "skill", status: "confirmed", version: 1, data: { name: "Patient care" } },
+      { id: "s2", kind: "skill", status: "proposed", version: 1, data: { name: "SQL" } },
+    ];
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/ai/v1/me/") return ok({ first_name: "Ada", email: "ada@example.com" });
+      if (path === "/api/ai/v1/me/facts/") return ok(skills);
+      if (path === "/api/ai/v1/me/occupation/") return ok(null, 404);
+      return ok([]);
+    });
+    api.POST.mockImplementation(() => ok({ ...skills[1], status: "confirmed", version: 2 }));
+    renderProfile();
+
+    const region = await screen.findByRole("region", { name: /Skills/ });
+    const chips = within(region).getAllByRole("listitem");
+    expect(chips.map((chip) => chip.textContent)).toEqual(["PPatient care", "SSQL"]);
+    expect(chips[1].className).toContain("border-dashed");
+    expect(within(region).getByText(/Tick the ones that are right/)).toBeInTheDocument();
+
+    // Only the unchecked one has a tick; it confirms that skill.
+    expect(within(chips[0]).queryByRole("button", { name: /Confirm/ })).toBeNull();
+    fireEvent.click(within(chips[1]).getByRole("button", { name: "Confirm SQL" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(1));
+
+    // The × still asks first.
+    await userEvent.click(within(chips[0]).getByRole("button", { name: "Remove Patient care" }));
+    expect(
+      await screen.findByRole("alertdialog", { name: /Delete Patient care/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("gives the same skill the same colour every time", () => {
+    expect(chipDisc("Python")).toBe(chipDisc("python"));
+    expect(new Set(["A", "B", "C", "D", "E", "F", "G", "H"].map(chipDisc)).size).toBeGreaterThan(1);
   });
 });
