@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
@@ -252,13 +252,226 @@ describe("ApplicationDetailView", () => {
     });
     render(wrap(<ApplicationDetailView id="a1" />));
     expect(await screen.findByText("Example University")).toBeInTheDocument();
-    // Grouped by review status now, with a filter chip per bucket.
-    expect(screen.getByRole("button", { name: "All (2)" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Degree certificate" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Transcript" })).toBeInTheDocument();
-    expect(screen.getByText("Pages are missing.")).toBeInTheDocument();
-    // The rejected item can be replaced; the verified one has no action.
-    expect(screen.getByRole("button", { name: "Replace" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "MSc Data Science" })).toBeInTheDocument();
+    expect(screen.getByText("October 2027")).toBeInTheDocument();
+    // Where it is on the journey (phones get the compact form of the stepper).
+    expect(screen.getByText(/Step 2 of 7/)).toBeInTheDocument();
+    // A rejected upload is called out, and leads the Pending group.
+    expect(await screen.findByText("A document needs another look")).toBeInTheDocument();
+    expect(screen.getByText("Pending")).toBeInTheDocument();
+    expect(screen.getByText("Approved")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Degree certificate/ })).toBeInTheDocument();
+
+    // On a phone, an item's details open over the list.
+    fireEvent.click(screen.getByRole("button", { name: /Transcript/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Transcript" })).toBeInTheDocument();
+    expect(within(dialog).getByText("Pages are missing.")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Replace" })).toBeInTheDocument();
+  });
+
+  it("puts the details beside the list on a tablet or desktop", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(min-width: 768px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    const item = (id: string, label: string, status: string) => ({
+      id,
+      label,
+      description: `About ${label}`,
+      help_text: "",
+      category_name: "Documents",
+      category_slug: "documents",
+      is_required: true,
+      priority: "medium",
+      evidence_type: "document",
+      accepted_file_types: [".pdf"],
+      max_file_size_mb: 10,
+      status,
+      status_display: status,
+      rejection_reason: "",
+      due_date: null,
+      document: null,
+      updated_at: "2026-01-01T00:00:00Z",
+    });
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/applications/{id}/") {
+        return ok({
+          id: "a1",
+          school: "s1",
+          school_name: "Example University",
+          programme: "p1",
+          programme_name: "MSc Data Science",
+          intake: "October 2027",
+          status: "submitted",
+          status_display: "Submitted to school",
+          target_submission_date: null,
+          checklist: null,
+        });
+      }
+      if (path === "/api/applications/{id}/checklist/") {
+        return ok({
+          id: "c1",
+          progress_basis: "verified",
+          percent_complete: 0,
+          percent_uploaded: 0,
+          required_count: 2,
+          verified_count: 0,
+          uploaded_count: 1,
+          source_version: 1,
+          categories: [],
+          items: [item("i1", "CV", "pending_review"), item("i2", "Passport copy", "not_started")],
+        });
+      }
+      return ok({});
+    });
+    try {
+      render(wrap(<ApplicationDetailView id="a1" />));
+      // The first thing still to do is open beside the list from the start.
+      const details = await screen.findByRole("region", { name: "Requirement details" });
+      expect(within(details).getByRole("heading", { name: "Passport copy" })).toBeInTheDocument();
+      expect(within(details).getByText("To be completed by you")).toBeInTheDocument();
+      expect(within(details).getByRole("button", { name: "Upload" })).toBeInTheDocument();
+      // The full stepper, at "Submitted to school".
+      expect(screen.getByText("Submitted to school", { selector: "li span" })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /CV/ }));
+      expect(within(details).getByRole("heading", { name: "CV" })).toBeInTheDocument();
+      expect(within(details).getByText(/Our team is checking this/)).toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
+  it("answers the questionnaire in the app and saves it", async () => {
+    const questionnaire = {
+      id: "q1",
+      label: "Application questionnaire",
+      description: "",
+      help_text: "",
+      category_name: "Application Forms",
+      category_slug: "application-forms",
+      is_required: true,
+      priority: "high",
+      evidence_type: "form",
+      accepted_file_types: [],
+      max_file_size_mb: 10,
+      status: "not_started",
+      status_display: "Not started",
+      rejection_reason: "",
+      due_date: null,
+      document: null,
+      updated_at: "2026-01-01T00:00:00Z",
+      questions: [
+        {
+          key: "english_test",
+          label: "English test",
+          type: "select",
+          required: true,
+          options: ["IELTS", "None yet"],
+          help: "",
+        },
+        {
+          key: "graduation_year",
+          label: "Graduation year",
+          type: "number",
+          required: true,
+          options: [],
+          help: "",
+        },
+        {
+          key: "visa_refusals",
+          label: "Ever refused a visa?",
+          type: "boolean",
+          required: true,
+          options: [],
+          help: "",
+        },
+      ],
+      data: {},
+    };
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/applications/{id}/") {
+        return ok({
+          id: "a1",
+          school: "s1",
+          school_name: "Example University",
+          programme: "p1",
+          programme_name: "MSc Data Science",
+          intake: "October 2027",
+          status: "preparing",
+          status_display: "Preparing documents",
+          target_submission_date: null,
+          checklist: null,
+        });
+      }
+      if (path === "/api/applications/{id}/checklist/") {
+        return ok({
+          id: "c1",
+          progress_basis: "verified",
+          percent_complete: 0,
+          percent_uploaded: 0,
+          required_count: 1,
+          verified_count: 0,
+          uploaded_count: 0,
+          source_version: 1,
+          categories: [],
+          items: [questionnaire],
+        });
+      }
+      return ok({});
+    });
+    api.POST.mockImplementationOnce(() =>
+      Promise.resolve({
+        data: undefined,
+        error: { graduation_year: ["Enter a number."] },
+        response: new Response(null, { status: 400 }),
+      }),
+    );
+    api.POST.mockImplementationOnce(() => ok({ ...questionnaire, status: "pending_review" }));
+
+    render(wrap(<ApplicationDetailView id="a1" />));
+    fireEvent.click(await screen.findByRole("button", { name: /Application questionnaire/ }));
+    const dialog = await screen.findByRole("dialog");
+
+    // Nothing is sent while a required question is empty.
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answers" }));
+    expect(within(dialog).getAllByText("This question needs an answer.")).toHaveLength(3);
+    expect(api.POST).not.toHaveBeenCalled();
+
+    fireEvent.change(within(dialog).getByLabelText("English test"), {
+      target: { value: "IELTS" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Graduation year"), {
+      target: { value: "20x9" },
+    });
+    fireEvent.click(within(dialog).getByRole("radio", { name: "No" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answers" }));
+
+    // The server's complaint lands on its own question.
+    expect(await within(dialog).findByText("Enter a number.")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/checklist-items/{id}/answer/", {
+      params: { path: { id: "q1" } },
+      body: {
+        data: { english_test: "IELTS", graduation_year: "20x9", visa_refusals: false },
+        note: undefined,
+      },
+    });
+
+    fireEvent.change(within(dialog).getByLabelText("Graduation year"), {
+      target: { value: "2019" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answers" }));
+    await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(2));
+    expect(api.POST.mock.calls[1][1].body.data.graduation_year).toBe("2019");
   });
 
   it("shows the preparing state (not an error) when no checklist exists yet", async () => {

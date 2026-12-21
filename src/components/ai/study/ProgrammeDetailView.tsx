@@ -6,14 +6,18 @@ import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/sh
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   ArrowLeft,
+  ArrowRight,
   BadgeCheck,
+  ClipboardList,
   ExternalLink,
   GraduationCap,
   HandHeart,
   PlusCircle,
+  Send,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Dialog,
@@ -24,10 +28,20 @@ import {
   DialogTitle,
 } from "@/components/shadcn/ui/dialog";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
-import { Field, FieldLabel } from "@/components/shadcn/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/shadcn/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { Textarea } from "@/components/shadcn/ui/textarea";
 import { ApiError } from "@/lib/api";
+import { MD, useMediaQuery } from "@/lib/ai/media";
+import { useCreateMyApplication, useMyApplicationFor } from "@/lib/ai/my-application";
 import {
   ADMISSIBILITY_STATUS,
   admissibilityCheckRows,
@@ -52,6 +66,134 @@ const PROGRAMME_PHOTO =
 import { toast } from "sonner";
 
 type Tab = "overview" | "admissibility" | "cost" | "deadlines" | "apply" | "after";
+
+type IntakeOption = { id: string; starts_on: string; deadline?: string | null };
+
+/** "2027-10-01" → "October 2027", read as a calendar date (no timezone shift). */
+export function intakeLabel(startsOn: string): string {
+  const [year, month] = startsOn.split("-").map(Number);
+  return new Date(year, (month || 1) - 1, 1).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/**
+ * "Apply": opens an application for this programme — the same one the agency
+ * works from — and lists every document the school needs, to upload and have
+ * checked here. The candidate picks an intake when there's more than one.
+ */
+function ApplyDialog({
+  programmeId,
+  schoolId,
+  schoolName,
+  intakes,
+  onClose,
+}: {
+  programmeId: string;
+  schoolId: string;
+  schoolName: string;
+  intakes: IntakeOption[];
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const create = useCreateMyApplication();
+  const today = new Date().toISOString().slice(0, 10);
+  const open = intakes.filter((intake) => (intake.deadline ?? intake.starts_on) >= today);
+  const [intakeId, setIntakeId] = useState(open[0]?.id ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  function start() {
+    const chosen = open.find((intake) => intake.id === intakeId);
+    setError(null);
+    create.mutate(
+      {
+        school: schoolId,
+        programme: programmeId,
+        intake: chosen ? intakeLabel(chosen.starts_on) : "",
+      },
+      {
+        onSuccess: (application) => router.push(`/ai/my-application/${application.id}`),
+        onError: (err) =>
+          setError(
+            err instanceof ApiError
+              ? (err.fieldErrors.programme?.[0] ?? err.message)
+              : "That didn't go through. Check your connection and try again.",
+          ),
+      },
+    );
+  }
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Start your application</DialogTitle>
+          <DialogDescription>
+            We&apos;ll list every document {schoolName} needs. Upload each one, and our team checks
+            it before your application goes to the school.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 pb-2">
+          {error && <ErrorToast title={error} />}
+          {open.length > 1 ? (
+            <FieldSet>
+              <FieldLegend variant="label">Which intake?</FieldLegend>
+              <RadioGroup value={intakeId} onValueChange={setIntakeId}>
+                {open.map((intake) => (
+                  <Field
+                    key={intake.id}
+                    orientation="horizontal"
+                    className="min-h-11 items-start py-2.5"
+                  >
+                    <RadioGroupItem value={intake.id} aria-label={intakeLabel(intake.starts_on)} />
+                    <FieldContent>
+                      <FieldLabel className="text-body font-normal">
+                        {intakeLabel(intake.starts_on)}
+                      </FieldLabel>
+                      {intake.deadline && (
+                        <FieldDescription>Apply by {intake.deadline}</FieldDescription>
+                      )}
+                    </FieldContent>
+                  </Field>
+                ))}
+              </RadioGroup>
+            </FieldSet>
+          ) : (
+            <p className="rounded-r-md border border-line bg-sunken p-3 text-body-s text-ink">
+              {open.length === 1
+                ? `Intake: ${intakeLabel(open[0].starts_on)}`
+                : "No intake dates are published yet. Your counsellor confirms the intake with you."}
+            </p>
+          )}
+          <ul className="space-y-2 text-body-s text-muted">
+            <li className="flex gap-2">
+              <ClipboardList aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+              Your document checklist is ready straight away.
+            </li>
+            <li className="flex gap-2">
+              <Send aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+              Nothing is sent to the school until everything required has been checked.
+            </li>
+          </ul>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={create.isPending}>
+            Cancel
+          </Button>
+          <Button loading={create.isPending} onClick={start}>
+            Start application
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 /** "Want a person to handle this application?" — only after reading the disclosure. */
 function HandoffDialog({ programmeId, onClose }: { programmeId: string; onClose: () => void }) {
@@ -149,8 +291,11 @@ export function ProgrammeDetailView({ id }: { id: string }) {
   const programme = useProgramme(id);
   const card = useProgrammeCard(id);
   const addToBoard = useAddToBoard();
+  const existing = useMyApplicationFor(id);
+  const sideRail = useMediaQuery(MD);
   const [tab, setTab] = useState<Tab>("overview");
   const [handoffOpen, setHandoffOpen] = useState(false);
+  const [applyOpen, setApplyOpen] = useState(false);
 
   if (programme.isPending) {
     return (
@@ -196,6 +341,21 @@ export function ProgrammeDetailView({ id }: { id: string }) {
     { value: "apply" as const, label: "Apply" },
     { value: "after" as const, label: "After graduating" },
   ];
+
+  const application = existing.data;
+  const applyButton = application ? (
+    <Button asChild size="sm">
+      <Link href={`/ai/my-application/${application.id}`}>
+        View your application
+        <ArrowRight aria-hidden className="size-4" />
+      </Link>
+    </Button>
+  ) : (
+    <Button size="sm" onClick={() => setApplyOpen(true)} disabled={existing.isPending}>
+      <Send aria-hidden className="size-4" />
+      Apply
+    </Button>
+  );
 
   return (
     <>
@@ -248,23 +408,39 @@ export function ProgrammeDetailView({ id }: { id: string }) {
             <HandHeart aria-hidden className="size-4" />
             Want a person to handle this?
           </Button>
+          {applyButton}
         </div>
       </header>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-6">
+      {/* Tablet and up: the sections run down a side rail beside the content,
+          like an application portal; on a phone they scroll across the top. */}
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value as Tab)}
+        orientation={sideRail ? "vertical" : "horizontal"}
+        className="gap-6 md:items-start md:gap-8"
+      >
         <TabsList
           variant="line"
           aria-label="Programme details"
-          className="w-full justify-start overflow-x-auto border-b border-border"
+          className={cx(
+            sideRail
+              ? "sticky top-20 w-52 shrink-0 items-stretch gap-1 border-r border-border pr-2"
+              : "w-full justify-start overflow-x-auto border-b border-border",
+          )}
         >
           {tabs.map((item) => (
-            <TabsTrigger key={item.value} value={item.value} className="flex-none px-3">
+            <TabsTrigger
+              key={item.value}
+              value={item.value}
+              className={cx("flex-none px-3", sideRail && "min-h-10 justify-start text-left")}
+            >
               {item.label}
             </TabsTrigger>
           ))}
         </TabsList>
         {/* One panel for the active tab; Radix mounts only the active one anyway. */}
-        <TabsContent value={tab}>
+        <TabsContent value={tab} className="min-w-0 flex-1">
           {tab === "overview" && (
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <div>
@@ -349,6 +525,17 @@ export function ProgrammeDetailView({ id }: { id: string }) {
 
           {tab === "apply" && (
             <div className="space-y-4">
+              <div className="rounded-r-lg border border-line border-l-4 border-l-accent bg-surface p-5 shadow-e1">
+                <h2 className="text-h4 text-ink">
+                  {application ? "Your application is open" : "Apply with Nasuru"}
+                </h2>
+                <p className="mt-1 text-body-s text-muted">
+                  {application
+                    ? `${application.status_display}${application.intake ? ` · ${application.intake}` : ""}. Upload what's still needed and follow each step.`
+                    : `Get the list of documents ${data.institution.name} needs, upload them here, and our team checks each one before it goes to the school.`}
+                </p>
+                <div className="mt-3">{applyButton}</div>
+              </div>
               {data.url ? (
                 <a
                   href={data.url}
@@ -405,6 +592,15 @@ export function ProgrammeDetailView({ id }: { id: string }) {
       </Tabs>
 
       {handoffOpen && <HandoffDialog programmeId={id} onClose={() => setHandoffOpen(false)} />}
+      {applyOpen && (
+        <ApplyDialog
+          programmeId={id}
+          schoolId={data.institution.id}
+          schoolName={data.institution.name}
+          intakes={data.intakes}
+          onClose={() => setApplyOpen(false)}
+        />
+      )}
     </>
   );
 }

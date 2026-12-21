@@ -1,6 +1,5 @@
 "use client";
 
-import { Toggle } from "@/components/shadcn/ui/toggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/ui/alert";
 import { Badge, type BadgeVariant } from "@/components/shadcn/ui/badge";
 import { Button } from "@/components/shadcn/ui/button";
@@ -9,25 +8,20 @@ import { Progress } from "@/components/shadcn/ui/progress";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   ArrowLeft,
+  Check,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
   CircleDashed,
   ClipboardList,
   Clock,
-  Download,
+  ExternalLink,
   FileText,
   Loader2,
-  MoreVertical,
   UploadCloud,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/shadcn/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -38,24 +32,15 @@ import {
 } from "@/components/shadcn/ui/dialog";
 import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
+import { MD, useMediaQuery } from "@/lib/ai/media";
 import {
   useMyApplication,
   useMyChecklist,
   useUploadChecklistDocument,
 } from "@/lib/ai/my-application";
-import type { ChecklistItem, ChecklistItemStatus } from "@/types";
+import type { Application, ChecklistItem, ChecklistItemStatus } from "@/types";
 import { cx } from "../cx";
-
-const STATUS_TONE: Record<ChecklistItemStatus, BadgeVariant> = {
-  verified: "success",
-  pending_review: "info",
-  uploaded: "info",
-  in_progress: "warning",
-  rejected: "danger",
-  waived: "neutral",
-  not_applicable: "neutral",
-  not_started: "neutral",
-};
+import { AnswerForm, AnswerSummary, MarkTaskDone } from "./AnswerForm";
 
 const STATUS_LABEL: Record<ChecklistItemStatus, string> = {
   not_started: "Not started",
@@ -73,8 +58,9 @@ function statusLabel(item: ChecklistItem): string {
   return STATUS_LABEL[item.status] ?? item.status_display;
 }
 
-/** The four review states the checklist is grouped and filtered by, modelled on
- * the application portal's Pending / In review / Approved / Rejected buckets. */
+/** Where an item stands, from the candidate's side: what they still owe
+ * ("attention" is a rejected upload to replace), what our team is checking, and
+ * what's approved. */
 type BucketKey = "attention" | "todo" | "review" | "done";
 
 function bucketOf(status: ChecklistItemStatus): BucketKey {
@@ -84,42 +70,44 @@ function bucketOf(status: ChecklistItemStatus): BucketKey {
   return "todo";
 }
 
-const BUCKETS: {
-  key: BucketKey;
+/** The portal's three groups: Pending (yours to do, rejected first), In review, Approved. */
+const GROUPS: {
+  key: "pending" | "review" | "done";
   label: string;
-  tone: BadgeVariant;
+  buckets: BucketKey[];
   icon: typeof FileText;
   header: string;
 }[] = [
   {
-    key: "attention",
-    label: "Needs attention",
-    tone: "danger",
-    icon: CircleAlert,
-    header: "border-danger-line bg-danger-bg text-danger",
-  },
-  {
-    key: "todo",
-    label: "To do",
-    tone: "warning",
-    icon: CircleDashed,
+    key: "pending",
+    label: "Pending",
+    buckets: ["attention", "todo"],
+    icon: Clock,
     header: "border-warning-line bg-warning-bg text-warning",
   },
   {
     key: "review",
-    label: "In review",
-    tone: "info",
-    icon: Clock,
+    label: "In review by Nasuru",
+    buckets: ["review"],
+    icon: CircleDashed,
     header: "border-info-line bg-info-bg text-info",
   },
   {
     key: "done",
-    label: "Verified",
-    tone: "success",
+    label: "Approved",
+    buckets: ["done"],
     icon: CircleCheck,
     header: "border-success-line bg-success-bg text-success",
   },
 ];
+
+/** Whose move it is, as the chip on an item's details says it. */
+const OWNER: Record<BucketKey, { label: string; tone: BadgeVariant }> = {
+  attention: { label: "Needs another look", tone: "danger" },
+  todo: { label: "To be completed by you", tone: "warning" },
+  review: { label: "In review by Nasuru", tone: "info" },
+  done: { label: "Approved", tone: "success" },
+};
 
 /** Validate a chosen file against the item's rules; returns a message or null. */
 function fileProblem(item: ChecklistItem, file: File): string | null {
@@ -284,87 +272,6 @@ function UploadDialog({
   );
 }
 
-function ChecklistRow({ item, applicationId }: { item: ChecklistItem; applicationId: string }) {
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const isTask = item.evidence_type === "task";
-  const canUpload = !isTask && item.status !== "verified" && item.status !== "waived";
-  const download = item.document?.current?.download_url ?? null;
-  const actionLabel = item.status === "rejected" || item.document ? "Replace" : "Upload";
-
-  return (
-    <li className="flex flex-wrap items-start gap-3 p-4 sm:flex-nowrap sm:items-center">
-      <span
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sunken text-muted"
-      >
-        <FileText className="size-4.5" />
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-semibold text-ink">{item.label}</h3>
-          {!item.is_required && <span className="text-caption text-subtle">optional</span>}
-          {item.priority === "high" && item.status !== "verified" && (
-            <Badge variant="danger">priority</Badge>
-          )}
-        </div>
-        {item.help_text && <p className="mt-0.5 text-body-s text-muted">{item.help_text}</p>}
-        {item.due_date && (
-          <p className="mt-0.5 text-caption text-subtle">
-            Due {new Date(item.due_date).toLocaleDateString()}
-          </p>
-        )}
-        {item.status === "rejected" && item.rejection_reason && (
-          <div className="mt-2">
-            <Alert variant="warning">
-              <AlertTitle>Needs another look</AlertTitle>
-              <AlertDescription>{item.rejection_reason}</AlertDescription>
-            </Alert>
-          </div>
-        )}
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        <Badge variant={STATUS_TONE[item.status] ?? "neutral"}>{statusLabel(item)}</Badge>
-        {canUpload && (
-          <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)}>
-            {actionLabel}
-          </Button>
-        )}
-        {download && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label={`Actions for ${item.label}`}
-                className="flex size-9 items-center justify-center rounded-r-sm text-muted hover:bg-sunken"
-              >
-                <MoreVertical aria-hidden className="size-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <a href={download} target="_blank" rel="noopener noreferrer">
-                  <Download aria-hidden className="text-muted" /> View upload
-                </a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
-
-      {canUpload && (
-        <UploadDialog
-          item={item}
-          applicationId={applicationId}
-          open={uploadOpen}
-          onClose={() => setUploadOpen(false)}
-        />
-      )}
-    </li>
-  );
-}
-
 /**
  * Shown while an application has no checklist yet: a counsellor is snapshotting
  * the exact requirements. The view polls in the background, so this resolves to
@@ -413,61 +320,444 @@ function ChecklistPreparing({ schoolName }: { schoolName: string }) {
   );
 }
 
-/** One collapsible status group — header with count, rows inside. */
-function BucketSection({
-  bucket,
-  items,
-  applicationId,
-}: {
-  bucket: (typeof BUCKETS)[number];
-  items: ChecklistItem[];
-  applicationId: string;
-}) {
-  const Icon = bucket.icon;
+/** The application's journey, after the portal's stepper: where it is now. */
+const STAGES = [
+  "Application created",
+  "Preparing documents",
+  "Review by Nasuru",
+  "Submitted to school",
+  "School decision",
+  "Visa",
+  "Arrival",
+] as const;
+
+const STAGE_OF_STATUS: Record<string, number> = {
+  draft: 1,
+  preparing: 1,
+  ready_to_submit: 2,
+  submitted: 3,
+  additional_info: 3,
+  offer: 4,
+  conditional_offer: 4,
+  rejected: 4,
+  accepted_offer: 4,
+  visa_applied: 5,
+  visa_granted: 5,
+  visa_refused: 5,
+  enrolled: 7,
+  withdrawn: 1,
+};
+
+function StageStepper({ status }: { status: string }) {
+  const current = STAGE_OF_STATUS[status] ?? 1;
   return (
-    <details open className="overflow-hidden rounded-r-lg border border-line bg-surface shadow-e1">
-      <summary
-        className={cx(
-          "flex cursor-pointer list-none items-center gap-2 border-b px-4 py-3 font-semibold",
-          "[&::-webkit-details-marker]:hidden",
-          bucket.header,
-        )}
-      >
-        <Icon aria-hidden className="size-4.5" />
-        <span>{bucket.label}</span>
-        <span className="tabular-nums opacity-80">({items.length})</span>
-      </summary>
-      <ul className="divide-y divide-line">
-        {items.map((item) => (
-          <ChecklistRow key={item.id} item={item} applicationId={applicationId} />
+    <section
+      aria-label="Application progress"
+      className="rounded-r-lg border border-line bg-surface p-4 shadow-e1 sm:p-5"
+    >
+      {/* Phones: the step you're on, and how far along that is. */}
+      <p className="text-body-s text-muted md:hidden">
+        Step {Math.min(current + 1, STAGES.length)} of {STAGES.length}:{" "}
+        <span className="font-semibold text-ink">
+          {STAGES[Math.min(current, STAGES.length - 1)]}
+        </span>
+      </p>
+      <ol className="mt-3 flex gap-1 md:hidden" aria-hidden>
+        {STAGES.map((stage, index) => (
+          <li
+            key={stage}
+            className={cx(
+              "h-1.5 flex-1 rounded-full",
+              index < current ? "bg-success" : index === current ? "bg-accent" : "bg-sunken",
+            )}
+          />
         ))}
-      </ul>
-    </details>
+      </ol>
+      {/* Tablet and up: every stage, ticked off as it's done. */}
+      <ol className="hidden md:flex">
+        {STAGES.map((stage, index) => {
+          const done = index < current;
+          const now = index === current;
+          return (
+            <li
+              key={stage}
+              aria-current={now ? "step" : undefined}
+              className="relative flex flex-1 flex-col items-center text-center"
+            >
+              {index > 0 && (
+                <span
+                  aria-hidden
+                  className={cx(
+                    "absolute top-3 right-1/2 left-[-50%] h-0.5",
+                    index <= current ? "bg-success" : "bg-line",
+                  )}
+                />
+              )}
+              <span
+                className={cx(
+                  "relative flex size-6 items-center justify-center rounded-full border-2 bg-surface",
+                  done && "border-success bg-success text-ink-inverse",
+                  now && "border-accent",
+                  !done && !now && "border-line",
+                )}
+              >
+                {done ? (
+                  <Check aria-hidden className="size-3.5" />
+                ) : now ? (
+                  <span aria-hidden className="size-2 rounded-full bg-accent" />
+                ) : null}
+              </span>
+              <span
+                className={cx(
+                  "mt-2 px-1 text-caption leading-tight",
+                  now ? "font-semibold text-ink" : "text-muted",
+                )}
+              >
+                {stage}
+                <span className="sr-only">{done ? " (done)" : now ? " (current)" : ""}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
-/** /ai/my-application/[id]: one school's status and its staff-reviewed checklist. */
+/** One requirement's details: what it is, where it stands, and the next move. */
+function RequirementDetail({
+  item,
+  applicationId,
+  inDialog = false,
+}: {
+  item: ChecklistItem;
+  applicationId: string;
+  /** Opened over the list on a phone: the title is the dialog's own. */
+  inDialog?: boolean;
+}) {
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const bucket = bucketOf(item.status);
+  const owner = OWNER[bucket];
+  const takesFile = item.evidence_type === "document" || item.evidence_type === "document_and_form";
+  const canUpload = takesFile && item.status !== "verified" && item.status !== "waived";
+  const current = item.document?.current ?? null;
+  const [editing, setEditing] = useState(false);
+  const hasQuestions =
+    (item.evidence_type === "form" || item.evidence_type === "document_and_form") &&
+    (item.questions?.length ?? 0) > 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={owner.tone}>{owner.label}</Badge>
+        {!item.is_required && <Badge variant="neutral">Optional</Badge>}
+        {item.priority === "high" && bucket !== "done" && <Badge variant="danger">Priority</Badge>}
+      </div>
+      <div>
+        {inDialog ? (
+          <DialogTitle className="font-display text-h3 text-ink">{item.label}</DialogTitle>
+        ) : (
+          <h2 className="font-display text-h3 text-ink">{item.label}</h2>
+        )}
+        <p className="mt-0.5 text-caption text-subtle">
+          {item.category_name}
+          {item.due_date && <> · Due {new Date(item.due_date).toLocaleDateString()}</>}
+        </p>
+      </div>
+      {(item.description || item.help_text) && (
+        <div className="space-y-2 text-body text-muted">
+          {item.description && <p className="whitespace-pre-line">{item.description}</p>}
+          {item.help_text && <p className="text-body-s">{item.help_text}</p>}
+        </div>
+      )}
+
+      {item.status === "rejected" && item.rejection_reason && (
+        <Alert variant="warning">
+          <AlertTitle>Needs another look</AlertTitle>
+          <AlertDescription>{item.rejection_reason}</AlertDescription>
+        </Alert>
+      )}
+
+      {current && (
+        <div className="flex items-center gap-3 rounded-r-md border border-line bg-sunken p-3">
+          <FileText aria-hidden className="size-5 shrink-0 text-muted" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-ink">{current.original_filename}</p>
+            <p className="text-caption text-subtle">
+              Version {current.version} · uploaded{" "}
+              {new Date(current.created_at).toLocaleDateString()}
+            </p>
+          </div>
+          {current.download_url && (
+            <a
+              href={current.download_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-body-s font-semibold text-accent hover:underline"
+            >
+              View
+              <ExternalLink aria-hidden className="size-3.5" />
+              <span className="sr-only"> {item.label} (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {bucket === "done" ? (
+        <div className="space-y-3">
+          <p className="flex items-center gap-2 text-body-s font-semibold text-success">
+            <CircleCheck aria-hidden className="size-4" />
+            {item.status === "verified"
+              ? "Checked and approved. Nothing more to do."
+              : item.status_display}
+          </p>
+          {hasQuestions && item.data && <AnswerSummary item={item} />}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {canUpload && (
+            <Button onClick={() => setUploadOpen(true)}>
+              <UploadCloud aria-hidden className="size-4" />
+              {item.status === "rejected" || current ? "Replace" : "Upload"}
+            </Button>
+          )}
+          {bucket === "review" && (
+            <p className="text-body-s text-muted">
+              Our team is checking this. We&apos;ll tell you if anything needs changing.
+            </p>
+          )}
+          {hasQuestions &&
+            (editing || bucket !== "review" ? (
+              <AnswerForm
+                item={item}
+                applicationId={applicationId}
+                onDone={() => setEditing(false)}
+              />
+            ) : (
+              <div className="space-y-2">
+                <AnswerSummary item={item} />
+                <Button variant="outline" onClick={() => setEditing(true)}>
+                  Change answers
+                </Button>
+              </div>
+            ))}
+          {!hasQuestions &&
+            (item.evidence_type === "form" || item.evidence_type === "document_and_form") && (
+              <p className="text-body-s text-muted">
+                Your counsellor sends you this questionnaire to fill in.
+              </p>
+            )}
+          {item.evidence_type === "task" &&
+            (bucket === "review" ? null : (
+              <>
+                <p className="text-body-s text-muted">
+                  This is a step to do, not a file to upload. Tell us when it&apos;s done and your
+                  counsellor will tick it off.
+                </p>
+                <MarkTaskDone item={item} applicationId={applicationId} />
+              </>
+            ))}
+          {item.evidence_type === "external" && (
+            <p className="text-body-s text-muted">
+              This is handled outside Nasuru. Your counsellor will guide you through it.
+            </p>
+          )}
+        </div>
+      )}
+
+      {canUpload && (
+        <UploadDialog
+          item={item}
+          applicationId={applicationId}
+          open={uploadOpen}
+          onClose={() => setUploadOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** A row in the requirements list; selecting it shows its details. */
+function RequirementRow({
+  item,
+  selected,
+  onSelect,
+}: {
+  item: ChecklistItem;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const bucket = bucketOf(item.status);
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={selected ? "true" : undefined}
+        className={cx(
+          "flex min-h-14 w-full items-center gap-3 rounded-r-md border bg-surface p-3 text-left transition-colors duration-m-fast ease-m",
+          "focus-visible:outline-2 focus-visible:outline-focus",
+          selected ? "border-accent shadow-e1" : "border-line hover:bg-sunken",
+        )}
+      >
+        <span
+          aria-hidden
+          className={cx(
+            "flex size-8 shrink-0 items-center justify-center rounded-full",
+            bucket === "attention" ? "bg-danger-bg text-danger" : "bg-sunken text-muted",
+          )}
+        >
+          {bucket === "attention" ? (
+            <CircleAlert className="size-4" />
+          ) : (
+            <FileText className="size-4" />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink">{item.label}</span>
+          <span className="block text-caption text-subtle">
+            {bucket === "attention" ? "Needs another look" : statusLabel(item)}
+            {!item.is_required && " · optional"}
+          </span>
+        </span>
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
+      </button>
+    </li>
+  );
+}
+
+/**
+ * The requirements, as the application portal lays them out: a list grouped
+ * Pending / In review / Approved, and the chosen item's details. On a tablet or
+ * desktop the details sit beside the list; on a phone they open over it.
+ */
+function RequirementsBoard({
+  items,
+  applicationId,
+}: {
+  items: ChecklistItem[];
+  applicationId: string;
+}) {
+  const beside = useMediaQuery(MD);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openOnPhone, setOpenOnPhone] = useState(false);
+
+  const groups = useMemo(
+    () =>
+      GROUPS.map((group) => ({
+        group,
+        items: items
+          .filter((item) => group.buckets.includes(bucketOf(item.status)))
+          .sort(
+            (a, b) =>
+              group.buckets.indexOf(bucketOf(a.status)) - group.buckets.indexOf(bucketOf(b.status)),
+          ),
+      })).filter((entry) => entry.items.length > 0),
+    [items],
+  );
+  const ordered = groups.flatMap((entry) => entry.items);
+  const selected = ordered.find((item) => item.id === selectedId) ?? ordered[0] ?? null;
+
+  function choose(item: ChecklistItem) {
+    setSelectedId(item.id);
+    if (!beside) setOpenOnPhone(true);
+  }
+
+  return (
+    <div className="md:grid md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] md:items-start md:gap-6">
+      <div className="space-y-4">
+        {groups.map(({ group, items: rows }) => {
+          const Icon = group.icon;
+          return (
+            <details
+              key={group.key}
+              open
+              className="overflow-hidden rounded-r-lg border border-line bg-sunken"
+            >
+              <summary
+                className={cx(
+                  "flex cursor-pointer list-none items-center gap-2 border-b px-4 py-3 font-semibold",
+                  "[&::-webkit-details-marker]:hidden",
+                  group.header,
+                )}
+              >
+                <Icon aria-hidden className="size-4.5" />
+                <span>{group.label}</span>
+                <span className="tabular-nums opacity-80">({rows.length})</span>
+              </summary>
+              <ul className="space-y-2 p-2">
+                {rows.map((item) => (
+                  <RequirementRow
+                    key={item.id}
+                    item={item}
+                    selected={beside && selected?.id === item.id}
+                    onSelect={() => choose(item)}
+                  />
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </div>
+
+      {beside && selected && (
+        <section
+          aria-label="Requirement details"
+          className="sticky top-20 rounded-r-lg border border-line bg-surface p-5 shadow-e1"
+        >
+          <RequirementDetail key={selected.id} item={selected} applicationId={applicationId} />
+        </section>
+      )}
+
+      {!beside && selected && (
+        <Dialog open={openOnPhone} onOpenChange={setOpenOnPhone}>
+          <DialogContent>
+            <DialogDescription className="sr-only">Requirement details</DialogDescription>
+            <RequirementDetail
+              key={selected.id}
+              item={selected}
+              applicationId={applicationId}
+              inDialog
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function SchoolMark({ application }: { application: Application }) {
+  if (application.school_logo_url) {
+    return (
+      // A school's own logo from its host; next/image would need every host listed.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={application.school_logo_url}
+        alt=""
+        className="size-14 shrink-0 rounded-r-md border border-line bg-white object-contain p-1"
+      />
+    );
+  }
+  const initials = application.school_name
+    .split(/\s+/)
+    .filter((word) => /^[A-Za-z]/.test(word))
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+  return (
+    <span
+      aria-hidden
+      className="flex size-14 shrink-0 items-center justify-center rounded-r-md bg-brand-blue-soft font-display text-h4 text-brand-blue-deep"
+    >
+      {initials || "?"}
+    </span>
+  );
+}
+
+/** /ai/my-application/[id]: one application, laid out like an application portal. */
 export function ApplicationDetailView({ id }: { id: string }) {
   const application = useMyApplication(id);
   const checklist = useMyChecklist(id);
-  const [filter, setFilter] = useState<BucketKey | "all">("all");
-
-  const counts = useMemo(() => {
-    const base: Record<BucketKey, number> = { attention: 0, todo: 0, review: 0, done: 0 };
-    for (const item of checklist.data?.items ?? []) base[bucketOf(item.status)] += 1;
-    return base;
-  }, [checklist.data]);
-
-  const sections = useMemo(() => {
-    const byBucket = new Map<BucketKey, ChecklistItem[]>();
-    for (const item of checklist.data?.items ?? []) {
-      const key = bucketOf(item.status);
-      byBucket.set(key, [...(byBucket.get(key) ?? []), item]);
-    }
-    return BUCKETS.map((bucket) => ({ bucket, items: byBucket.get(bucket.key) ?? [] })).filter(
-      (section) => section.items.length > 0 && (filter === "all" || filter === section.bucket.key),
-    );
-  }, [checklist.data, filter]);
 
   if (application.isPending) {
     return (
@@ -495,6 +785,7 @@ export function ApplicationDetailView({ id }: { id: string }) {
 
   const data = application.data;
   const list = checklist.data;
+  const attention = list?.items.filter((item) => item.status === "rejected").length ?? 0;
   const outstanding = list ? list.required_count - list.verified_count : 0;
 
   return (
@@ -506,83 +797,100 @@ export function ApplicationDetailView({ id }: { id: string }) {
         <ArrowLeft aria-hidden className="size-4" /> My application
       </Link>
 
-      <header className="mb-6">
-        <p className="text-overline font-bold tracking-[0.12em] text-brand-gold-deep uppercase">
-          {data.school_name}
-        </p>
-        <h1 className="mt-1 font-display text-h1 text-balance text-ink">
-          {data.programme_name ?? data.school_name}
-        </h1>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-s text-muted">
-          {data.intake && <span>{data.intake}</span>}
-          <span aria-hidden>·</span>
-          <Badge variant="info">{data.status_display}</Badge>
+      <header className="mb-5 flex items-start gap-4">
+        <SchoolMark application={data} />
+        <div className="min-w-0">
+          <p className="text-body-s text-muted">
+            {data.school_name}
+            {data.school_city && ` · ${data.school_city}`}
+          </p>
+          <h1 className="mt-0.5 font-display text-h1 text-balance text-ink">
+            {data.programme_name ?? data.school_name}
+          </h1>
+          <dl className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-body-s">
+            <div className="flex gap-1.5">
+              <dt className="text-muted">App ID:</dt>
+              <dd className="font-semibold text-ink tabular-nums">
+                {data.id.slice(0, 8).toUpperCase()}
+              </dd>
+            </div>
+            {data.intake && (
+              <div className="flex gap-1.5">
+                <dt className="text-muted">Intake:</dt>
+                <dd className="font-semibold text-ink">{data.intake}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="sr-only">Status</dt>
+              <dd>
+                <Badge variant="info">{data.status_display}</Badge>
+              </dd>
+            </div>
+          </dl>
         </div>
       </header>
 
-      {!list ? (
-        <ChecklistPreparing schoolName={data.school_name} />
-      ) : (
-        <div className="space-y-6">
-          <section className="rounded-r-lg border border-line bg-surface p-5 shadow-e1">
-            <Progress
-              value={list.verified_count}
-              max={Math.max(list.required_count, 1)}
-              label={`${list.verified_count} of ${list.required_count} required documents verified`}
-            />
-            {list.percent_uploaded > list.percent_complete && (
-              <p className="mt-3 text-caption text-subtle">
-                {list.uploaded_count} uploaded · {list.verified_count} verified. The bar counts
-                verified documents only, so it moves once our team has checked each one.
-              </p>
-            )}
-            {outstanding === 0 && list.required_count > 0 && (
-              <p className="mt-3 text-body-s font-semibold text-success">
-                Everything required has been verified.
-              </p>
-            )}
-          </section>
+      <div className="space-y-5">
+        <StageStepper status={data.status} />
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter requirements">
-            <Toggle
-              variant="chip"
-              pressed={filter === "all"}
-              onPressedChange={() => setFilter("all")}
-            >
-              All ({list.items.length})
-            </Toggle>
-            {BUCKETS.map(
-              (bucket) =>
-                counts[bucket.key] > 0 && (
-                  <Toggle
-                    key={bucket.key}
-                    variant="chip"
-                    pressed={filter === bucket.key}
-                    onPressedChange={() => setFilter(bucket.key)}
-                  >
-                    {bucket.label} ({counts[bucket.key]})
-                  </Toggle>
-                ),
-            )}
-          </div>
+        {attention > 0 && (
+          <Alert variant="warning">
+            <AlertTitle>
+              {attention === 1
+                ? "A document needs another look"
+                : `${attention} documents need another look`}
+            </AlertTitle>
+            <AlertDescription>
+              Open {attention === 1 ? "it" : "each one"} under Pending to see what to fix, then
+              upload a new version.
+            </AlertDescription>
+          </Alert>
+        )}
 
-          {sections.length === 0 ? (
-            <Empty>
-              <EmptyMedia>
-                <CircleCheck />
-              </EmptyMedia>
-              <EmptyTitle>Nothing here</EmptyTitle>
-              <EmptyDescription>No requirements match this filter.</EmptyDescription>
-            </Empty>
-          ) : (
-            <div className="space-y-4">
-              {sections.map(({ bucket, items }) => (
-                <BucketSection key={bucket.key} bucket={bucket} items={items} applicationId={id} />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+        {!list ? (
+          <ChecklistPreparing schoolName={data.school_name} />
+        ) : (
+          <>
+            <section className="rounded-r-lg border border-line bg-surface p-5 shadow-e1">
+              <Progress
+                value={list.verified_count}
+                max={Math.max(list.required_count, 1)}
+                label={`${list.verified_count} of ${list.required_count} required documents verified`}
+              />
+              {list.percent_uploaded > list.percent_complete && (
+                <p className="mt-3 text-caption text-subtle">
+                  {list.uploaded_count} uploaded · {list.verified_count} verified. The bar counts
+                  verified documents only, so it moves once our team has checked each one.
+                </p>
+              )}
+              {outstanding === 0 && list.required_count > 0 && (
+                <p className="mt-3 text-body-s font-semibold text-success">
+                  Everything required has been verified.
+                </p>
+              )}
+            </section>
+
+            <section aria-labelledby="requirements-heading" className="space-y-3">
+              <h2 id="requirements-heading" className="font-display text-h3 text-ink">
+                Requirements
+              </h2>
+              {list.items.length ? (
+                <RequirementsBoard items={list.items} applicationId={id} />
+              ) : (
+                <Empty>
+                  <EmptyMedia>
+                    <ClipboardList />
+                  </EmptyMedia>
+                  <EmptyTitle>No requirements yet</EmptyTitle>
+                  <EmptyDescription>
+                    Your counsellor adds them when they&apos;re confirmed.
+                  </EmptyDescription>
+                </Empty>
+              )}
+            </section>
+          </>
+        )}
+      </div>
     </>
   );
 }
