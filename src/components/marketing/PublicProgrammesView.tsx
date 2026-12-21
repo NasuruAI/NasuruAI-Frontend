@@ -16,6 +16,7 @@ const LEVEL_LABELS: Record<string, string> = {
   undergraduate: "Undergraduate",
   postgraduate: "Postgraduate",
   doctorate: "Doctorate",
+  vocational: "Vocational training",
   secondary: "Secondary school",
   language: "Language course",
 };
