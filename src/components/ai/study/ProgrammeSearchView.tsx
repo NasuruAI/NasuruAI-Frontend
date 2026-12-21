@@ -67,6 +67,9 @@ function GradeBanner() {
 }
 
 /** /ai/study (web.md §10.1): programmes you can get into, by total cost. */
+/** The same grid as the public programmes page (ProgrammeCatalogue). */
+const RESULTS_GRID = "grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3";
+
 export function ProgrammeSearchView() {
   const me = useMe();
   const router = useRouter();
@@ -367,13 +370,14 @@ export function ProgrammeSearchView() {
 
               {programmes.isPending ? (
                 <div
-                  className="space-y-3"
+                  className={RESULTS_GRID}
                   role="status"
                   aria-busy="true"
                   aria-label="Loading programmes"
                 >
-                  <Skeleton className="h-44 w-full" />
-                  <Skeleton className="h-44 w-full" />
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <Skeleton key={index} className="h-64 w-full" />
+                  ))}
                 </div>
               ) : programmes.isError ? (
                 <>
@@ -400,9 +404,9 @@ export function ProgrammeSearchView() {
               ) : (
                 <>
                   <h2 className="sr-only">Results</h2>
-                  <ol className="space-y-3" aria-label="Programmes">
+                  <ol className={RESULTS_GRID} aria-label="Programmes">
                     {data.results.map((programme) => (
-                      <li key={programme.id}>
+                      <li key={programme.id} className="h-full">
                         <ProgrammeCard
                           name={programme.name}
                           institution={programme.institution.name}

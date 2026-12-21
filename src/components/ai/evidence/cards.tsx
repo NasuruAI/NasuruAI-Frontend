@@ -509,7 +509,13 @@ export function ProgrammeCard({
 }) {
   const pill = { yes: "eligible", if: "eligible_if", no: "not_eligible" } as const;
   return (
-    <Card className={cx(recommended && "border-accent/40 ring-1 ring-accent/30")}>
+    // Fills its grid cell, with the action pinned to the bottom so a row lines up.
+    <Card
+      className={cx(
+        "flex h-full flex-col",
+        recommended && "border-accent/40 ring-1 ring-accent/30",
+      )}
+    >
       <div className="flex items-start gap-3">
         <Building2 aria-hidden className="mt-1 size-5 shrink-0 text-muted" />
         <div className="min-w-0 flex-1">
@@ -552,7 +558,7 @@ export function ProgrammeCard({
         )}
         {deadline && <CountdownChip date={deadline} label="Deadline" />}
       </div>
-      <div className="mt-4">
+      <div className="mt-auto pt-4">
         <Button asChild variant="outline" size="sm">
           <Link href={href}>See requirements</Link>
         </Button>
