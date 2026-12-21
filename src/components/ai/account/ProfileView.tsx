@@ -60,6 +60,7 @@ import {
   Trash2,
   Trophy,
   type LucideIcon,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
@@ -75,6 +76,7 @@ import {
 } from "@/lib/ai/onboarding";
 import { useMe } from "@/lib/ai/shell";
 import { COUNTRY_NAMES } from "../Flag";
+import { cx } from "../cx";
 import { factView, FactEditor, KIND_LABEL } from "../onboarding/facts";
 
 const SECTIONS: { kind: FactKind; title: string; icon: LucideIcon; empty: string }[] = [
@@ -174,6 +176,102 @@ function FactRow({
         </DropdownMenu>
       </div>
     </li>
+  );
+}
+
+/** Solid discs for a chip's initial; every pair is in scripts/check-contrast.mjs. */
+const CHIP_DISCS = [
+  "bg-muted text-ink-inverse",
+  "bg-info text-ink-inverse",
+  "bg-success text-ink-inverse",
+  "bg-accent text-on-accent",
+];
+
+/** The same skill always gets the same colour, so the row doesn't reshuffle. */
+export function chipDisc(name: string): string {
+  let hash = 0;
+  for (const char of name.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return CHIP_DISCS[hash % CHIP_DISCS.length];
+}
+
+/**
+ * Skills as removable chips: an initial on a coloured disc, the name (tap to
+ * edit) and an ×. Ones read from a document and not yet checked are dashed,
+ * with a tick to confirm them.
+ */
+function SkillChips({
+  facts,
+  onConfirm,
+  onEdit,
+  onDelete,
+}: {
+  facts: ProfileFact[];
+  onConfirm: (fact: ProfileFact) => void;
+  onEdit: (fact: ProfileFact) => void;
+  onDelete: (fact: ProfileFact) => void;
+}) {
+  const unchecked = facts.some((fact) => fact.status !== "confirmed");
+  return (
+    <div className="space-y-3">
+      <ul className="flex flex-wrap gap-2">
+        {facts.map((fact) => {
+          const name = factView(fact).title;
+          const confirmed = fact.status === "confirmed";
+          return (
+            <li
+              key={fact.id}
+              className={cx(
+                "inline-flex h-9 max-w-full items-center gap-1 rounded-full border bg-surface py-1 pr-1 pl-1 text-body-s text-ink transition-colors",
+                confirmed
+                  ? "border-line-strong hover:bg-sunken"
+                  : "border-dashed border-info-line bg-info-bg",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cx(
+                  "grid size-7 shrink-0 place-items-center rounded-full text-body-s font-medium",
+                  chipDisc(name),
+                )}
+              >
+                {name.trim().charAt(0).toUpperCase() || "?"}
+              </span>
+              <button
+                type="button"
+                onClick={() => onEdit(fact)}
+                className="min-w-0 truncate rounded-full px-1.5 font-medium"
+                aria-label={`Edit ${name}${confirmed ? "" : " (needs checking)"}`}
+              >
+                {name}
+              </button>
+              {!confirmed && (
+                <button
+                  type="button"
+                  onClick={() => onConfirm(fact)}
+                  aria-label={`Confirm ${name}`}
+                  className="grid size-7 shrink-0 place-items-center rounded-full text-success hover:bg-success-bg"
+                >
+                  <Check aria-hidden className="size-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onDelete(fact)}
+                aria-label={`Remove ${name}`}
+                className="grid size-7 shrink-0 place-items-center rounded-full text-muted hover:bg-sunken hover:text-ink"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {unchecked && (
+        <p className="text-caption text-muted">
+          Dashed skills were read from your documents. Tick the ones that are right.
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -450,7 +548,14 @@ export function ProfileView() {
                       </CardAction>
                     </CardHeader>
                     <CardContent>
-                      {entries.length ? (
+                      {entries.length && section.kind === "skill" ? (
+                        <SkillChips
+                          facts={entries}
+                          onConfirm={(fact) => act.mutate({ type: "confirm", fact }, { onError })}
+                          onEdit={(fact) => setEditing({ fact })}
+                          onDelete={(fact) => setDeleting(fact)}
+                        />
+                      ) : entries.length ? (
                         <ul className="divide-y divide-line">
                           {entries.map((fact) => (
                             <FactRow
