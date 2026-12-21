@@ -134,6 +134,10 @@ const PAIRS = [
   ["ink-inverse", "ink", 4.5, "Toast text on an ink surface", "text"],
   ["brand-gold-on-ink", "ink", 4.5, "Gold overline on an ink surface", "text"],
   ["brand-gold-on-ink", "brand-blue-deep", 4.5, "Gold overline on the deep blue panel", "text"],
+  // Skill chip initials (ProfileView SkillChips): a letter on a solid disc.
+  ["ink-inverse", "info", 4.5, "Chip initial on the info disc", "text"],
+  ["ink-inverse", "success", 4.5, "Chip initial on the success disc", "text"],
+  ["ink-inverse", "muted", 4.5, "Chip initial on the grey disc", "text"],
 
   ["danger-line", "danger-bg", 1.2, "Error panel border", "decor"],
   ["warning-line", "warning-bg", 1.2, "Warning panel border", "decor"],

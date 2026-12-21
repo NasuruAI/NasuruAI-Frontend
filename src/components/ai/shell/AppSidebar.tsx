@@ -7,7 +7,7 @@
  * Driven by the same NAV_MODULES the rest of the shell uses.
  */
 
-import { ArrowRight, ChevronRight, ChevronsUpDown, Crown } from "lucide-react";
+import { ArrowRight, ChevronRight, ChevronsUpDown, Crown, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,6 +27,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/shadcn/ui/sidebar";
 import { buttonVariants } from "@/components/shadcn/ui/button";
 import { BrandLockup } from "@/components/ai/Brand";
@@ -53,6 +54,7 @@ export function AppSidebar({
 }) {
   const live = usePathname();
   const pathname = currentPath ?? live;
+  const { isMobile, setOpenMobile } = useSidebar();
 
   return (
     <Sidebar collapsible="icon">
@@ -71,6 +73,17 @@ export function AppSidebar({
             N
           </span>
         </Link>
+        {/* The phone drawer has no other close control besides tapping outside it. */}
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => setOpenMobile(false)}
+            aria-label="Close menu"
+            className="absolute top-3 right-2 inline-flex size-10 items-center justify-center rounded-full text-muted hover:bg-sunken hover:text-ink"
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
@@ -120,20 +133,29 @@ export function AppSidebar({
 
       <SidebarFooter>
         {/* Premium upsell: a cream card when expanded, a single crown button in
-            the collapsed icon rail. Modelled on the travel reference. */}
-        <div className="relative overflow-hidden rounded-2xl border border-brand-gold-line bg-brand-gold-soft p-4 text-center group-data-[collapsible=icon]:hidden">
-          <span className="mx-auto grid size-10 place-items-center rounded-full bg-brand-gold-on-ink text-ink shadow-e1">
-            <Crown aria-hidden className="size-5" />
+            the collapsed icon rail. Modelled on the travel reference. On short
+            screens (phones, small laptops) it folds into one row so the nav
+            above keeps the room. */}
+        <div className="relative overflow-hidden rounded-2xl border border-brand-gold-line bg-brand-gold-soft p-4 text-center group-data-[collapsible=icon]:hidden short:flex short:items-center short:gap-2.5 short:p-2.5 short:text-left">
+          <span className="mx-auto grid size-10 place-items-center rounded-full bg-brand-gold-on-ink text-ink shadow-e1 short:mx-0 short:size-8 short:shrink-0">
+            <Crown aria-hidden className="size-5 short:size-4" />
           </span>
-          <p className="mt-2.5 font-display text-sm font-bold text-ink">Go Premium</p>
-          <p className="mt-0.5 text-xs leading-snug text-brand-gold-deep">
+          <p className="mt-2.5 font-display text-sm font-bold text-ink short:mt-0 short:min-w-0 short:flex-1 short:truncate">
+            Go Premium
+          </p>
+          <p className="mt-0.5 text-xs leading-snug text-brand-gold-deep short:hidden">
             Get exclusive perks and better deals.
           </p>
           <Link
             href="/ai/billing"
-            className={buttonVariants({ variant: "gold", size: "sm", className: "mt-3 w-full" })}
+            className={buttonVariants({
+              variant: "gold",
+              size: "sm",
+              className: "mt-3 w-full short:mt-0 short:size-8 short:shrink-0 short:px-0",
+            })}
           >
-            Upgrade Now
+            {/* Arrow only in the compact strip; the name stays for screen readers. */}
+            <span className="short:sr-only">Upgrade Now</span>
             <ArrowRight aria-hidden className="size-4" />
           </Link>
           {/* Brand wave flourish along the card's base. */}
@@ -141,7 +163,7 @@ export function AppSidebar({
             aria-hidden
             viewBox="0 0 240 48"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-7 w-full"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-7 w-full short:hidden"
           >
             <path
               d="M0 30 Q 70 10 140 24 T 240 20 L240 48 L0 48 Z"

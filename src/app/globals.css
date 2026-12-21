@@ -3,6 +3,8 @@
 /*---break---
  */
 @custom-variant dark (&:is(.dark *));
+/* Phones and short laptop screens, where tall chrome crowds out the content. */
+@custom-variant short (@media (max-height: 860px));
 
 /**
  * Design tokens.

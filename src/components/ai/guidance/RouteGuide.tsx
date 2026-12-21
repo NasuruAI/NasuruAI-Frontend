@@ -10,30 +10,10 @@ import { ErrorToast } from "@/components/shadcn/ui/alert";
 import { Button } from "@/components/shadcn/ui/button";
 import { Progress } from "@/components/shadcn/ui/progress";
 import { Skeleton } from "@/components/shadcn/ui/skeleton";
-import {
-  CircleCheck,
-  CircleDashed,
-  ExternalLink,
-  FileCheck2,
-  MessageCircleQuestion,
-  Quote,
-} from "lucide-react";
+import { CircleCheck, CircleDashed, FileCheck2, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { Controller } from "react-hook-form";
-import { z } from "zod";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/shadcn/ui/sheet";
-import { Field, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
-import { Textarea } from "@/components/shadcn/ui/textarea";
-import { ApiError } from "@/lib/api";
-import { type Citation, isDocumentItem, useAnswer, useAsk, useChecklist } from "@/lib/ai/routes";
-import { useZodForm } from "@/lib/forms";
+import { openHelp, useHelpRoute } from "@/lib/ai/help";
+import { isDocumentItem, useChecklist } from "@/lib/ai/routes";
 import { cx } from "../cx";
 
 import { SourceLine } from "../evidence/Source";
@@ -113,168 +93,26 @@ export function ChecklistPanel({ code }: { code: string }) {
   );
 }
 
-const askSchema = z.object({
-  question: z
-    .string()
-    .trim()
-    .min(8, { error: "Ask a full question, e.g. “Can my spouse work on this visa?”" })
-    .max(500, { error: "Keep it under 500 characters." }),
-});
-
+/**
+ * The route's summary, plus a way into the help assistant. While this page is
+ * open the assistant answers questions about this route, from its official
+ * pages, so the one chat covers both "about this route" and general help.
+ */
 export function GuideQA({ code, summary }: { code: string; summary?: string }) {
-  const ask = useAsk();
-  const [open, setOpen] = useState(false);
-  const form = useZodForm(askSchema, { question: "" });
-  const [answerId, setAnswerId] = useState<string | null>(null);
-  const answer = useAnswer(answerId);
-  const data = answer.data ?? ask.data;
-  const disclaimer = (data as { disclaimer?: string } | undefined)?.disclaimer;
-  const citations = (Array.isArray(data?.citations) ? data.citations : []) as Citation[];
-  // So the trigger can hint that an answer is waiting while the sheet is closed.
-  const working = data?.status === "answering" || ask.isPending;
-  const hasAnswer = Boolean(data) && !working;
-
-  const submit = form.handleSubmit(({ question }) =>
-    ask.mutateAsync({ route: code, question }).then(
-      (result) => setAnswerId(result.id),
-      (err: unknown) =>
-        form.setError("question", {
-          type: "server",
-          message: err instanceof ApiError ? err.message : "We couldn't send that. Try again.",
-        }),
-    ),
-  );
-
+  useHelpRoute(code);
   return (
     <div className="space-y-6">
       {summary && <p className="max-w-[70ch] text-body text-ink whitespace-pre-line">{summary}</p>}
-
-      {/* A persistent, floating trigger so the Q&A is never missed below the
-          fold. It opens a right-hand side sheet on web and a bottom sheet on
-          mobile; the offset clears the mobile bottom nav (and its safe area). */}
-      <Button
-        onClick={() => setOpen(true)}
-        aria-label="Ask about this route"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        className={cx(
-          "fixed right-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-50 rounded-full shadow-e3",
-          "md:right-6 md:bottom-6",
-        )}
-      >
-        <MessageCircleQuestion aria-hidden className="size-5" />
-        <span className="sm:hidden">Ask</span>
-        <span className="hidden sm:inline">Ask about this route</span>
-        {(working || hasAnswer) && (
-          <span
-            aria-hidden
-            className={cx(
-              "ml-0.5 size-2 rounded-full",
-              working ? "animate-pulse bg-on-accent/80" : "bg-on-accent",
-            )}
-          />
-        )}
-      </Button>
-
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
-        <SheetContent side="right" className="w-full gap-0 sm:max-w-[400px]">
-          <SheetHeader className="border-b border-border">
-            <SheetTitle className="font-display text-h3">Ask about this route</SheetTitle>
-            <SheetDescription>
-              Answers come only from the official pages for this route, with the exact words they
-              quote.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="flex-1 overflow-y-auto px-4 py-4">
-            <div className="space-y-6">
-              <form noValidate onSubmit={submit} className="space-y-3">
-                <Controller
-                  control={form.control}
-                  name="question"
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel>Your question</FieldLabel>
-                      <Textarea rows={3} maxLength={500} {...field} />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  )}
-                />
-                <Button type="submit" loading={ask.isPending} className="w-full sm:w-auto">
-                  Ask
-                </Button>
-              </form>
-
-              {data && (
-                <section
-                  aria-live="polite"
-                  aria-labelledby="answer-heading"
-                  className="rounded-r-md border border-line p-4"
-                >
-                  <h3 id="answer-heading" className="text-h4 text-ink">
-                    {data.question}
-                  </h3>
-                  {data.status === "answering" ? (
-                    <p className="mt-2 text-body text-muted">Reading the official pages…</p>
-                  ) : data.status === "not_in_sources" ? (
-                    <p className="mt-2 text-body text-ink">
-                      The official pages for this route don&apos;t answer that. Check with the
-                      embassy or a regulated adviser before you rely on anything else you read.
-                    </p>
-                  ) : data.status === "failed" ? (
-                    <ErrorToast title="We couldn't answer that just now. Try again in a minute." />
-                  ) : (
-                    <>
-                      <p className="mt-2 text-body text-ink whitespace-pre-line">{data.answer}</p>
-                      {data.partial && (
-                        <p className="mt-2 text-body-s text-warning">
-                          Part of the answer couldn&apos;t be checked against the pages, so it was
-                          left out.
-                        </p>
-                      )}
-                      {citations.length > 0 && (
-                        <ul className="mt-4 space-y-3">
-                          {citations.map((citation, index) => (
-                            <li
-                              key={`${citation.url}-${index}`}
-                              className="rounded-r-sm bg-sunken p-3"
-                            >
-                              <blockquote className="flex gap-2 text-body-s text-ink">
-                                <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
-                                {citation.quote}
-                              </blockquote>
-                              <a
-                                href={citation.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-1 inline-flex items-center gap-1 text-caption text-accent underline underline-offset-3"
-                              >
-                                {citation.name}
-                                <ExternalLink aria-hidden className="size-3" />
-                                <span className="sr-only"> (opens in a new tab)</span>
-                              </a>
-                              {citation.page_changed && (
-                                <span className="ml-2 text-caption text-warning">
-                                  The page has changed since.
-                                </span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </>
-                  )}
-                  {disclaimer && <p className="mt-4 text-caption text-subtle">{disclaimer}</p>}
-                </section>
-              )}
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+      <div className="flex flex-wrap items-center gap-3 rounded-r-md border border-line bg-sunken p-4">
+        <MessageCircleQuestion aria-hidden className="size-5 shrink-0 text-accent" />
+        <p className="min-w-0 flex-1 text-body text-ink">
+          Have a question about this route? Answers come from its official pages, with the exact
+          words quoted.
+        </p>
+        <Button size="sm" onClick={openHelp} aria-haspopup="dialog">
+          Ask about this route
+        </Button>
+      </div>
     </div>
   );
 }
