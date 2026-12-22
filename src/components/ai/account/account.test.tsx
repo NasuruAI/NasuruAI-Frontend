@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
+import { ConnectionsPanel } from "./settings/ConnectionsPanel";
 import { DevicesPanel } from "./settings/DevicesPanel";
 import { NotificationsPanel } from "./settings/NotificationsPanel";
 
@@ -180,11 +181,24 @@ describe("NotificationsPanel WhatsApp", () => {
     ).toBeInTheDocument();
   });
 
-  it("says WhatsApp is coming when it isn't set up yet", async () => {
+  it("saves the number before WhatsApp is switched on, without offering a test", async () => {
     api.GET.mockImplementation(() => ok(withWhatsApp({ ...off, available: false })));
+    api.PUT.mockImplementation(() => ok(withWhatsApp({ ...on, available: false })));
     render(wrap(<NotificationsPanel />));
-    expect(await screen.findByText(/WhatsApp updates are coming soon/)).toBeInTheDocument();
-    expect(screen.queryByLabelText("Your WhatsApp number")).not.toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Send me deadlines/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
+    expect(await screen.findByText(/as soon as we switch them on/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send a test message" })).not.toBeInTheDocument();
+  });
+
+  it("is also under Connections, where people look for it", async () => {
+    api.GET.mockImplementation((url: string) =>
+      url.includes("notifications/preferences") ? ok(withWhatsApp(off)) : ok(null),
+    );
+    render(wrap(<ConnectionsPanel />));
+    expect(await screen.findByLabelText("Your WhatsApp number")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Gmail" })).toBeInTheDocument();
   });
 });
 
