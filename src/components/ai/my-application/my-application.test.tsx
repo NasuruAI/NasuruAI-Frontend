@@ -130,7 +130,7 @@ describe("MyApplicationsView", () => {
   it("shows an empty state with no applications", async () => {
     api.GET.mockImplementation(() => ok({ count: 0, next: null, previous: null, results: [] }));
     render(wrap(<MyApplicationsView />));
-    expect(await screen.findByText("No schools yet")).toBeInTheDocument();
+    expect(await screen.findByText("No applications yet")).toBeInTheDocument();
   });
 
   it("shows a generic error (no access-fee paywall) when loading fails", async () => {
