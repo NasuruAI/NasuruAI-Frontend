@@ -17,7 +17,7 @@ import { Switch } from "@/components/shadcn/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ui/tabs";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { ApiError } from "@/lib/api";
-import { useCreateMyApplication } from "@/lib/ai/my-application";
+import { useCreateMyApplication, useMyApplications } from "@/lib/ai/my-application";
 import { useMe } from "@/lib/ai/shell";
 import {
   ADMISSIBLE_PILL,
@@ -35,6 +35,7 @@ import { COUNTRY_NAMES } from "../Flag";
 import { ProgrammeCard } from "../evidence/cards";
 import { ProgrammeCatalogue } from "@/components/marketing/ProgrammeCatalogue";
 import { ApplyBoardCatalogueCard } from "../my-application/ApplyBoardCatalogueCard";
+import { ApplicationsList } from "../my-application/MyApplicationsView";
 import { toast } from "sonner";
 
 const SORTS: { value: StudySort; label: string }[] = [
@@ -70,12 +71,16 @@ function GradeBanner() {
 /** The same grid as the public programmes page (ProgrammeCatalogue). */
 const RESULTS_GRID = "grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3";
 
+type StudyView = "foryou" | "all" | "applications";
+
 export function ProgrammeSearchView() {
   const me = useMe();
   const router = useRouter();
   const create = useCreateMyApplication();
   const panelId = useId();
-  const [view, setView] = useState<"foryou" | "all">("foryou");
+  const [view, setView] = useState<StudyView>("foryou");
+  const applications = useMyApplications();
+  const applicationCount = applications.data?.count ?? applications.data?.results?.length;
   const [draft, setDraft] = useState("");
   const [filters, setFilters] = useState<StudyFilters>(DEFAULT_STUDY_FILTERS);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -165,17 +170,41 @@ export function ProgrammeSearchView() {
         </div>
       </section>
 
-      <Tabs value={view} onValueChange={(value) => setView(value as "foryou" | "all")}>
-        <TabsList aria-label="Programme view" className="mb-5 h-10">
+      <Tabs value={view} onValueChange={(value) => setView(value as StudyView)}>
+        <TabsList aria-label="Programme view" className="mb-5 h-10 max-w-full overflow-x-auto">
           <TabsTrigger value="foryou" className="px-4">
             For you
           </TabsTrigger>
           <TabsTrigger value="all" className="px-4">
             All programmes
           </TabsTrigger>
+          <TabsTrigger value="applications" className="gap-1.5 px-4">
+            My applications
+            {applicationCount ? (
+              <span className="rounded-full bg-accent-soft px-1.5 text-caption font-semibold text-accent tabular-nums">
+                {applicationCount}
+              </span>
+            ) : null}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value={view}>
-          {view === "foryou" ? (
+          {view === "applications" ? (
+            <ApplicationsList
+              empty={
+                <>
+                  Find a programme under{" "}
+                  <button
+                    type="button"
+                    onClick={() => setView("foryou")}
+                    className="font-semibold text-accent underline underline-offset-3"
+                  >
+                    For you
+                  </button>{" "}
+                  and press Apply. Each application you start shows up here with its checklist.
+                </>
+              }
+            />
+          ) : view === "foryou" ? (
             <>
               <GradeBanner />
 

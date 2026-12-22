@@ -220,6 +220,58 @@ describe("study helpers", () => {
 });
 
 describe("ProgrammeSearchView", () => {
+  it("lists the applications you've started under My applications", async () => {
+    api.GET.mockImplementation((path: string) => {
+      if (path === "/api/ai/v1/me/") return ok({ destination: "DE" });
+      if (path === "/api/ai/v1/me/grade/") return ok({ degree: {}, converted: null });
+      if (path === "/api/applications/") {
+        return ok({
+          count: 1,
+          next: null,
+          previous: null,
+          results: [
+            {
+              id: "a1",
+              school: "s1",
+              school_name: "HWR Berlin",
+              school_city: "Berlin",
+              programme: "p1",
+              programme_name: "International Business",
+              intake: "October 2027",
+              status: "draft",
+              status_display: "Draft",
+              target_submission_date: null,
+              checklist: {
+                percent_complete: 0,
+                percent_uploaded: 0,
+                required_count: 7,
+                verified_count: 0,
+              },
+            },
+          ],
+        });
+      }
+      return ok({
+        country: "DE",
+        count: 0,
+        page: 1,
+        page_size: 25,
+        results: [],
+        not_shown: { not_admissible: 0 },
+        your_grade: null,
+      });
+    });
+
+    render(wrap(<ProgrammeSearchView />));
+    const tab = await screen.findByRole("tab", { name: /My applications/ });
+    await waitFor(() => expect(tab).toHaveTextContent("1"));
+    fireEvent.mouseDown(tab);
+    fireEvent.click(tab);
+    const link = await screen.findByRole("link", { name: /International Business/ });
+    expect(link).toHaveAttribute("href", "/ai/my-application/a1");
+    expect(screen.getByText("0 of 7 required documents verified")).toBeInTheDocument();
+  });
+
   it("shows the full shared programme catalogue under the All programmes tab", async () => {
     api.GET.mockImplementation((path: string) => {
       if (path === "/api/ai/v1/me/") return ok({ destination: "GB" });
