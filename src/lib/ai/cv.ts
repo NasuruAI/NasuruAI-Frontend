@@ -47,9 +47,8 @@ export function cvContent(document: Pick<GeneratedDoc, "kind" | "content">): CvC
 export function letterContent(
   document: Pick<GeneratedDoc, "kind" | "content">,
 ): CoverLetterContent | null {
-  return document.kind === "cover_letter"
-    ? ((document.content ?? null) as CoverLetterContent | null)
-    : null;
+  // A statement of purpose is letter-shaped too.
+  return document.kind !== "cv" ? ((document.content ?? null) as CoverLetterContent | null) : null;
 }
 
 // --- ATS readiness score ------------------------------------------------------------

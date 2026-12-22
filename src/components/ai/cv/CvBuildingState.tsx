@@ -16,7 +16,17 @@ import { cx } from "../cx";
 /** ~1.9s a step: long enough to read, short enough to feel like motion. */
 const STEP_MS = 1900;
 
-function steps(kind: "cv" | "cover_letter", formatTitle: string): string[] {
+type Kind = "cv" | "cover_letter" | "statement";
+
+function steps(kind: Kind, formatTitle: string): string[] {
+  if (kind === "statement") {
+    return [
+      "Gathering your confirmed facts",
+      "Reading the programme",
+      "Drafting your statement in the country's convention",
+      "Grounding every line in your facts",
+    ];
+  }
   if (kind === "cover_letter") {
     return [
       "Gathering your confirmed facts",
@@ -64,7 +74,7 @@ export function CvBuildingState({
   formatTitle,
   country,
 }: {
-  kind: "cv" | "cover_letter";
+  kind: Kind;
   formatTitle: string;
   country?: string;
 }) {
@@ -77,7 +87,12 @@ export function CvBuildingState({
     return () => window.clearTimeout(timer);
   }, [active, labels.length]);
 
-  const noun = kind === "cover_letter" ? "cover letter" : formatTitle;
+  const noun =
+    kind === "cover_letter"
+      ? "cover letter"
+      : kind === "statement"
+        ? "statement of purpose"
+        : formatTitle;
 
   return (
     <section

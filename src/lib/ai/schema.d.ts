@@ -5874,6 +5874,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/checklist-items/{id}/attach/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Use a document the student already has for this requirement; it goes
+         *     for review like an upload.
+         */
+        post: operations["checklist_items_attach_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/checklist-items/{id}/build/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Have Nasuru write this requirement's document (a CV, a statement of
+         *     purpose) from the student's profile, in the destination's convention.
+         *     Written in the background: poll the sources until it's ready.
+         */
+        post: operations["checklist_items_build_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/checklist-items/{id}/review/": {
         parameters: {
             query?: never;
@@ -5885,6 +5926,27 @@ export interface paths {
         put?: never;
         /** @description Verify, reject or waive an item. The review queue's write endpoint. */
         post: operations["checklist_items_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/checklist-items/{id}/sources/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Documents the student already has that could meet this requirement
+         *     (from onboarding, written by Nasuru, or sent with another
+         *     application), and what Nasuru can write for it.
+         */
+        get: operations["checklist_items_sources_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6927,6 +6989,11 @@ export interface components {
             /** Format: date */
             effective_from?: string;
         };
+        AttachSourceRequest: {
+            origin: components["schemas"]["DocumentOriginEnum"];
+            /** Format: uuid */
+            id: string;
+        };
         /**
          * @description The byline.
          *
@@ -7123,6 +7190,13 @@ export interface components {
             /** @description Tag pages are usually a subset of a category page; indexing both splits the ranking. */
             noindex_tag_pages?: boolean;
         };
+        /**
+         * @description * `` -
+         *     * `cv` - cv
+         *     * `statement` - statement
+         * @enum {string}
+         */
+        BuilderEnum: "cv" | "statement";
         /**
          * @description * `fixed` - Fixed amount
          *     * `percentage` - Percentage of the referred student's payment
@@ -7794,7 +7868,7 @@ export interface components {
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            kind: "cover_letter";
+            kind: "cover_letter" | "statement";
             format: string;
             name: string;
             contact: string[];
@@ -7967,10 +8041,11 @@ export interface components {
          *     * `download` - Downloaded
          *     * `extract` - Read by the model
          *     * `check` - Checked
+         *     * `share` - Added to an application
          *     * `delete` - Deleted
          * @enum {string}
          */
-        DocumentAccessActionEnum: "upload" | "view" | "download" | "extract" | "check" | "delete";
+        DocumentAccessActionEnum: "upload" | "view" | "download" | "extract" | "check" | "share" | "delete";
         /**
          * @description One destination's CV or résumé format, for the country chips and the
          *     rules panel ("Germany: photo optional (off)…").
@@ -8001,6 +8076,13 @@ export interface components {
          * @enum {string}
          */
         DocumentKindEnum: "cv" | "degree_certificate" | "transcript" | "passport_bio" | "language_test" | "bank_statement" | "tb_certificate" | "police_certificate" | "offer_letter" | "visa" | "other";
+        /**
+         * @description * `vault` - From your profile
+         *     * `generated` - Written by Nasuru
+         *     * `previous` - Sent with another application
+         * @enum {string}
+         */
+        DocumentOriginEnum: "vault" | "generated" | "previous";
         DocumentUpload: {
             /** Format: uuid */
             readonly id: string;
@@ -8569,6 +8651,13 @@ export interface components {
             /** Format: uuid */
             job?: string | null;
             readonly job_title: string;
+            /**
+             * Format: uuid
+             * @description The study programme a statement of purpose is written for.
+             */
+            programme?: string | null;
+            readonly programme_name: string;
+            readonly school_name: string;
             /** @description Date of birth and nationality, only where that country's CVs expect them. */
             include_personal_details?: boolean;
             /** @description Body written in the destination's language (German, Dutch), not English. */
@@ -8595,13 +8684,19 @@ export interface components {
         /**
          * @description * `cv` - CV
          *     * `cover_letter` - Cover letter
+         *     * `statement` - Statement of purpose
          * @enum {string}
          */
-        GeneratedDocumentKindEnum: "cv" | "cover_letter";
+        GeneratedDocumentKindEnum: "cv" | "cover_letter" | "statement";
         GeneratedDocumentRequestRequest: {
             kind: components["schemas"]["GeneratedDocumentKindEnum"];
             /** Format: uuid */
             job?: string | null;
+            /**
+             * Format: uuid
+             * @description The study programme a statement of purpose is for (required for that kind).
+             */
+            programme?: string | null;
             /** @default  */
             country: string;
             /**
@@ -9041,6 +9136,21 @@ export interface components {
          * @enum {string}
          */
         InterviewKindEnum: "job" | "visa" | "admission" | "credibility";
+        ItemSources: {
+            /**
+             * @description What Nasuru can write for this requirement, if anything.
+             *
+             *     * `` -
+             *     * `cv` - cv
+             *     * `statement` - statement
+             */
+            builder: components["schemas"]["BuilderEnum"] | components["schemas"]["BlankEnum"];
+            builder_label: string;
+            /** @description The convention it's written in, e.g. “German Lebenslauf”. */
+            builder_format: string;
+            country: string;
+            documents: components["schemas"]["SourceDocument"][];
+        };
         JobAlertSent: {
             /** Format: uuid */
             job: string;
@@ -9407,12 +9517,6 @@ export interface components {
         OpsReplayRequest: {
             ids: string[];
         };
-        /**
-         * @description * `extracted` - Read from a document
-         *     * `entered` - Entered by the candidate
-         * @enum {string}
-         */
-        OriginEnum: "extracted" | "entered";
         PackFromUrlRequest: {
             /** @description A job's page or its application form. */
             url: string;
@@ -11489,7 +11593,7 @@ export interface components {
             /** @description Validated against apps.candidates.schemas for the kind. */
             data: unknown;
             status?: components["schemas"]["ProfileFactStatusEnum"];
-            origin: components["schemas"]["OriginEnum"];
+            origin: components["schemas"]["ProfileFactOriginEnum"];
             readonly source_document: {
                 [key: string]: unknown;
             } | null;
@@ -11516,6 +11620,12 @@ export interface components {
          * @enum {string}
          */
         ProfileFactKindEnum: "work" | "education" | "certification" | "test_score" | "language" | "skill";
+        /**
+         * @description * `extracted` - Read from a document
+         *     * `entered` - Entered by the candidate
+         * @enum {string}
+         */
+        ProfileFactOriginEnum: "extracted" | "entered";
         /**
          * @description * `unconfirmed` - Please confirm
          *     * `confirmed` - Confirmed
@@ -12704,6 +12814,33 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        /** @description A document the student already has that could meet a requirement. */
+        SourceDocument: {
+            origin: components["schemas"]["DocumentOriginEnum"];
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description Where it came from, e.g. “Uploaded during onboarding”. */
+            detail: string;
+            /**
+             * @description Generated documents can still be being written.
+             *
+             *     * `ready` - ready
+             *     * `queued` - queued
+             *     * `failed` - failed
+             */
+            status: components["schemas"]["SourceDocumentStatusEnum"];
+            country: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /**
+         * @description * `ready` - ready
+         *     * `queued` - queued
+         *     * `failed` - failed
+         * @enum {string}
+         */
+        SourceDocumentStatusEnum: "ready" | "queued" | "failed";
         /**
          * @description * `official_page` - Official guidance page
          *     * `open_data` - Open dataset
@@ -25665,6 +25802,64 @@ export interface operations {
             };
         };
     };
+    checklist_items_attach_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this checklist item instance. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AttachSourceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttachSourceRequest"];
+                "application/json": components["schemas"]["AttachSourceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItem"];
+                };
+            };
+        };
+    };
+    checklist_items_build_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this checklist item instance. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDocument"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDocument"];
+                };
+            };
+        };
+    };
     checklist_items_review_create: {
         parameters: {
             query?: never;
@@ -25689,6 +25884,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChecklistItem"];
+                };
+            };
+        };
+    };
+    checklist_items_sources_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this checklist item instance. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemSources"];
                 };
             };
         };

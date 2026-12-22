@@ -30,6 +30,18 @@ import { CvBuildingState } from "./CvBuildingState";
 import { CvRoleEditor } from "./CvBulletEditor";
 import { CvPreview } from "./CvPreview";
 
+/** "CV for Data Analyst", "Statement of purpose for MSc Data Science", "Master CV". */
+function documentTitle(document: {
+  kind_label: string;
+  job?: string | null;
+  job_title?: string | null;
+  programme_name?: string | null;
+}): string {
+  if (document.job) return `${document.kind_label} for ${document.job_title}`;
+  if (document.programme_name) return `${document.kind_label} for ${document.programme_name}`;
+  return `Master ${document.kind_label}`;
+}
+
 function move<T>(items: T[], from: number, to: number): T[] {
   const next = [...items];
   const [item] = next.splice(from, 1);
@@ -247,9 +259,7 @@ export function CvEditorView({ id }: { id: string }) {
   // query polls (and streams) while queued, so this flips to the editor itself.
   if (!document.isError && document.data?.status === "queued") {
     const building = document.data;
-    const buildingTitle = building.job
-      ? `${building.kind_label} for ${building.job_title}`
-      : `Master ${building.kind_label}`;
+    const buildingTitle = documentTitle(building);
     return (
       <>
         <Link
@@ -288,7 +298,7 @@ export function CvEditorView({ id }: { id: string }) {
   const cv = cvContent(data);
   const letter = letterContent(data);
   const rules = formats.data?.find((format) => format.country === data.country)?.rules ?? [];
-  const title = data.job ? `${data.kind_label} for ${data.job_title}` : `Master ${data.kind_label}`;
+  const title = documentTitle(data);
 
   async function download(format: "pdf" | "docx") {
     setDownloadError(null);

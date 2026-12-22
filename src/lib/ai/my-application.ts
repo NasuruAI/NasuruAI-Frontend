@@ -12,6 +12,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiErrorFrom } from "@/lib/api";
 import type { Application, Checklist } from "@/types";
+import type { components } from "./schema";
 import { ai, unwrap } from "./client";
 
 type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] };
@@ -185,5 +186,58 @@ export function useAnswerChecklistItem(applicationId: string) {
         }),
       ),
     onSuccess: () => void client.invalidateQueries({ queryKey: checklistKey(applicationId) }),
+  });
+}
+
+export type ItemSources = components["schemas"]["ItemSources"];
+export type SourceDocument = components["schemas"]["SourceDocument"];
+
+const sourcesKey = (itemId: string) => ["my-application", "sources", itemId] as const;
+
+/**
+ * Documents the student already has that could meet a requirement (from
+ * onboarding, written by Nasuru, or sent with another application), and what
+ * Nasuru can write for it. Polls while a document is still being written.
+ */
+export function useItemSources(itemId: string, enabled = true) {
+  return useQuery({
+    queryKey: sourcesKey(itemId),
+    queryFn: () =>
+      unwrap(
+        ai.GET("/api/checklist-items/{id}/sources/", { params: { path: { id: itemId } } }),
+      ) as Promise<ItemSources>,
+    enabled: enabled && Boolean(itemId),
+    refetchInterval: (query) =>
+      query.state.data?.documents?.some((doc) => doc.status === "queued") ? 3000 : false,
+  });
+}
+
+/** Use a document the student already has for a requirement; it goes for review. */
+export function useAttachSource(applicationId: string, itemId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { origin: SourceDocument["origin"]; id: string }) =>
+      unwrap(
+        ai.POST("/api/checklist-items/{id}/attach/", {
+          params: { path: { id: itemId } },
+          body,
+        }),
+      ),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: checklistKey(applicationId) });
+      void client.invalidateQueries({ queryKey: sourcesKey(itemId) });
+    },
+  });
+}
+
+/** Have Nasuru write a requirement's document (a CV, a statement of purpose). */
+export function useBuildForItem(itemId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(
+        ai.POST("/api/checklist-items/{id}/build/", { params: { path: { id: itemId } } }),
+      ) as Promise<SourceDocument>,
+    onSuccess: () => void client.invalidateQueries({ queryKey: sourcesKey(itemId) }),
   });
 }
