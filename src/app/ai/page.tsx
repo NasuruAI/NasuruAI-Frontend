@@ -191,13 +191,13 @@ export default function AiLandingPage() {
       <FeaturedScholarshipPopup />
       <main id="main">
         {/* ---------------------------------------------------------- Hero -- */}
-        {/* The background video and its 10% dark overlay are fixed-colour in both
+        {/* The background video and its 20% dark overlay are fixed-colour in both
             themes, so the copy over them uses white rather than theme tokens. */}
         <section className="relative isolate overflow-hidden bg-[#0b2447]">
           <HeroVideo className="pointer-events-none absolute inset-0 -z-20 size-full object-cover" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-black/10"
+            className="pointer-events-none absolute inset-0 -z-10 bg-black/20"
           />
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-14">
             <div className="max-w-2xl text-white text-shadow-lg/40">
