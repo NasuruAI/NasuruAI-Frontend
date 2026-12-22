@@ -12,6 +12,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/
 import { Input } from "@/components/shadcn/ui/input";
 import { Switch } from "@/components/shadcn/ui/switch";
 import { usePreferences, useSetPreference, useSetQuietHours } from "@/lib/ai/account";
+import { WhatsAppSection, WhatsAppUnavailable } from "./WhatsAppSection";
 
 export function NotificationsPanel() {
   const preferences = usePreferences();
@@ -23,7 +24,7 @@ export function NotificationsPanel() {
   if (preferences.isError || !preferences.data) {
     return <ErrorToast title="We couldn't load your notification settings." />;
   }
-  const { channels, categories, quiet_hours, daily_cap } = preferences.data;
+  const { channels, categories, quiet_hours, daily_cap, whatsapp } = preferences.data;
 
   function toggle(category: string, channel: string, enabled: boolean) {
     setError(null);
@@ -35,6 +36,13 @@ export function NotificationsPanel() {
 
   return (
     <div className="space-y-8">
+      {whatsapp?.available ? (
+        // Keyed by the saved number so the form resets when it changes.
+        <WhatsAppSection key={`${whatsapp.number}:${whatsapp.opted_in}`} whatsapp={whatsapp} />
+      ) : (
+        whatsapp && <WhatsAppUnavailable />
+      )}
+
       <section>
         <h2 className="text-h3 text-ink">What goes where</h2>
         <p className="mt-1 text-body-s text-muted">
@@ -58,7 +66,11 @@ export function NotificationsPanel() {
                       <FieldContent>
                         <FieldLabel className="text-body font-normal">{channel.label}</FieldLabel>
                         <FieldDescription>
-                          {!channel.connected ? "Not connected yet" : undefined}
+                          {!channel.connected
+                            ? channel.channel === "whatsapp" && whatsapp?.available
+                              ? "Add your number above"
+                              : "Not connected yet"
+                            : undefined}
                         </FieldDescription>
                       </FieldContent>
                       <Switch

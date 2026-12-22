@@ -102,6 +102,92 @@ describe("NotificationsPanel", () => {
   });
 });
 
+describe("NotificationsPanel WhatsApp", () => {
+  const off = {
+    available: true,
+    number: "+2348012345678",
+    number_display: "+234 801 234 5678",
+    opted_in: false,
+    opted_in_at: null,
+  };
+  const on = { ...off, opted_in: true, opted_in_at: "2026-12-22T10:00:00Z" };
+  const withWhatsApp = (whatsapp: unknown) => ({ ...PREFERENCES, whatsapp });
+
+  it("asks for consent, then saves the number and shows where updates go", async () => {
+    api.GET.mockImplementation(() => ok(withWhatsApp(off)));
+    api.PUT.mockImplementation(() => ok(withWhatsApp(on)));
+    render(wrap(<NotificationsPanel />));
+
+    const input = await screen.findByLabelText("Your WhatsApp number");
+    // Prefilled from the number we already hold.
+    expect(input).toHaveValue("+234 801 234 5678");
+    fireEvent.change(input, { target: { value: "0801 234 5678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
+    expect(
+      await screen.findByText("Tick the box to agree to WhatsApp messages."),
+    ).toBeInTheDocument();
+    expect(api.PUT).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Send me deadlines/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
+    await waitFor(() =>
+      expect(api.PUT).toHaveBeenCalledWith("/api/ai/v1/me/notifications/whatsapp/", {
+        body: { number: "0801 234 5678", consent: true },
+      }),
+    );
+    expect(await screen.findByText("+234 801 234 5678")).toBeInTheDocument();
+    expect(screen.getByText(/Updates go to/)).toBeInTheDocument();
+  });
+
+  it("shows why a number was refused", async () => {
+    api.GET.mockImplementation(() => ok(withWhatsApp(off)));
+    api.PUT.mockImplementation(() =>
+      Promise.resolve({
+        data: undefined,
+        error: {
+          detail: "That number isn't valid.",
+          code: "invalid_number",
+          number: ["That number isn't valid."],
+        },
+        response: new Response(null, { status: 400 }),
+      }),
+    );
+    render(wrap(<NotificationsPanel />));
+    fireEvent.change(await screen.findByLabelText("Your WhatsApp number"), {
+      target: { value: "12345" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Send me deadlines/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
+    expect(await screen.findByText("That number isn't valid.")).toBeInTheDocument();
+  });
+
+  it("sends a test message and can be turned off", async () => {
+    api.GET.mockImplementation(() => ok(withWhatsApp(on)));
+    api.POST.mockImplementation(() => ok({ detail: "Sent to +234 801 234 5678." }));
+    api.DELETE.mockImplementation(() => ok(withWhatsApp({ ...on, opted_in: false })));
+    render(wrap(<NotificationsPanel />));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Send a test message" }));
+    expect(await screen.findByText("Sent to +234 801 234 5678.")).toBeInTheDocument();
+    expect(api.POST).toHaveBeenCalledWith("/api/ai/v1/me/notifications/whatsapp/test/");
+
+    fireEvent.click(screen.getByRole("button", { name: "Turn off WhatsApp" }));
+    await waitFor(() =>
+      expect(api.DELETE).toHaveBeenCalledWith("/api/ai/v1/me/notifications/whatsapp/"),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Turn on WhatsApp updates" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says WhatsApp is coming when it isn't set up yet", async () => {
+    api.GET.mockImplementation(() => ok(withWhatsApp({ ...off, available: false })));
+    render(wrap(<NotificationsPanel />));
+    expect(await screen.findByText(/WhatsApp updates are coming soon/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Your WhatsApp number")).not.toBeInTheDocument();
+  });
+});
+
 describe("DevicesPanel", () => {
   it("shows an empty state when there are no devices", async () => {
     api.GET.mockImplementation(() => ok([]));

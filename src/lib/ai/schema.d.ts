@@ -3182,6 +3182,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/v1/me/notifications/whatsapp/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description The candidate's WhatsApp number and consent, from notification settings.
+         *
+         *     PUT saves the number they want messages on (normalised to +234…) and
+         *     records their consent with it; DELETE stops WhatsApp messages. Both return
+         *     the whole preferences picture, so the settings screen updates in one go.
+         */
+        put: operations["ai_v1_me_notifications_whatsapp_update"];
+        post?: never;
+        /**
+         * @description The candidate's WhatsApp number and consent, from notification settings.
+         *
+         *     PUT saves the number they want messages on (normalised to +234…) and
+         *     records their consent with it; DELETE stops WhatsApp messages. Both return
+         *     the whole preferences picture, so the settings screen updates in one go.
+         */
+        delete: operations["ai_v1_me_notifications_whatsapp_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/me/notifications/whatsapp/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Send one test message now, so the candidate sees WhatsApp working. */
+        post: operations["ai_v1_me_notifications_whatsapp_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/v1/me/occupation/": {
         parameters: {
             query?: never;
@@ -6204,6 +6251,8 @@ export interface paths {
          *     WhatsApp Business policy requires an opt-in that the business can evidence
          *     before the first message. Holding somebody's number is not consent, so this
          *     is a deliberate action with a timestamp rather than a checkbox default.
+         *     The body may carry the number to use (``{"number": "+234…"}``); without
+         *     one, the number already on the account is used.
          */
         post: operations["notifications_whatsapp_create"];
         /**
@@ -6212,6 +6261,8 @@ export interface paths {
          *     WhatsApp Business policy requires an opt-in that the business can evidence
          *     before the first message. Holding somebody's number is not consent, so this
          *     is a deliberate action with a timestamp rather than a checkbox default.
+         *     The body may carry the number to use (``{"number": "+234…"}``); without
+         *     one, the number already on the account is used.
          */
         delete: operations["notifications_whatsapp_destroy"];
         options?: never;
@@ -13556,6 +13607,15 @@ export interface components {
             total: number;
             gain: number;
         };
+        /** @description The number to message, as typed. It is normalised (and checked) on save. */
+        WhatsAppConnectRequest: {
+            number?: string;
+        };
+        /** @description The candidate's settings form: a number and an explicit yes. */
+        WhatsAppConsentRequest: {
+            number: string;
+            consent: boolean;
+        };
         YourGrade: {
             as_written: string;
             uk_class: string | null;
@@ -19738,6 +19798,75 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["PreferenceChangesRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ai_v1_me_notifications_whatsapp_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppConsentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WhatsAppConsentRequest"];
+                "multipart/form-data": components["schemas"]["WhatsAppConsentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ai_v1_me_notifications_whatsapp_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ai_v1_me_notifications_whatsapp_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -26334,7 +26463,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppConnectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WhatsAppConnectRequest"];
+                "multipart/form-data": components["schemas"]["WhatsAppConnectRequest"];
+            };
+        };
         responses: {
             /** @description Opted in. */
             200: {

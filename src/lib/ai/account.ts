@@ -26,11 +26,23 @@ export type NotifyCategory = {
   always_email: boolean;
   channels: Record<string, boolean>;
 };
+export type WhatsAppState = {
+  /** WhatsApp is set up on our side (Zoho key, sender and templates). */
+  available: boolean;
+  /** The number we'd message, as +2348012345678, or "". */
+  number: string;
+  /** The same number, spaced for reading: +234 801 234 5678. */
+  number_display: string;
+  opted_in: boolean;
+  opted_in_at: string | null;
+};
 export type Preferences = {
   channels: NotifyChannel[];
   categories: NotifyCategory[];
   quiet_hours: { start: string | null; end: string | null };
   daily_cap: number;
+  /** Older servers don't send it; treat as unavailable. */
+  whatsapp?: WhatsAppState;
 };
 
 export type DataExport = {
@@ -90,6 +102,36 @@ export function useSetQuietHours() {
         }),
       ) as unknown as Promise<Preferences>,
     onSuccess: (data) => client.setQueryData(accountKeys.preferences, data),
+  });
+}
+
+// --- WhatsApp: the number to message, consent, and a test ---------------
+
+const WHATSAPP = "/api/ai/v1/me/notifications/whatsapp/" as const;
+
+/** Save the number the candidate wants WhatsApp updates on, with their consent. */
+export function useConnectWhatsApp() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (number: string) =>
+      unwrap(
+        ai.PUT(WHATSAPP, { body: { number, consent: true } as never }),
+      ) as unknown as Promise<Preferences>,
+    onSuccess: (data) => client.setQueryData(accountKeys.preferences, data),
+  });
+}
+
+export function useDisconnectWhatsApp() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(ai.DELETE(WHATSAPP)) as unknown as Promise<Preferences>,
+    onSuccess: (data) => client.setQueryData(accountKeys.preferences, data),
+  });
+}
+
+export function useTestWhatsApp() {
+  return useMutation({
+    mutationFn: () => unwrap(ai.POST(`${WHATSAPP}test/`)) as unknown as Promise<{ detail: string }>,
   });
 }
 
