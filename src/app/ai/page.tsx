@@ -25,6 +25,9 @@ import Link from "next/link";
 import { FeaturedScholarshipPopup } from "@/components/ai/study/FeaturedScholarshipPopup";
 import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { BrandLockup } from "@/components/ai/Brand";
+import { HeroVideo } from "@/components/ai/HeroVideo";
+import { HERO_POSTER } from "@/lib/ai/hero-video";
+import { preconnect, preload } from "react-dom";
 import { ArticleCard } from "@/components/ai/articles/ArticleCard";
 import { featuredArticles } from "@/lib/articles";
 
@@ -180,25 +183,31 @@ function ToneIcon({
 }
 
 export default function AiLandingPage() {
+  // The hero video's poster fills the first screen, so fetch it early.
+  preconnect("https://res.cloudinary.com");
+  preload(HERO_POSTER, { as: "image", fetchPriority: "high" });
   return (
     <div className="bg-canvas text-ink">
       <FeaturedScholarshipPopup />
       <main id="main">
         {/* ---------------------------------------------------------- Hero -- */}
-        <section className="relative isolate overflow-hidden bg-canvas">
+        {/* The background video and its 10% dark overlay are fixed-colour in both
+            themes, so the copy over them uses white rather than theme tokens. */}
+        <section className="relative isolate overflow-hidden bg-[#0b2447]">
+          <HeroVideo className="pointer-events-none absolute inset-0 -z-20 size-full object-cover" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-40 right-[-8rem] -z-10 size-[34rem] rounded-full bg-accent-soft/70 blur-3xl"
+            className="pointer-events-none absolute inset-0 -z-10 bg-black/10"
           />
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-14">
-            <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand-gold-line bg-brand-gold-soft px-3.5 py-1.5 text-caption font-bold text-brand-gold-deep">
+            <div className="max-w-2xl text-white text-shadow-lg/40">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand-gold-line bg-brand-gold-soft px-3.5 py-1.5 text-caption font-bold text-brand-gold-deep text-shadow-none">
                 <Star aria-hidden className="size-4 fill-brand-gold-deep" />
                 Your global immigration companion
               </p>
               <h1 className="mt-6 text-display-xl text-balance">
                 Plan your move abroad with{" "}
-                <span className="relative whitespace-nowrap text-accent">
+                <span className="relative whitespace-nowrap text-[#f6b51e]">
                   confidence
                   <svg
                     aria-hidden="true"
@@ -216,11 +225,11 @@ export default function AiLandingPage() {
                   </svg>
                 </span>
               </h1>
-              <p className="mt-6 max-w-xl text-body-l leading-8 text-muted">
+              <p className="mt-6 max-w-xl text-body-l leading-8 text-white/90">
                 Check your visa eligibility, explore opportunities, and get step-by-step guidance —
                 all in one place, grounded in sources you can verify.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-8 flex flex-col gap-3 text-shadow-none sm:flex-row sm:items-center">
                 <Button asChild size="lg" className="h-14 px-6 text-base shadow-e2">
                   <Link href="/ai/tools/eligibility">
                     <Search aria-hidden className="size-4" />
@@ -249,7 +258,7 @@ export default function AiLandingPage() {
                     />
                   ))}
                 </div>
-                <p className="text-body-s font-medium text-muted">
+                <p className="text-body-s font-medium text-white/90">
                   Built for people planning their move from Nigeria.
                 </p>
               </div>
