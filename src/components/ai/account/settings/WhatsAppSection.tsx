@@ -1,22 +1,27 @@
 "use client";
 
 /**
- * Settings → Notifications → WhatsApp: the number the candidate wants updates
- * on, their consent (WhatsApp requires a recorded opt-in), a test message, and
- * a way to turn it off. Deadlines and other important updates go there once
- * it's on; the matrix below decides the rest.
+ * WhatsApp, in Settings → Notifications and Settings → Connections: the number
+ * the candidate wants updates on, their consent (WhatsApp requires a recorded
+ * opt-in), a test message, and a way to turn it off. Deadlines and other
+ * important updates go there once it's on; the matrix decides the rest.
+ *
+ * The number can be saved before WhatsApp is switched on server-side
+ * (``available``): messages then start with no further step, and only the
+ * test button waits.
  */
 
 import { MessageCircle } from "lucide-react";
 import { useId, useState } from "react";
-import { Banner } from "@/components/shadcn/ui/alert";
 import { Button } from "@/components/shadcn/ui/button";
 import { Checkbox } from "@/components/shadcn/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
 import { Input } from "@/components/shadcn/ui/input";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
 import {
   useConnectWhatsApp,
   useDisconnectWhatsApp,
+  usePreferences,
   useTestWhatsApp,
   type WhatsAppState,
 } from "@/lib/ai/account";
@@ -78,20 +83,26 @@ export function WhatsAppSection({ whatsapp }: { whatsapp: WhatsAppState }) {
             Updates go to{" "}
             <span className="font-semibold tabular-nums">{whatsapp.number_display}</span>
           </p>
+          {!whatsapp.available && (
+            <p className="mt-1 text-body-s text-muted">
+              Saved. WhatsApp messages start here as soon as we switch them on. You don&apos;t need
+              to do anything else.
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-
-              loading={test.isPending}
-              onClick={() => test.mutate()}
-            >
-              Send a test message
-            </Button>
+            {whatsapp.available && (
+              <Button
+                type="button"
+                variant="outline"
+                loading={test.isPending}
+                onClick={() => test.mutate()}
+              >
+                Send a test message
+              </Button>
+            )}
             <Button
               type="button"
               variant="tertiary"
-
               onClick={() => {
                 setNumber(whatsapp.number_display);
                 setEditing(true);
@@ -103,7 +114,6 @@ export function WhatsAppSection({ whatsapp }: { whatsapp: WhatsAppState }) {
             <Button
               type="button"
               variant="tertiary"
-
               loading={disconnect.isPending}
               onClick={() => {
                 test.reset();
@@ -203,11 +213,11 @@ export function WhatsAppSection({ whatsapp }: { whatsapp: WhatsAppState }) {
   );
 }
 
-/** Shown instead of the form until WhatsApp is set up on our side. */
-export function WhatsAppUnavailable() {
-  return (
-    <Banner variant="info">
-      WhatsApp updates are coming soon. For now, deadlines reach you by email and in the app.
-    </Banner>
-  );
+/** The same section, loading its own data: for Settings → Connections. */
+export function WhatsAppConnection() {
+  const preferences = usePreferences();
+  if (preferences.isPending) return <Skeleton className="h-40" />;
+  const whatsapp = preferences.data?.whatsapp;
+  if (!whatsapp) return null;
+  return <WhatsAppSection key={`${whatsapp.number}:${whatsapp.opted_in}`} whatsapp={whatsapp} />;
 }

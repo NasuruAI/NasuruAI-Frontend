@@ -12,7 +12,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/
 import { Input } from "@/components/shadcn/ui/input";
 import { Switch } from "@/components/shadcn/ui/switch";
 import { usePreferences, useSetPreference, useSetQuietHours } from "@/lib/ai/account";
-import { WhatsAppSection, WhatsAppUnavailable } from "./WhatsAppSection";
+import { WhatsAppSection } from "./WhatsAppSection";
 
 export function NotificationsPanel() {
   const preferences = usePreferences();
@@ -36,11 +36,9 @@ export function NotificationsPanel() {
 
   return (
     <div className="space-y-8">
-      {whatsapp?.available ? (
+      {whatsapp && (
         // Keyed by the saved number so the form resets when it changes.
         <WhatsAppSection key={`${whatsapp.number}:${whatsapp.opted_in}`} whatsapp={whatsapp} />
-      ) : (
-        whatsapp && <WhatsAppUnavailable />
       )}
 
       <section>
@@ -66,11 +64,13 @@ export function NotificationsPanel() {
                       <FieldContent>
                         <FieldLabel className="text-body font-normal">{channel.label}</FieldLabel>
                         <FieldDescription>
-                          {!channel.connected
-                            ? channel.channel === "whatsapp" && whatsapp?.available
-                              ? "Add your number above"
-                              : "Not connected yet"
-                            : undefined}
+                          {channel.connected
+                            ? undefined
+                            : channel.channel !== "whatsapp" || !whatsapp
+                              ? "Not connected yet"
+                              : whatsapp.opted_in
+                                ? "Starts as soon as we switch WhatsApp on"
+                                : "Add your number above"}
                         </FieldDescription>
                       </FieldContent>
                       <Switch
