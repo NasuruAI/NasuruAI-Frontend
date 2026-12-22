@@ -1,0 +1,213 @@
+"use client";
+
+/**
+ * Settings → Notifications → WhatsApp: the number the candidate wants updates
+ * on, their consent (WhatsApp requires a recorded opt-in), a test message, and
+ * a way to turn it off. Deadlines and other important updates go there once
+ * it's on; the matrix below decides the rest.
+ */
+
+import { MessageCircle } from "lucide-react";
+import { useId, useState } from "react";
+import { Banner } from "@/components/shadcn/ui/alert";
+import { Button } from "@/components/shadcn/ui/button";
+import { Checkbox } from "@/components/shadcn/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/shadcn/ui/field";
+import { Input } from "@/components/shadcn/ui/input";
+import {
+  useConnectWhatsApp,
+  useDisconnectWhatsApp,
+  useTestWhatsApp,
+  type WhatsAppState,
+} from "@/lib/ai/account";
+import { ApiError } from "@/lib/api";
+
+function messageFrom(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) return error.fieldErrors.number?.[0] ?? error.message;
+  return fallback;
+}
+
+export function WhatsAppSection({ whatsapp }: { whatsapp: WhatsAppState }) {
+  const connect = useConnectWhatsApp();
+  const disconnect = useDisconnectWhatsApp();
+  const test = useTestWhatsApp();
+  const [editing, setEditing] = useState(false);
+  const [number, setNumber] = useState(whatsapp.number_display);
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [consentError, setConsentError] = useState(false);
+  const ids = { number: useId(), consent: useId(), help: useId() };
+
+  const connected = whatsapp.opted_in && Boolean(whatsapp.number);
+  const showForm = !connected || editing;
+
+  function save(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    test.reset();
+    if (!number.trim()) {
+      setError("Enter your WhatsApp number.");
+      return;
+    }
+    if (!consent) {
+      setConsentError(true);
+      return;
+    }
+    connect.mutate(number.trim(), {
+      onSuccess: () => {
+        setEditing(false);
+        setConsent(false);
+      },
+      onError: (err) => setError(messageFrom(err, "That didn't save. Try again.")),
+    });
+  }
+
+  return (
+    <section aria-labelledby={`${ids.help}-title`}>
+      <h2 id={`${ids.help}-title`} className="flex items-center gap-2 text-h3 text-ink">
+        <MessageCircle aria-hidden className="size-5 text-success" />
+        WhatsApp
+      </h2>
+      <p className="mt-1 text-body-s text-muted">
+        Get deadlines, document checks and application updates on WhatsApp, as well as in the app.
+      </p>
+
+      {connected && !editing && (
+        <div className="mt-4 rounded-r-md border border-line p-4">
+          <p className="text-body text-ink">
+            Updates go to{" "}
+            <span className="font-semibold tabular-nums">{whatsapp.number_display}</span>
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+
+              loading={test.isPending}
+              onClick={() => test.mutate()}
+            >
+              Send a test message
+            </Button>
+            <Button
+              type="button"
+              variant="tertiary"
+
+              onClick={() => {
+                setNumber(whatsapp.number_display);
+                setEditing(true);
+                test.reset();
+              }}
+            >
+              Change number
+            </Button>
+            <Button
+              type="button"
+              variant="tertiary"
+
+              loading={disconnect.isPending}
+              onClick={() => {
+                test.reset();
+                disconnect.mutate(undefined, {
+                  onError: (err) => setError(messageFrom(err, "That didn't save. Try again.")),
+                });
+              }}
+            >
+              Turn off WhatsApp
+            </Button>
+          </div>
+          {test.isSuccess && (
+            <p role="status" className="mt-3 text-body-s text-success">
+              {test.data.detail}
+            </p>
+          )}
+          {test.isError && (
+            <p role="alert" className="mt-3 text-body-s text-danger">
+              {messageFrom(test.error, "The test didn't send. Try again.")}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="mt-3 text-body-s text-danger">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
+
+      {showForm && (
+        <form onSubmit={save} noValidate className="mt-4 max-w-md space-y-4">
+          <Field data-invalid={Boolean(error)}>
+            <FieldLabel htmlFor={ids.number}>Your WhatsApp number</FieldLabel>
+            <Input
+              id={ids.number}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+234 801 234 5678"
+              value={number}
+              aria-describedby={ids.help}
+              aria-invalid={Boolean(error)}
+              onChange={(event) => setNumber(event.target.value)}
+            />
+            <FieldDescription id={ids.help}>
+              The number you use on WhatsApp, with your country code. Numbers starting 0 are read as
+              Nigerian.
+            </FieldDescription>
+            {error && <FieldError>{error}</FieldError>}
+          </Field>
+
+          <Field
+            orientation="horizontal"
+            data-invalid={consentError}
+            className="min-h-11 flex-wrap items-start py-1"
+          >
+            <Checkbox
+              id={ids.consent}
+              checked={consent}
+              aria-invalid={consentError}
+              onCheckedChange={(checked) => {
+                setConsent(checked === true);
+                setConsentError(false);
+              }}
+            />
+            <FieldLabel htmlFor={ids.consent} className="text-body font-normal">
+              Send me deadlines and important updates on WhatsApp. I can turn this off at any time.
+            </FieldLabel>
+            {consentError && (
+              <FieldError className="basis-full">
+                Tick the box to agree to WhatsApp messages.
+              </FieldError>
+            )}
+          </Field>
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" loading={connect.isPending}>
+              {connected ? "Save number" : "Turn on WhatsApp updates"}
+            </Button>
+            {editing && (
+              <Button
+                type="button"
+                variant="tertiary"
+                onClick={() => {
+                  setEditing(false);
+                  setError(null);
+                  setConsentError(false);
+                }}
+              >
+                Cancel
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+/** Shown instead of the form until WhatsApp is set up on our side. */
+export function WhatsAppUnavailable() {
+  return (
+    <Banner variant="info">
+      WhatsApp updates are coming soon. For now, deadlines reach you by email and in the app.
+    </Banner>
+  );
+}
