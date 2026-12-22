@@ -41,6 +41,7 @@ import {
 import type { Application, ChecklistItem, ChecklistItemStatus } from "@/types";
 import { cx } from "../cx";
 import { AnswerForm, AnswerSummary, MarkTaskDone } from "./AnswerForm";
+import { DocumentSources } from "./DocumentSources";
 
 const STATUS_LABEL: Record<ChecklistItemStatus, string> = {
   not_started: "Not started",
@@ -514,11 +515,17 @@ function RequirementDetail({
           {hasQuestions && item.data && <AnswerSummary item={item} />}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
+          {canUpload && bucket !== "review" && (
+            <DocumentSources item={item} applicationId={applicationId} />
+          )}
           {canUpload && (
-            <Button onClick={() => setUploadOpen(true)}>
+            <Button
+              variant={bucket === "review" ? "default" : "outline"}
+              onClick={() => setUploadOpen(true)}
+            >
               <UploadCloud aria-hidden className="size-4" />
-              {item.status === "rejected" || current ? "Replace" : "Upload"}
+              {item.status === "rejected" || current ? "Replace" : "Upload a file"}
             </Button>
           )}
           {bucket === "review" && (

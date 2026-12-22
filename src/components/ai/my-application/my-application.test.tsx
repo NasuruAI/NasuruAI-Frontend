@@ -338,7 +338,7 @@ describe("ApplicationDetailView", () => {
       const details = await screen.findByRole("region", { name: "Requirement details" });
       expect(within(details).getByRole("heading", { name: "Passport copy" })).toBeInTheDocument();
       expect(within(details).getByText("To be completed by you")).toBeInTheDocument();
-      expect(within(details).getByRole("button", { name: "Upload" })).toBeInTheDocument();
+      expect(within(details).getByRole("button", { name: "Upload a file" })).toBeInTheDocument();
       // The full stepper, at "Submitted to school".
       expect(screen.getByText("Submitted to school", { selector: "li span" })).toBeInTheDocument();
 
@@ -472,6 +472,141 @@ describe("ApplicationDetailView", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save answers" }));
     await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(2));
     expect(api.POST.mock.calls[1][1].body.data.graduation_year).toBe("2019");
+  });
+
+  it("offers documents the student already has and has Nasuru write the statement", async () => {
+    const requirement = (id: string, label: string) => ({
+      id,
+      label,
+      description: "",
+      help_text: "",
+      category_name: "Documents",
+      category_slug: "documents",
+      is_required: true,
+      priority: "medium",
+      evidence_type: "document",
+      accepted_file_types: [".pdf"],
+      max_file_size_mb: 10,
+      status: "not_started",
+      status_display: "Not started",
+      rejection_reason: "",
+      due_date: null,
+      document: null,
+      updated_at: "2026-01-01T00:00:00Z",
+    });
+    let written = false;
+    api.GET.mockImplementation((path: string, init?: { params?: { path?: { id?: string } } }) => {
+      if (path === "/api/applications/{id}/") {
+        return ok({
+          id: "a1",
+          school: "s1",
+          school_name: "HWR Berlin",
+          programme: "p1",
+          programme_name: "International Business",
+          intake: "October 2027",
+          status: "preparing",
+          status_display: "Preparing documents",
+          target_submission_date: null,
+          checklist: null,
+        });
+      }
+      if (path === "/api/applications/{id}/checklist/") {
+        return ok({
+          id: "c1",
+          progress_basis: "verified",
+          percent_complete: 0,
+          percent_uploaded: 0,
+          required_count: 2,
+          verified_count: 0,
+          uploaded_count: 0,
+          source_version: 1,
+          categories: [],
+          items: [requirement("pp", "Passport"), requirement("sop", "Statement of purpose")],
+        });
+      }
+      if (path === "/api/checklist-items/{id}/sources/") {
+        if (init?.params?.path?.id === "pp") {
+          return ok({
+            builder: "",
+            builder_label: "",
+            builder_format: "",
+            country: "DE",
+            documents: [
+              {
+                origin: "vault",
+                id: "v1",
+                title: "Passport bio page",
+                detail: "From your profile · passport.pdf",
+                status: "ready",
+                country: "",
+                created_at: "2026-01-01T00:00:00Z",
+              },
+            ],
+          });
+        }
+        return ok({
+          builder: "statement",
+          builder_label: "Statement of purpose",
+          builder_format: "Motivation letter",
+          country: "DE",
+          documents: written
+            ? [
+                {
+                  origin: "generated",
+                  id: "g1",
+                  title: "Statement of purpose",
+                  detail: "Written by Nasuru from your profile · HWR Berlin",
+                  status: "ready",
+                  country: "DE",
+                  created_at: "2026-01-01T00:00:00Z",
+                },
+              ]
+            : [],
+        });
+      }
+      return ok({});
+    });
+    api.POST.mockImplementation((path: string) => {
+      if (path === "/api/checklist-items/{id}/build/") {
+        written = true;
+        return ok({ origin: "generated", id: "g1", status: "queued" }, 202);
+      }
+      return ok({ ...requirement("pp", "Passport"), status: "pending_review" });
+    });
+
+    render(wrap(<ApplicationDetailView id="a1" />));
+    fireEvent.click(await screen.findByRole("button", { name: /^Passport/ }));
+    let dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("Passport bio page")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Use this for Passport" }));
+    await waitFor(() =>
+      expect(api.POST).toHaveBeenCalledWith("/api/checklist-items/{id}/attach/", {
+        params: { path: { id: "pp" } },
+        body: { origin: "vault", id: "v1" },
+      }),
+    );
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: /^Statement of purpose/ }));
+    dialog = await screen.findByRole("dialog");
+    expect(
+      await within(dialog).findByText(/writes a motivation letter for this programme/),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Write my statement" }));
+    await waitFor(() =>
+      expect(api.POST).toHaveBeenCalledWith("/api/checklist-items/{id}/build/", {
+        params: { path: { id: "sop" } },
+      }),
+    );
+    // Once written, it can be checked in the editor and then used.
+    expect(await within(dialog).findByRole("link", { name: /Check and edit/ })).toHaveAttribute(
+      "href",
+      "/ai/cv/g1",
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "Use this for Statement of purpose" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the preparing state (not an error) when no checklist exists yet", async () => {
