@@ -191,23 +191,29 @@ export default function AiLandingPage() {
       <FeaturedScholarshipPopup />
       <main id="main">
         {/* ---------------------------------------------------------- Hero -- */}
-        {/* The background video and its 20% dark overlay are fixed-colour in both
-            themes, so the copy over them uses white rather than theme tokens. */}
-        <section className="relative isolate overflow-hidden bg-[#0b2447]">
-          <HeroVideo className="pointer-events-none absolute inset-0 -z-20 size-full object-cover" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-black/20"
-          />
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.9fr] lg:gap-14">
-            <div className="max-w-2xl text-white text-shadow-lg/40">
+        {/* On wide screens the video (under a 20% dark overlay) fills the whole
+            hero and the copy over it is white: the video is fixed-colour in both
+            themes, so it can't use theme tokens. When the hero stacks, a 16:9
+            video stretched over the very tall block would be blown up, so it
+            becomes a band across the top, under half the screen, and the copy
+            sits below it in the normal theme colours. */}
+        <section className="relative isolate overflow-hidden bg-canvas lg:bg-[#0b2447]">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 sm:px-6 sm:pb-20 lg:grid-cols-[1fr_0.9fr] lg:gap-14 lg:py-20">
+            <div className="text-ink lg:max-w-2xl lg:text-white lg:text-shadow-lg/40">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none relative -mx-4 mb-8 h-[45svh] max-h-[28rem] min-h-56 bg-[#0b2447] sm:-mx-6 sm:mb-10 lg:absolute lg:inset-0 lg:-z-10 lg:m-0 lg:h-auto lg:max-h-none"
+              >
+                <HeroVideo className="size-full object-cover" />
+                <div className="absolute inset-0 bg-black/20" />
+              </div>
               <p className="inline-flex items-center gap-2 rounded-full border border-brand-gold-line bg-brand-gold-soft px-3.5 py-1.5 text-caption font-bold text-brand-gold-deep text-shadow-none">
                 <Star aria-hidden className="size-4 fill-brand-gold-deep" />
                 Your global immigration companion
               </p>
               <h1 className="mt-6 text-display-xl text-balance">
                 Plan your move abroad with{" "}
-                <span className="relative whitespace-nowrap text-[#f6b51e]">
+                <span className="relative whitespace-nowrap text-accent lg:text-[#f6b51e]">
                   confidence
                   <svg
                     aria-hidden="true"
@@ -225,7 +231,7 @@ export default function AiLandingPage() {
                   </svg>
                 </span>
               </h1>
-              <p className="mt-6 max-w-xl text-body-l leading-8 text-white/90">
+              <p className="mt-6 max-w-xl text-body-l leading-8 text-muted lg:text-white/90">
                 Check your visa eligibility, explore opportunities, and get step-by-step guidance —
                 all in one place, grounded in sources you can verify.
               </p>
@@ -258,7 +264,7 @@ export default function AiLandingPage() {
                     />
                   ))}
                 </div>
-                <p className="text-body-s font-medium text-white/90">
+                <p className="text-body-s font-medium text-muted lg:text-white/90">
                   Built for people planning their move from Nigeria.
                 </p>
               </div>

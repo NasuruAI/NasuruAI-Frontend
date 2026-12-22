@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { HERO_POSTER, HERO_VIDEO_MP4, HERO_VIDEO_WEBM } from "@/lib/ai/hero-video";
+import { HERO_POSTER, HERO_VIDEO_SOURCES } from "@/lib/ai/hero-video";
 
 /**
  * Decorative looping background for the landing hero. Hidden from assistive
@@ -46,8 +46,9 @@ export function HeroVideo({ className }: { className?: string }) {
       disablePictureInPicture
       disableRemotePlayback
     >
-      <source src={HERO_VIDEO_WEBM} type="video/webm" />
-      <source src={HERO_VIDEO_MP4} type="video/mp4" />
+      {HERO_VIDEO_SOURCES.map((s) => (
+        <source key={s.src} src={s.src} type={s.type} />
+      ))}
     </video>
   );
 }
