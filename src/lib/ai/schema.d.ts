@@ -5315,6 +5315,28 @@ export interface paths {
         patch: operations["auth_me_partial_update"];
         trace?: never;
     };
+    "/api/auth/me/phone/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Add a verified phone number to the signed-in account (accounts made with
+         *     an email before phone sign-in), or change it. Ask for the code with
+         *     ``phone/code/`` first. With ``whatsapp_updates`` the account's updates go
+         *     to the number on WhatsApp too.
+         */
+        post: operations["auth_me_phone_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/mfa/": {
         parameters: {
             query?: never;
@@ -6594,6 +6616,15 @@ export interface components {
          * @enum {string}
          */
         ActorEnum: "candidate" | "system" | "suggestion";
+        AddPhoneRequest: {
+            phone: string;
+            code: string;
+            /**
+             * @description Also send the account's updates to this number on WhatsApp.
+             * @default false
+             */
+            whatsapp_updates: boolean;
+        };
         AddTodoRequest: {
             /** @description Stable per thing added, e.g. gb-skilled-worker:english or points:ca_crs:french-clb-7. */
             key: string;
@@ -25139,6 +25170,31 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedUserRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedUserRequest"];
                 "multipart/form-data": components["schemas"]["PatchedUserRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    auth_me_phone_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPhoneRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddPhoneRequest"];
+                "multipart/form-data": components["schemas"]["AddPhoneRequest"];
             };
         };
         responses: {

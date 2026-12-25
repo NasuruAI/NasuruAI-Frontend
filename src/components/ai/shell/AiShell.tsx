@@ -23,6 +23,7 @@ import { WelcomeTour } from "../onboarding/WelcomeTour";
 import { AppSidebar } from "./AppSidebar";
 import { ContextPanelSlot } from "./ContextPanel";
 import { GlobalBanners } from "./GlobalBanners";
+import { AddPhonePrompt } from "@/components/ai/account/AddPhonePrompt";
 import { NAV_MODULES } from "./nav";
 import {
   AVATAR_BUTTON_CLASS,
@@ -239,6 +240,7 @@ export function AiShell({ children }: { children: React.ReactNode }) {
       )}
       <WelcomeTour userId={session.user.id} firstName={session.user.first_name} />
       <HelpAssistant />
+      <AddPhonePrompt />
     </HelpRouteContext.Provider>
   );
 }

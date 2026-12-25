@@ -3,7 +3,7 @@
 /**
  * Global banners under the top bar (web.md §1.3), at most two at a time, in
  * priority order: offline, payment issue, rule changed, stale data, email
- * unverified. Lower priorities wait.
+ * unverified, no phone number. Lower priorities wait.
  *
  * Built today: offline, rule changed, email unverified. Payment issue and
  * stale data need backend signals not yet exposed (web build checklist,
@@ -16,6 +16,7 @@ import { Button } from "@/components/shadcn/ui/button";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { authFetch } from "@/lib/auth/client";
 import { useSession } from "@/lib/auth/SessionProvider";
+import { needsPhone, openAddPhone } from "@/components/ai/account/add-phone";
 import { flushOfflineQueue, useOfflineQueue } from "@/lib/ai/offline";
 import { type RuleChange, useOnline, useRuleChanges } from "@/lib/ai/shell";
 
@@ -169,6 +170,22 @@ export function GlobalBanners() {
         }
       >
         Confirm your email address so we can reach you about deadlines.
+      </Banner>,
+    );
+  }
+
+  if (needsPhone(user)) {
+    banners.push(
+      <Banner
+        key="phone"
+        variant="info"
+        action={
+          <Button size="sm" variant="outline" onClick={openAddPhone}>
+            Add number
+          </Button>
+        }
+      >
+        Add your phone number so you can sign in with it and get updates on WhatsApp.
       </Banner>,
     );
   }
