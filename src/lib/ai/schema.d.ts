@@ -3413,6 +3413,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/v1/me/public-profile/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The candidate's shareable profile: on or off, what it shows, its link. */
+        get: operations["ai_v1_me_public_profile_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description The candidate's shareable profile: on or off, what it shows, its link. */
+        patch: operations["ai_v1_me_public_profile_partial_update"];
+        trace?: never;
+    };
+    "/api/ai/v1/me/public-profile/new-link/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Replace the link, so copies of the old one stop working. */
+        post: operations["ai_v1_me_public_profile_new_link_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/v1/me/questionnaire/": {
         parameters: {
             query?: never;
@@ -3610,6 +3645,23 @@ export interface paths {
          *     on the page is the number the gateway charges.
          */
         get: operations["ai_v1_plans_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/v1/profiles/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Public, no login: the profile page anyone with the link sees. */
+        get: operations["ai_v1_profiles_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10976,6 +11028,14 @@ export interface components {
             attributes?: unknown;
             is_active?: boolean;
         };
+        PatchedPublicProfileSettingsRequest: {
+            enabled?: boolean;
+            headline?: string;
+            about?: string;
+            show_email?: boolean;
+            show_phone?: boolean;
+            sections?: components["schemas"]["SectionsEnum"][];
+        };
         PatchedQuestionnaireRequest: {
             nationality?: string;
             second_nationality?: string;
@@ -11971,6 +12031,36 @@ export interface components {
         PublicOfferCheckCreateRequest: {
             text: string;
         };
+        PublicProfile: {
+            name: string;
+            first_name: string;
+            headline: string;
+            about: string;
+            email: string;
+            phone: string;
+            sections: {
+                [key: string]: {
+                    [key: string]: unknown;
+                }[];
+            };
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PublicProfileState: {
+            enabled: boolean;
+            slug: string;
+            url: string;
+            headline: string;
+            suggested_headline: string;
+            about: string;
+            show_email: boolean;
+            show_phone: boolean;
+            has_verified_phone: boolean;
+            sections: string[];
+            view_count: number;
+            /** Format: date-time */
+            last_viewed_at: string | null;
+        };
         PublicProgramme: {
             /** Format: uuid */
             readonly id: string;
@@ -12858,6 +12948,16 @@ export interface components {
          * @enum {string}
          */
         SectionOrderEnum: "summary" | "experience" | "education" | "skills" | "certifications" | "languages";
+        /**
+         * @description * `work` - work
+         *     * `education` - education
+         *     * `certification` - certification
+         *     * `test_score` - test_score
+         *     * `language` - language
+         *     * `skill` - skill
+         * @enum {string}
+         */
+        SectionsEnum: "work" | "education" | "certification" | "test_score" | "language" | "skill";
         SharedPlan: {
             shared_by: string;
             plan: {
@@ -20259,6 +20359,69 @@ export interface operations {
             };
         };
     };
+    ai_v1_me_public_profile_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileState"];
+                };
+            };
+        };
+    };
+    ai_v1_me_public_profile_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPublicProfileSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPublicProfileSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPublicProfileSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileState"];
+                };
+            };
+        };
+    };
+    ai_v1_me_public_profile_new_link_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileState"];
+                };
+            };
+        };
+    };
     ai_v1_me_questionnaire_retrieve: {
         parameters: {
             query?: never;
@@ -20550,6 +20713,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Plan"][];
+                };
+            };
+        };
+    };
+    ai_v1_profiles_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfile"];
                 };
             };
         };
