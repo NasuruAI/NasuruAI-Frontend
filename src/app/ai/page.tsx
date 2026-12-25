@@ -40,6 +40,16 @@ export const metadata = {
 const HERO_PHOTO =
   "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=720&q=70";
 
+/** The faces beside "Built for people planning their move from Nigeria." Free
+ *  under the Unsplash License, cropped to the face by Unsplash. By Prince
+ *  Akachi, Ian Pette, Dominic Uzoanya and Iwaria Inc. */
+const COMMUNITY_FACES = [
+  "photo-1530785602389-07594beb8b73",
+  "photo-1771584969936-571ef1c3f130",
+  "photo-1602342323893-b11f757957c9",
+  "photo-1655720348592-126893a71778",
+].map((id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&crop=faces&w=96&h=96&q=70`);
+
 /** Icon tone → container colours. Keeps the tool/feature icons varied like the
  *  reference (red, gold, blue, green, navy) without hard-coding hexes. */
 const TONES = {
@@ -252,16 +262,13 @@ export default function AiLandingPage() {
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex -space-x-2.5" aria-hidden="true">
-                  {[
-                    "from-accent to-brand-gold-on-ink",
-                    "from-info to-accent",
-                    "from-brand-gold-on-ink to-success",
-                    "from-ink to-info",
-                  ].map((g) => (
+                  {COMMUNITY_FACES.map((src) => (
                     <span
-                      key={g}
-                      className={`size-9 rounded-full border-2 border-surface bg-gradient-to-br ${g}`}
-                    />
+                      key={src}
+                      className="relative size-9 overflow-hidden rounded-full border-2 border-surface bg-sunken"
+                    >
+                      <Image src={src} alt="" fill sizes="36px" className="object-cover" />
+                    </span>
                   ))}
                 </div>
                 <p className="text-body-s font-medium text-muted lg:text-white/90">
