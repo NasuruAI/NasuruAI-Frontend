@@ -68,7 +68,16 @@ const detailsSchema = z.object({
 });
 type Details = z.output<typeof detailsSchema>;
 
-export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => void }) {
+type PhoneFlowProps =
+  | { onSignedIn: (result: SignedIn) => void; confirm?: never }
+  | {
+      onSignedIn?: never;
+      /** Use the checked code another way, e.g. to add the number to the
+       *  signed-in account. Refusals (`invalid_code`, `phone_taken`) show as usual. */
+      confirm: (phone: string, code: string) => Promise<void>;
+    };
+
+export function PhoneFlow({ onSignedIn, confirm }: PhoneFlowProps) {
   const dialCodeId = useId();
   const { announce } = useAnnouncer();
   const [step, setStep] = useState<Step>({ kind: "phone" });
@@ -140,6 +149,10 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
     setBusy(true);
     setAlertMessage(null);
     try {
+      if (confirm) {
+        await confirm(step.phone, value);
+        return;
+      }
       const result = await verifyPhoneCode({
         phone: step.phone,
         code: value,
@@ -149,7 +162,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           last_name: details.last_name,
         }),
       });
-      onSignedIn(result);
+      onSignedIn?.(result);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         setAlertMessage(OFFLINE);

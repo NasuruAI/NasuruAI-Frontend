@@ -10,6 +10,7 @@
  */
 
 import { api, ApiError } from "@/lib/api";
+import { authFetch } from "@/lib/auth/client";
 import { setTokens, type SessionUser } from "@/lib/auth/store";
 
 export type Channel = "sms" | "whatsapp";
@@ -57,6 +58,21 @@ export async function verifyPhoneCode(input: {
   );
   setTokens(response.tokens);
   return { user: response.user, created: response.created };
+}
+
+/**
+ * Make a verified number the signed-in account's (accounts made with an email
+ * before phone sign-in). The code comes from `requestPhoneCode` as usual.
+ */
+export function addPhoneToAccount(input: {
+  phone: string;
+  code: string;
+  whatsapp_updates?: boolean;
+}) {
+  return authFetch<SessionUser>("/api/auth/me/phone/", {
+    method: "POST",
+    body: input,
+  });
 }
 
 export async function emailSignIn(input: {
