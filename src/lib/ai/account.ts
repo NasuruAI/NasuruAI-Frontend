@@ -35,6 +35,9 @@ export type WhatsAppState = {
   number_display: string;
   opted_in: boolean;
   opted_in_at: string | null;
+  /** The account's verified sign-in number, offered as a one-tap choice; "" if none. */
+  account_number?: string;
+  account_number_display?: string;
 };
 export type Preferences = {
   channels: NotifyChannel[];
@@ -109,13 +112,17 @@ export function useSetQuietHours() {
 
 const WHATSAPP = "/api/ai/v1/me/notifications/whatsapp/" as const;
 
-/** Save the number the candidate wants WhatsApp updates on, with their consent. */
+/**
+ * Save the number the candidate wants WhatsApp updates on, with their consent.
+ * Any number but the account's verified sign-in number needs the code we sent
+ * it: without one the API answers `code_required`.
+ */
 export function useConnectWhatsApp() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (number: string) =>
+    mutationFn: ({ number, code }: { number: string; code?: string }) =>
       unwrap(
-        ai.PUT(WHATSAPP, { body: { number, consent: true } as never }),
+        ai.PUT(WHATSAPP, { body: { number, consent: true, ...(code && { code }) } as never }),
       ) as unknown as Promise<Preferences>,
     onSuccess: (data) => client.setQueryData(accountKeys.preferences, data),
   });

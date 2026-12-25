@@ -20,6 +20,7 @@ import {
 import { Field, FieldLabel } from "@/components/shadcn/ui/field";
 import { useAnnouncer } from "@/components/ai/Announcer";
 import { PhoneFlow } from "@/components/ai/auth/PhoneFlow";
+import { usePreferences } from "@/lib/ai/account";
 import { addPhoneToAccount } from "@/lib/ai/auth";
 
 export function AddPhoneDialog({
@@ -32,6 +33,11 @@ export function AddPhoneDialog({
 }) {
   const { announce } = useAnnouncer();
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
+  // The WhatsApp number from notification settings, offered with one tap.
+  const whatsapp = usePreferences().data?.whatsapp;
+  const suggested = whatsapp?.number
+    ? { number: whatsapp.number, label: `${whatsapp.number_display}, your WhatsApp updates number` }
+    : undefined;
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
@@ -54,6 +60,7 @@ export function AddPhoneDialog({
           </FieldLabel>
         </Field>
         <PhoneFlow
+          suggested={suggested}
           confirm={async (phone, code) => {
             await addPhoneToAccount({ phone, code, whatsapp_updates: whatsappUpdates });
             announce("Phone number added");

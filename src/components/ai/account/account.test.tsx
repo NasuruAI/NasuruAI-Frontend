@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
+import * as auth from "@/lib/ai/auth";
 import { ai } from "@/lib/ai/client";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
 import { ConnectionsPanel } from "./settings/ConnectionsPanel";
@@ -15,6 +16,12 @@ vi.mock("@/lib/ai/client", async (importOriginal) => {
     ai: { GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), PATCH: vi.fn(), DELETE: vi.fn() },
   };
 });
+
+vi.mock("@/lib/ai/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/ai/auth")>()),
+  requestPhoneCode: vi.fn(),
+}));
+const requestPhoneCode = vi.mocked(auth.requestPhoneCode);
 
 const api = ai as unknown as Record<
   "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
@@ -190,6 +197,82 @@ describe("NotificationsPanel WhatsApp", () => {
     fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
     expect(await screen.findByText(/as soon as we switch them on/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Send a test message" })).not.toBeInTheDocument();
+  });
+
+  const refused = (detail: string, code: string, extra: Record<string, unknown> = {}) =>
+    Promise.resolve({
+      data: undefined,
+      error: { detail, code, ...extra },
+      response: new Response(null, { status: 400 }),
+    });
+
+  it("confirms a new number with the code we send it", async () => {
+    api.GET.mockImplementation(() => ok(withWhatsApp({ ...off, number: "", number_display: "" })));
+    api.PUT.mockImplementationOnce(() =>
+      refused("Enter the code we sent to this number on WhatsApp.", "code_required"),
+    )
+      .mockImplementationOnce(() =>
+        refused("That code isn't right or has expired.", "invalid_code", {
+          code_field: ["That code isn't right or has expired."],
+        }),
+      )
+      .mockImplementationOnce(() => ok(withWhatsApp(on)));
+    requestPhoneCode.mockResolvedValue({
+      channel: "whatsapp",
+      channels: ["whatsapp"],
+      expires_at: "2026-12-25T10:10:00Z",
+      resend_available_at: "2026-12-25T10:01:00Z",
+      whatsapp_available_at: "2026-12-25T10:01:00Z",
+    });
+    render(wrap(<NotificationsPanel />));
+
+    fireEvent.change(await screen.findByLabelText("Your WhatsApp number"), {
+      target: { value: "0801 234 5678" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Send me deadlines/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
+    expect(await screen.findByText(/We sent a 6-digit code on WhatsApp/)).toBeInTheDocument();
+    expect(requestPhoneCode).toHaveBeenCalledWith("0801 234 5678");
+
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "999999" } });
+    expect(await screen.findByText("That code isn't right or has expired.")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Code"), { target: { value: "123456" } });
+    await waitFor(() =>
+      expect(api.PUT).toHaveBeenLastCalledWith("/api/ai/v1/me/notifications/whatsapp/", {
+        body: { number: "0801 234 5678", consent: true, code: "123456" },
+      }),
+    );
+    expect(await screen.findByText(/Updates go to/)).toBeInTheDocument();
+  });
+
+  it("offers the verified sign-in number with one tap", async () => {
+    api.GET.mockImplementation(() =>
+      ok(
+        withWhatsApp({
+          ...off,
+          number: "",
+          number_display: "",
+          account_number: "+2348031234567",
+          account_number_display: "+234 803 123 4567",
+        }),
+      ),
+    );
+    api.PUT.mockImplementation(() => ok(withWhatsApp(on)));
+    render(wrap(<NotificationsPanel />));
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Use my sign-in number (+234 803 123 4567)" }),
+    );
+    expect(screen.getByLabelText("Your WhatsApp number")).toHaveValue("+234 803 123 4567");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Send me deadlines/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on WhatsApp updates" }));
+    await waitFor(() =>
+      expect(api.PUT).toHaveBeenCalledWith("/api/ai/v1/me/notifications/whatsapp/", {
+        body: { number: "+234 803 123 4567", consent: true },
+      }),
+    );
+    expect(requestPhoneCode).not.toHaveBeenCalled();
   });
 
   it("is also under Connections, where people look for it", async () => {
