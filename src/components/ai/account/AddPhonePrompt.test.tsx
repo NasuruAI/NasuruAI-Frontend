@@ -4,7 +4,8 @@ import { AnnouncerProvider } from "@/components/ai/Announcer";
 import * as auth from "@/lib/ai/auth";
 import { ApiError } from "@/lib/api";
 import type { SessionUser } from "@/lib/auth/store";
-import { AddPhonePrompt, needsPhone, openAddPhone } from "./AddPhonePrompt";
+import { needsPhone, openAddPhone } from "./add-phone";
+import { AddPhonePrompt } from "./AddPhonePrompt";
 
 const session = vi.hoisted(() => ({
   user: null as SessionUser | null,
@@ -28,6 +29,8 @@ vi.mock("@/lib/ai/auth", async (importOriginal) => ({
 }));
 
 const requestPhoneCode = vi.mocked(auth.requestPhoneCode);
+// The dialog is loaded on demand; the first load can be slow on a busy machine.
+const LOADED = { timeout: 10_000 };
 const addPhoneToAccount = vi.mocked(auth.addPhoneToAccount);
 
 const emailUser = {
@@ -84,7 +87,9 @@ describe("AddPhonePrompt", () => {
 
   it("opens on its own, checks the number with a code and adds it", async () => {
     renderPrompt();
-    expect(screen.getByRole("dialog", { name: "Add your phone number" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "Add your phone number" }, LOADED),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", { name: /WhatsApp/ }));
     addPhoneToAccount.mockResolvedValueOnce({ ...emailUser, phone_verified_at: "now" });
     await sendAndEnterCode();
@@ -99,6 +104,7 @@ describe("AddPhonePrompt", () => {
 
   it("says when the number is on another account", async () => {
     renderPrompt();
+    await screen.findByRole("dialog", {}, LOADED);
     addPhoneToAccount.mockRejectedValueOnce(
       new ApiError("This number is already on another Nasuru account.", 409, {}, "phone_taken"),
     );
@@ -109,13 +115,15 @@ describe("AddPhonePrompt", () => {
 
   it("'Not now' waits a few days before asking again, but the banner can still open it", async () => {
     renderPrompt();
-    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Not now" }, LOADED));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
       Number(window.localStorage.getItem("nasuru.ai.add-phone-snoozed-until")),
     ).toBeGreaterThan(Date.now());
     act(() => openAddPhone());
-    expect(screen.getByRole("dialog", { name: "Add your phone number" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "Add your phone number" }, LOADED),
+    ).toBeInTheDocument();
   });
 
   it("waits for the welcome tour to finish", () => {

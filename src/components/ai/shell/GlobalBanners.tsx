@@ -16,7 +16,7 @@ import { Button } from "@/components/shadcn/ui/button";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { authFetch } from "@/lib/auth/client";
 import { useSession } from "@/lib/auth/SessionProvider";
-import { needsPhone, openAddPhone } from "@/components/ai/account/AddPhonePrompt";
+import { needsPhone, openAddPhone } from "@/components/ai/account/add-phone";
 import { flushOfflineQueue, useOfflineQueue } from "@/lib/ai/offline";
 import { type RuleChange, useOnline, useRuleChanges } from "@/lib/ai/shell";
 
