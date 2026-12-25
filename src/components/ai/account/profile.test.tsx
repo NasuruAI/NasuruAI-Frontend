@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnnouncerProvider } from "@/components/ai/Announcer";
 import { ai } from "@/lib/ai/client";
 import { makeQueryClient } from "@/lib/ai/QueryProvider";
-import { chipDisc, ProfileView } from "./ProfileView";
+import { chipDisc, chipView, ProfileView } from "./ProfileView";
 
 vi.mock("@/lib/ai/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/ai/client")>();
@@ -30,7 +30,7 @@ const FACTS = [
     kind: "work",
     status: "confirmed",
     version: 1,
-    data: { title: "Nurse", employer: "LUTH" },
+    data: { title: "Nurse", employer: "LUTH", city: "Lagos", start: "2021-03", current: true },
   },
   {
     id: "f2",
@@ -66,12 +66,20 @@ describe("ProfileView", () => {
     serve();
     renderProfile();
 
+    // Work stays a timeline: role, then employer and city, with a Current tag.
     const work = await screen.findByRole("region", { name: /Work experience/ });
-    expect(within(work).getByText("Nurse, LUTH")).toBeInTheDocument();
+    expect(within(work).getByText("Nurse")).toBeInTheDocument();
+    expect(within(work).getByText("LUTH · Lagos")).toBeInTheDocument();
+    expect(within(work).getByText("Current")).toBeInTheDocument();
 
+    // Everything else is a chip: the name and its second part, dashed until checked.
     const education = screen.getByRole("region", { name: /Education/ });
-    expect(within(education).getByText("BSc Nursing")).toBeInTheDocument();
-    expect(within(education).getByText("Needs checking")).toBeInTheDocument();
+    const chip = within(education).getByRole("listitem");
+    expect(chip).toHaveTextContent("BSc Nursing · UNILAG");
+    expect(chip.className).toContain("border-dashed");
+    expect(
+      within(education).getByRole("button", { name: "Edit BSc Nursing, UNILAG (needs checking)" }),
+    ).toBeInTheDocument();
 
     // Empty sections say what belongs there instead of vanishing.
     const skills = screen.getByRole("region", { name: /Skills/ });
@@ -81,13 +89,13 @@ describe("ProfileView", () => {
     expect(screen.getByText("1 of 2 confirmed")).toBeInTheDocument();
   });
 
-  it("confirms an entry from its row", async () => {
+  it("confirms an entry from its chip", async () => {
     serve();
     api.POST.mockImplementation(() => ok({ ...FACTS[1], status: "confirmed", version: 2 }));
     renderProfile();
 
     const education = await screen.findByRole("region", { name: /Education/ });
-    fireEvent.click(within(education).getByRole("button", { name: "Confirm" }));
+    fireEvent.click(within(education).getByRole("button", { name: "Confirm BSc Nursing" }));
     await waitFor(() => expect(api.POST).toHaveBeenCalled());
   });
 
@@ -138,6 +146,27 @@ describe("ProfileView", () => {
     expect(
       await screen.findByRole("alertdialog", { name: /Delete Patient care/ }),
     ).toBeInTheDocument();
+  });
+
+  it("puts the useful short thing on each chip's disc", () => {
+    expect(
+      chipView({ kind: "language", data: { language: "English", level: "C2" } }),
+    ).toMatchObject({ name: "English", mark: "C2", meta: "Proficient" });
+    expect(
+      chipView({ kind: "language", data: { language: "Igbo", level: "native" } }),
+    ).toMatchObject({ mark: "N", meta: "Native" });
+    expect(
+      chipView({
+        kind: "test_score",
+        data: { test: "IELTS_UKVI", overall: "7.5", taken: "2025-04" },
+      }),
+    ).toMatchObject({ name: "IELTS UKVI", mark: "7.5", meta: "Taken Apr 2025" });
+    expect(
+      chipView({
+        kind: "certification",
+        data: { name: "Crash Course on Python", issuer: "Google" },
+      }),
+    ).toMatchObject({ name: "Crash Course on Python", mark: "C", meta: "Google" });
   });
 
   it("gives the same skill the same colour every time", () => {

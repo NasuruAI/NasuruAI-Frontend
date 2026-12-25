@@ -128,59 +128,107 @@ const sectionId = (kind: FactKind) => `profile-${kind}`;
 
 type Editing = { fact: ProfileFact } | { kind: FactKind } | null;
 
-function FactRow({
+type Data = Record<string, unknown>;
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : "");
+
+/** Work experience as a timeline: role, employer, dates, and what they did. */
+function WorkRow({
   fact,
+  last,
   onConfirm,
   onEdit,
   onDelete,
 }: {
   fact: ProfileFact;
+  last: boolean;
   onConfirm: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const view = factView(fact);
+  const data = (fact.data ?? {}) as Data;
   const confirmed = fact.status === "confirmed";
+  const current = Boolean(data.current);
+  const role = text(data.title) || "Role";
+  const place = [text(data.employer), text(data.city)].filter(Boolean).join(" · ");
+  const dates = view.subtitle?.split(" · ")[0];
+  const detail = view.detail ?? "";
+  const long = detail.length > 180;
+  const [open, setOpen] = useState(false);
+
   return (
-    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="font-semibold text-ink">{view.title}</p>
-          {!confirmed && <Badge variant="info">Needs checking</Badge>}
-        </div>
-        {view.subtitle && <p className="mt-0.5 text-body-s text-muted">{view.subtitle}</p>}
-        {view.detail && <p className="mt-1.5 line-clamp-2 text-body-s text-ink">{view.detail}</p>}
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {!confirmed && (
-          <Button size="sm" onClick={onConfirm}>
-            <Check aria-hidden className="size-4" />
-            Confirm
-          </Button>
+    <li className="relative pb-6 pl-6 last:pb-0">
+      {/* The timeline: a line through every role, a dot on each; current roles are filled. */}
+      {!last && <span aria-hidden className="absolute top-2 bottom-0 left-[5px] w-px bg-line" />}
+      <span
+        aria-hidden
+        className={cx(
+          "absolute top-1.5 left-0 size-[11px] rounded-full border-2",
+          current ? "border-accent bg-accent" : "border-line-strong bg-surface",
         )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="icon-sm" variant="tertiary" aria-label={`More actions for ${view.title}`}>
-              <MoreHorizontal aria-hidden className="size-4" />
+      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="font-semibold text-ink">{role}</p>
+            {current && <Badge variant="success">Current</Badge>}
+            {!confirmed && <Badge variant="info">Needs checking</Badge>}
+          </div>
+          {place && <p className="mt-0.5 text-body-s text-ink">{place}</p>}
+          {dates && <p className="mt-0.5 text-body-s text-muted tabular-nums">{dates}</p>}
+          {detail && (
+            <>
+              <p className={cx("mt-2 text-body-s text-muted", long && !open && "line-clamp-2")}>
+                {detail}
+              </p>
+              {long && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((value) => !value)}
+                  aria-expanded={open}
+                  className="mt-1 text-body-s font-semibold text-accent underline-offset-3 hover:underline"
+                >
+                  {open ? "Show less" : "Show more"}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {!confirmed && (
+            <Button size="sm" onClick={onConfirm}>
+              <Check aria-hidden className="size-4" />
+              Confirm
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={onEdit}>
-              <Pencil aria-hidden />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-              <Trash2 aria-hidden />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon-sm"
+                variant="tertiary"
+                aria-label={`More actions for ${view.title}`}
+              >
+                <MoreHorizontal aria-hidden className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={onEdit}>
+                <Pencil aria-hidden />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+                <Trash2 aria-hidden />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </li>
   );
 }
 
-/** Solid discs for a chip's initial; every pair is in scripts/check-contrast.mjs. */
+/** Solid discs for a chip's mark; every pair is in scripts/check-contrast.mjs. */
 const CHIP_DISCS = [
   "bg-muted text-ink-inverse",
   "bg-info text-ink-inverse",
@@ -188,19 +236,74 @@ const CHIP_DISCS = [
   "bg-accent text-on-accent",
 ];
 
-/** The same skill always gets the same colour, so the row doesn't reshuffle. */
+/** The same name always gets the same colour, so the row doesn't reshuffle. */
 export function chipDisc(name: string): string {
   let hash = 0;
   for (const char of name.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return CHIP_DISCS[hash % CHIP_DISCS.length];
 }
 
+const LEVEL_NAMES: Record<string, string> = {
+  native: "Native",
+  C2: "Proficient",
+  C1: "Advanced",
+  B2: "Upper intermediate",
+  B1: "Intermediate",
+  A2: "Elementary",
+  A1: "Beginner",
+};
+
+/** What a chip shows: the name, a short mark on its disc, and a muted second part. */
+export function chipView(fact: Pick<ProfileFact, "kind" | "data">): {
+  name: string;
+  mark: string;
+  meta?: string;
+  /** The whole entry, for the tooltip. */
+  full: string;
+} {
+  const view = factView(fact);
+  const data = (fact.data ?? {}) as Data;
+  const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
+  const full = [view.title, view.subtitle, view.detail].filter(Boolean).join(" · ");
+  switch (fact.kind) {
+    case "language": {
+      const name = view.title;
+      const level = text(data.level);
+      return {
+        name,
+        mark: level === "native" ? "N" : level.length && level.length <= 3 ? level : initial(name),
+        meta: LEVEL_NAMES[level] ?? (level || undefined),
+        full,
+      };
+    }
+    case "test_score": {
+      const name = String(data.test ?? "Test").replace("_", " ");
+      const overall = text(data.overall);
+      return {
+        name,
+        mark: overall && overall.length <= 4 ? overall : initial(name),
+        meta:
+          [overall && overall.length > 4 ? overall : "", view.subtitle ?? ""]
+            .filter(Boolean)
+            .join(" · ") || undefined,
+        full,
+      };
+    }
+    case "certification":
+    case "education":
+      return { name: view.title, mark: initial(view.title), meta: view.subtitle, full };
+    default:
+      return { name: view.title, mark: initial(view.title), full };
+  }
+}
+
 /**
- * Skills as removable chips: an initial on a coloured disc, the name (tap to
- * edit) and an ×. Ones read from a document and not yet checked are dashed,
+ * Details as removable chips: a short mark on a coloured disc (an initial, a
+ * language level, a test score), the name and a muted second part (tap to
+ * edit), and an ×. Ones read from a document and not yet checked are dashed,
  * with a tick to confirm them.
  */
-function SkillChips({
+function FactChips({
   facts,
   onConfirm,
   onEdit,
@@ -216,11 +319,12 @@ function SkillChips({
     <div className="space-y-3">
       <ul className="flex flex-wrap gap-2">
         {facts.map((fact) => {
-          const name = factView(fact).title;
+          const { name, mark, meta, full } = chipView(fact);
           const confirmed = fact.status === "confirmed";
           return (
             <li
               key={fact.id}
+              title={full}
               className={cx(
                 "inline-flex h-9 max-w-full items-center gap-1 rounded-full border bg-surface py-1 pr-1 pl-1 text-body-s text-ink transition-colors",
                 confirmed
@@ -231,19 +335,21 @@ function SkillChips({
               <span
                 aria-hidden
                 className={cx(
-                  "grid size-7 shrink-0 place-items-center rounded-full text-body-s font-medium",
+                  "grid h-7 min-w-7 shrink-0 place-items-center rounded-full px-1 font-semibold tabular-nums",
+                  mark.length > 1 ? "text-caption" : "text-body-s",
                   chipDisc(name),
                 )}
               >
-                {name.trim().charAt(0).toUpperCase() || "?"}
+                {mark}
               </span>
               <button
                 type="button"
                 onClick={() => onEdit(fact)}
-                className="min-w-0 truncate rounded-full px-1.5 font-medium"
-                aria-label={`Edit ${name}${confirmed ? "" : " (needs checking)"}`}
+                className="min-w-0 truncate rounded-full px-1.5 text-left font-medium"
+                aria-label={`Edit ${name}${meta ? `, ${meta}` : ""}${confirmed ? "" : " (needs checking)"}`}
               >
                 {name}
+                {meta && <span className="font-normal text-muted"> · {meta}</span>}
               </button>
               {!confirmed && (
                 <button
@@ -269,7 +375,7 @@ function SkillChips({
       </ul>
       {unchecked && (
         <p className="text-caption text-muted">
-          Dashed skills were read from your documents. Tick the ones that are right.
+          Dashed ones were read from your documents. Tick the ones that are right.
         </p>
       )}
     </div>
@@ -549,19 +655,20 @@ export function ProfileView() {
                       </CardAction>
                     </CardHeader>
                     <CardContent>
-                      {entries.length && section.kind === "skill" ? (
-                        <SkillChips
+                      {entries.length && section.kind !== "work" ? (
+                        <FactChips
                           facts={entries}
                           onConfirm={(fact) => act.mutate({ type: "confirm", fact }, { onError })}
                           onEdit={(fact) => setEditing({ fact })}
                           onDelete={(fact) => setDeleting(fact)}
                         />
                       ) : entries.length ? (
-                        <ul className="divide-y divide-line">
-                          {entries.map((fact) => (
-                            <FactRow
+                        <ul>
+                          {entries.map((fact, index) => (
+                            <WorkRow
                               key={fact.id}
                               fact={fact}
+                              last={index === entries.length - 1}
                               onConfirm={() => act.mutate({ type: "confirm", fact }, { onError })}
                               onEdit={() => setEditing({ fact })}
                               onDelete={() => setDeleting(fact)}
