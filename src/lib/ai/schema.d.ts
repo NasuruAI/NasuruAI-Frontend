@@ -5464,7 +5464,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description Send a sign-in code by SMS, or by WhatsApp once the SMS has had a minute.
+         * @description Send a sign-in code on WhatsApp (or SMS, where it's set up); another can
+         *     be asked for, on either, once the last has had a minute.
          *     The same call signs up a new number and signs in an existing one.
          */
         post: operations["auth_phone_code_create"];
@@ -11356,15 +11357,21 @@ export interface components {
             created: boolean;
         };
         /**
-         * @description * `sms` - sms
-         *     * `whatsapp` - whatsapp
+         * @description * `whatsapp` - whatsapp
+         *     * `sms` - sms
          * @enum {string}
          */
-        PhoneCodeRequestChannelEnum: "sms" | "whatsapp";
+        PhoneCodeRequestChannelEnum: "whatsapp" | "sms";
         PhoneCodeRequestRequest: {
             phone: string;
-            /** @default sms */
-            channel: components["schemas"]["PhoneCodeRequestChannelEnum"];
+            /**
+             * @description Leave blank for the first choice (WhatsApp when it's available).
+             *
+             *     * `whatsapp` - whatsapp
+             *     * `sms` - sms
+             * @default
+             */
+            channel: components["schemas"]["PhoneCodeRequestChannelEnum"] | components["schemas"]["BlankEnum"];
         };
         PhoneCodeSent: {
             channel: string;
@@ -11372,7 +11379,14 @@ export interface components {
             expires_at: string;
             /**
              * Format: date-time
-             * @description When the client may offer WhatsApp delivery instead of SMS.
+             * @description When the client may ask for a new code, on any channel in `channels`.
+             */
+            resend_available_at: string;
+            /** @description The channels that can deliver a code, first choice first. */
+            channels: string[];
+            /**
+             * Format: date-time
+             * @description Deprecated: the same as `resend_available_at`.
              */
             whatsapp_available_at: string;
         };
