@@ -119,4 +119,4 @@ export function displayPhone(e164: string): string {
 
 /** Where a new account goes first, and where a returning one lands. */
 export const AFTER_SIGN_UP = "/ai/start";
-export const AFTER_SIGN_IN = "/ai/plan";
+export const AFTER_SIGN_IN = "/ai/dashboard";

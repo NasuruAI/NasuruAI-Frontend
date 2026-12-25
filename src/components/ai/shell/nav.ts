@@ -18,6 +18,7 @@ import {
   KanbanSquare,
   LifeBuoy,
   Landmark,
+  LayoutDashboard,
   type LucideIcon,
   Mail,
   Map,
@@ -50,6 +51,7 @@ export const NAV_MODULES: NavModule[] = [
     mobileLabel: "Plan",
     icon: Map,
     items: [
+      { href: "/ai/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { href: "/ai/plan", label: "Plan", icon: Map },
       { href: "/ai/journey", label: "Journey", icon: Trophy },
       { href: "/ai/plan/pathways", label: "Pathways", icon: Route },
@@ -139,7 +141,7 @@ export const NAV_MODULES: NavModule[] = [
  * with NAV_MODULES is deliberate: each points at a module's main page.
  */
 export const PRIMARY_MOBILE_ITEMS: NavItem[] = [
-  { href: "/ai/plan", label: "Plan", icon: Map },
+  { href: "/ai/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/ai/study", label: "Study", icon: GraduationCap },
   { href: "/ai/jobs", label: "Jobs", icon: Briefcase },
   { href: "/ai/my-application", label: "Apply", icon: ClipboardCheck },

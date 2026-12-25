@@ -80,9 +80,9 @@ describe("helpers", () => {
 
   it("only follows ?next= to a Nasuru AI page", () => {
     expect(aiNext("?next=%2Fai%2Fjobs%3Fq%3Ddata")).toBe("/ai/jobs?q=data");
-    expect(aiNext("?next=%2Fstaff")).toBe("/ai/plan");
-    expect(aiNext("?next=https%3A%2F%2Fevil.example")).toBe("/ai/plan");
-    expect(aiNext("")).toBe("/ai/plan");
+    expect(aiNext("?next=%2Fstaff")).toBe("/ai/dashboard");
+    expect(aiNext("?next=https%3A%2F%2Fevil.example")).toBe("/ai/dashboard");
+    expect(aiNext("")).toBe("/ai/dashboard");
   });
 });
 

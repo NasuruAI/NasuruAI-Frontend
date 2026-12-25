@@ -163,9 +163,9 @@ export function AiShell({ children }: { children: React.ReactNode }) {
                 closed sheet, so the header carries the brand there: the mark
                 alone on phones, where every pixel of the bar is spoken for. */}
             <Link
-              href="/ai/plan"
+              href="/ai/dashboard"
               className="flex shrink-0 items-center rounded-r-md px-1 py-1 md:hidden"
-              aria-label="Nasuru AI, your plan"
+              aria-label="Nasuru AI, your dashboard"
             >
               <span className="sm:hidden">
                 <BrandMark size="sm" />
