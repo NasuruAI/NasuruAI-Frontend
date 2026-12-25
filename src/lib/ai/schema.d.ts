@@ -3194,8 +3194,11 @@ export interface paths {
          * @description The candidate's WhatsApp number and consent, from notification settings.
          *
          *     PUT saves the number they want messages on (normalised to +234…) and
-         *     records their consent with it; DELETE stops WhatsApp messages. Both return
-         *     the whole preferences picture, so the settings screen updates in one go.
+         *     records their consent with it. The number must be proven first: it is the
+         *     account's verified sign-in number, or ``code`` is the one we sent to it
+         *     (``code_required`` asks for one). DELETE stops WhatsApp messages. Both
+         *     return the whole preferences picture, so the settings screen updates in
+         *     one go.
          */
         put: operations["ai_v1_me_notifications_whatsapp_update"];
         post?: never;
@@ -3203,8 +3206,11 @@ export interface paths {
          * @description The candidate's WhatsApp number and consent, from notification settings.
          *
          *     PUT saves the number they want messages on (normalised to +234…) and
-         *     records their consent with it; DELETE stops WhatsApp messages. Both return
-         *     the whole preferences picture, so the settings screen updates in one go.
+         *     records their consent with it. The number must be proven first: it is the
+         *     account's verified sign-in number, or ``code`` is the one we sent to it
+         *     (``code_required`` asks for one). DELETE stops WhatsApp messages. Both
+         *     return the whole preferences picture, so the settings screen updates in
+         *     one go.
          */
         delete: operations["ai_v1_me_notifications_whatsapp_destroy"];
         options?: never;
@@ -13660,6 +13666,11 @@ export interface components {
         WhatsAppConsentRequest: {
             number: string;
             consent: boolean;
+            /**
+             * @description The code sent to the number (ask with /api/auth/phone/code/). Not needed for the account's verified sign-in number.
+             * @default
+             */
+            code: string;
         };
         YourGrade: {
             as_written: string;

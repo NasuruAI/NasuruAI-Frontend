@@ -11,6 +11,7 @@ const session = vi.hoisted(() => ({
   user: null as SessionUser | null,
   refresh: vi.fn(async () => {}),
   tourSeen: true,
+  whatsapp: null as null | { number: string; number_display: string },
 }));
 
 vi.mock("@/lib/auth/SessionProvider", () => ({
@@ -21,6 +22,9 @@ vi.mock("@/lib/auth/SessionProvider", () => ({
 }));
 vi.mock("@/components/ai/onboarding/WelcomeTour", () => ({
   hasSeenTour: () => session.tourSeen,
+}));
+vi.mock("@/lib/ai/account", () => ({
+  usePreferences: () => ({ data: session.whatsapp ? { whatsapp: session.whatsapp } : undefined }),
 }));
 vi.mock("@/lib/ai/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/auth")>()),
@@ -72,6 +76,7 @@ async function sendAndEnterCode() {
 beforeEach(() => {
   session.user = emailUser;
   session.tourSeen = true;
+  session.whatsapp = null;
   window.localStorage.clear();
 });
 afterEach(() => {
@@ -100,6 +105,30 @@ describe("AddPhonePrompt", () => {
     });
     expect(session.refresh).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("offers the WhatsApp updates number with one tap", async () => {
+    session.whatsapp = { number: "+2348031234567", number_display: "+234 803 123 4567" };
+    renderPrompt();
+    const now = Date.now();
+    requestPhoneCode.mockResolvedValueOnce({
+      channel: "whatsapp",
+      channels: ["whatsapp"],
+      expires_at: new Date(now + 600_000).toISOString(),
+      resend_available_at: new Date(now + 60_000).toISOString(),
+      whatsapp_available_at: new Date(now + 60_000).toISOString(),
+    });
+    await act(async () => {
+      fireEvent.click(
+        await screen.findByRole(
+          "button",
+          { name: "Use +234 803 123 4567, your WhatsApp updates number" },
+          LOADED,
+        ),
+      );
+    });
+    expect(requestPhoneCode).toHaveBeenCalledWith("+2348031234567", undefined);
+    expect(screen.getByRole("heading", { name: "Enter your code" })).toBeInTheDocument();
   });
 
   it("says when the number is on another account", async () => {

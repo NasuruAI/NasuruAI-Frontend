@@ -77,7 +77,14 @@ type PhoneFlowProps =
       confirm: (phone: string, code: string) => Promise<void>;
     };
 
-export function PhoneFlow({ onSignedIn, confirm }: PhoneFlowProps) {
+/** A number the person already gave us, offered with one tap. */
+export type SuggestedNumber = { number: string; label: string };
+
+export function PhoneFlow({
+  onSignedIn,
+  confirm,
+  suggested,
+}: PhoneFlowProps & { suggested?: SuggestedNumber }) {
   const dialCodeId = useId();
   const { announce } = useAnnouncer();
   const [step, setStep] = useState<Step>({ kind: "phone" });
@@ -109,8 +116,9 @@ export function PhoneFlow({ onSignedIn, confirm }: PhoneFlowProps) {
     heading.current?.focus();
   }, [step.kind]);
 
-  async function send(channel?: Channel) {
-    const number = step.kind === "phone" ? phoneToE164Input(phoneForm.getValues()) : step.phone;
+  async function send(channel?: Channel, chosen?: string) {
+    const number =
+      chosen ?? (step.kind === "phone" ? phoneToE164Input(phoneForm.getValues()) : step.phone);
     setBusy(true);
     setAlertMessage(null);
     try {
@@ -203,6 +211,20 @@ export function PhoneFlow({ onSignedIn, confirm }: PhoneFlowProps) {
           Your phone number
         </h2>
         {alert}
+        {suggested && (
+          <div className="space-y-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={busy || blocked}
+              onClick={() => void send(undefined, suggested.number)}
+            >
+              Use {suggested.label}
+            </Button>
+            <p className="text-center text-caption text-muted">or enter a different number</p>
+          </div>
+        )}
         <Controller
           control={phoneForm.control}
           name="number"
