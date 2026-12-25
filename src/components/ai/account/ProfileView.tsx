@@ -78,6 +78,7 @@ import { useMe } from "@/lib/ai/shell";
 import { COUNTRY_NAMES } from "../Flag";
 import { cx } from "../cx";
 import { factView, FactEditor, KIND_LABEL } from "../onboarding/facts";
+import { ShareProfileCard } from "./ShareProfileCard";
 
 const SECTIONS: { kind: FactKind; title: string; icon: LucideIcon; empty: string }[] = [
   {
@@ -578,6 +579,7 @@ export function ProfileView() {
 
         <aside className="space-y-4 lg:sticky lg:top-20" aria-label="Profile summary">
           <StrengthCard facts={list} />
+          <ShareProfileCard />
           <OccupationCard />
           <DocumentsCard />
         </aside>
