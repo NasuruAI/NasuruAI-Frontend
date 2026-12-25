@@ -60,7 +60,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-2">
         <Link
-          href="/ai/plan"
+          href="/ai/dashboard"
           aria-label="Nasuru AI home"
           className="flex items-center gap-2 rounded-md px-1.5 py-1.5"
         >

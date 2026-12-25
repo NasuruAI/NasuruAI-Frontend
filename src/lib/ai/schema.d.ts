@@ -2343,6 +2343,23 @@ export interface paths {
         patch: operations["ai_v1_me_credential_requests_partial_update"];
         trace?: never;
     };
+    "/api/ai/v1/me/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everything the candidate is doing, in summary, in one read. */
+        get: operations["ai_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/v1/me/data/erase/": {
         parameters: {
             query?: never;
@@ -8105,6 +8122,143 @@ export interface components {
             place: string;
             dates: string;
             bullets: components["schemas"]["CvBullet"][];
+        };
+        /** @description Each section is null when it couldn't be read; the rest still arrive. */
+        Dashboard: {
+            first_name: string;
+            plan: components["schemas"]["DashboardPlan"] | null;
+            todos: components["schemas"]["DashboardTodos"] | null;
+            journey: components["schemas"]["DashboardJourney"] | null;
+            tracker: components["schemas"]["DashboardTracker"] | null;
+            study: components["schemas"]["DashboardStudy"] | null;
+            deadlines: components["schemas"]["DashboardDeadlines"] | null;
+            documents: components["schemas"]["DashboardDocuments"] | null;
+            jobs: components["schemas"]["DashboardJobs"] | null;
+            practice: components["schemas"]["DashboardPractice"] | null;
+            profile: components["schemas"]["DashboardProfile"] | null;
+            subscription: components["schemas"]["DashboardSubscription"] | null;
+            activity: components["schemas"]["DashboardActivity"][] | null;
+        };
+        DashboardActivity: {
+            kind: string;
+            text: string;
+            /** Format: date-time */
+            at: string;
+            href: string;
+        };
+        DashboardCard: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            title: string;
+            organisation: string;
+            state: string;
+            state_label: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        DashboardDeadline: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            organisation: string;
+            /** Format: date */
+            date: string;
+            days_left: number;
+        };
+        DashboardDeadlines: {
+            upcoming: number;
+            next: components["schemas"]["DashboardDeadline"][];
+        };
+        DashboardDocuments: {
+            uploaded: number;
+            expiring: components["schemas"]["DashboardExpiring"][];
+            cvs: number;
+            cover_letters: number;
+            statements: number;
+        };
+        DashboardExpiring: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date */
+            expires_on: string;
+            expired: boolean;
+        };
+        DashboardJobs: {
+            saved: number;
+            alerts_on: boolean;
+            answer_packs: number;
+        };
+        DashboardJourney: {
+            xp: number;
+            level: number;
+            level_name: string;
+            next_level_xp: number | null;
+            badges: number;
+            quests_done: number;
+            quests_total: number;
+            next_quest: components["schemas"]["DashboardQuest"] | null;
+        };
+        DashboardPlan: {
+            country: string;
+            steps: components["schemas"]["DashboardStep"][];
+            /** Format: date-time */
+            chosen_at: string | null;
+        };
+        DashboardPractice: {
+            sessions: number;
+            completed: number;
+            /** Format: date-time */
+            last_at: string | null;
+        };
+        DashboardProfile: {
+            confirmed: number;
+            to_check: number;
+            shared: boolean;
+            views: number;
+        };
+        DashboardQuest: {
+            title: string;
+            href: string;
+        };
+        DashboardStateCount: {
+            state: string;
+            count: number;
+        };
+        DashboardStep: {
+            code: string;
+            name: string;
+        };
+        DashboardStudy: {
+            active: number;
+            submitted: number;
+            offers: number;
+        };
+        DashboardSubscription: {
+            plan: string;
+            paid: boolean;
+            /** Format: date-time */
+            ends_at: string | null;
+        };
+        DashboardTodo: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        DashboardTodos: {
+            open: number;
+            done: number;
+            total: number;
+            next: components["schemas"]["DashboardTodo"][];
+        };
+        DashboardTracker: {
+            active: number;
+            applied: number;
+            interviews: number;
+            offers: number;
+            by_state: components["schemas"]["DashboardStateCount"][];
+            recent: components["schemas"]["DashboardCard"][];
         };
         /**
          * @description One of the candidate's own tracked deadlines (web.md §10.4), from a
@@ -18507,6 +18661,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuideCredentialRequest"];
+                };
+            };
+        };
+    };
+    ai_dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
         };

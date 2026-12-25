@@ -53,7 +53,7 @@ export function VerifyEmail() {
               <AlertTitle>Email confirmed</AlertTitle>
               <AlertDescription>We&apos;ll send reminders and receipts there.</AlertDescription>
             </Alert>
-            <TextLink href={session ? "/ai/plan" : "/ai/login"} standalone>
+            <TextLink href={session ? "/ai/dashboard" : "/ai/login"} standalone>
               {session ? "Go to your plan" : "Sign in"}
             </TextLink>
           </div>
