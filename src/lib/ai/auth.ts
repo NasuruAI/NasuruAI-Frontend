@@ -3,8 +3,9 @@
 /**
  * Nasuru AI sign-up and sign-in (web-build F4, US-001).
  *
- * Phone first: one code both signs up a new number and signs in an existing
- * one, and nothing before a correct code says which. Email and password stay
+ * Phone first: one code, sent on WhatsApp (SMS as the fallback), both signs
+ * up a new number and signs in an existing one, and nothing before a correct
+ * code says which. Email and password stay
  * for people who prefer them.
  */
 
@@ -16,16 +17,31 @@ export type Channel = "sms" | "whatsapp";
 export type CodeSent = {
   channel: Channel;
   expires_at: string;
-  /** When WhatsApp delivery may be offered instead of SMS. */
+  /** When a new code may be asked for, on any of `channels`. */
+  resend_available_at?: string;
+  /** The channels that can deliver a code, first choice (WhatsApp) first. */
+  channels?: Channel[];
+  /** Deprecated: the old name of `resend_available_at`. */
   whatsapp_available_at: string;
 };
+
+/** When a new code may be asked for. */
+export function resendAt(sent: CodeSent): number {
+  return new Date(sent.resend_available_at ?? sent.whatsapp_available_at).getTime();
+}
+
+/** The channels a new code can come on, first choice first. */
+export function channelsFor(sent: CodeSent): Channel[] {
+  return sent.channels?.length ? sent.channels : [sent.channel];
+}
 
 export type SignedIn = { user: SessionUser; created: boolean };
 
 type TokenResponse = { user: SessionUser; tokens: { access: string; refresh: string } };
 
-export function requestPhoneCode(phone: string, channel: Channel = "sms") {
-  return api.post<CodeSent>("/api/auth/phone/code/", { phone, channel });
+/** Ask for a code. Without a channel the API picks the first choice: WhatsApp. */
+export function requestPhoneCode(phone: string, channel?: Channel) {
+  return api.post<CodeSent>("/api/auth/phone/code/", channel ? { phone, channel } : { phone });
 }
 
 export async function verifyPhoneCode(input: {

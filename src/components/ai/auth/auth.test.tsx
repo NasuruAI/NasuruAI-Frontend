@@ -20,9 +20,14 @@ const verifyPhoneCode = vi.mocked(auth.verifyPhoneCode);
 const emailSignIn = vi.mocked(auth.emailSignIn);
 
 const NOW = new Date("2026-09-25T10:00:00Z");
-const sent = (channel: auth.Channel = "sms"): auth.CodeSent => ({
+const sent = (
+  channel: auth.Channel = "whatsapp",
+  channels: auth.Channel[] = ["whatsapp", "sms"],
+): auth.CodeSent => ({
   channel,
+  channels,
   expires_at: new Date(NOW.getTime() + 600_000).toISOString(),
+  resend_available_at: new Date(NOW.getTime() + 60_000).toISOString(),
   whatsapp_available_at: new Date(NOW.getTime() + 60_000).toISOString(),
 });
 const user = { id: "u1", first_name: "Emeka" } as auth.SignedIn["user"];
@@ -45,8 +50,8 @@ function renderFlow() {
   return onSignedIn;
 }
 
-async function toCodeStep() {
-  requestPhoneCode.mockResolvedValueOnce(sent());
+async function toCodeStep(first: auth.CodeSent = sent()) {
+  requestPhoneCode.mockResolvedValueOnce(first);
   fireEvent.change(screen.getByLabelText("Mobile number"), {
     target: { value: "0803 123 4567" },
   });
@@ -85,7 +90,9 @@ describe("PhoneFlow", () => {
   it("sends the number as typed after +234, then asks for the code", async () => {
     renderFlow();
     await toCodeStep();
-    expect(requestPhoneCode).toHaveBeenCalledWith("+2348031234567", "sms");
+    // No channel: the API sends on its first choice, WhatsApp.
+    expect(requestPhoneCode).toHaveBeenCalledWith("+2348031234567", undefined);
+    expect(screen.getByText(/We sent a 6-digit code on WhatsApp/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Enter your code" })).toHaveFocus();
     expect(screen.getByText("+234 803 123 4567")).toBeInTheDocument();
   });
@@ -141,20 +148,31 @@ describe("PhoneFlow", () => {
     expect(onSignedIn).toHaveBeenCalledWith({ user, created: true });
   });
 
-  it("offers WhatsApp only once the SMS has had a minute", async () => {
+  it("offers a new code, or SMS instead, once the WhatsApp code has had a minute", async () => {
     renderFlow();
     await toCodeStep();
-    expect(screen.queryByRole("button", { name: "Send on WhatsApp" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send by SMS instead" })).not.toBeInTheDocument();
     expect(screen.getByText("1:00")).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(60_000);
     });
-    requestPhoneCode.mockResolvedValueOnce(sent("whatsapp"));
+    expect(screen.getByRole("button", { name: "Send again on WhatsApp" })).toBeInTheDocument();
+    requestPhoneCode.mockResolvedValueOnce(sent("sms"));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Send on WhatsApp" }));
+      fireEvent.click(screen.getByRole("button", { name: "Send by SMS instead" }));
     });
-    expect(requestPhoneCode).toHaveBeenLastCalledWith("+2348031234567", "whatsapp");
-    expect(screen.getByText(/We sent a 6-digit code on WhatsApp/)).toBeInTheDocument();
+    expect(requestPhoneCode).toHaveBeenLastCalledWith("+2348031234567", "sms");
+    expect(screen.getByText(/We sent a 6-digit code by SMS/)).toBeInTheDocument();
+  });
+
+  it("offers only the channels that can deliver", async () => {
+    renderFlow();
+    await toCodeStep(sent("whatsapp", ["whatsapp"]));
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByRole("button", { name: "Send again on WhatsApp" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /SMS/ })).not.toBeInTheDocument();
   });
 
   it("says when a number that asked too often can try again", async () => {

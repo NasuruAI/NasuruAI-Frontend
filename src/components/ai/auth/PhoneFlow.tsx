@@ -25,10 +25,12 @@ import { useAnnouncer } from "@/components/ai/Announcer";
 import { ApiError } from "@/lib/api";
 import {
   type Channel,
+  channelsFor,
   type CodeSent,
   displayPhone,
   formatWait,
   requestPhoneCode,
+  resendAt,
   retryAt,
   type SignedIn,
   verifyPhoneCode,
@@ -45,6 +47,12 @@ type Step =
 const OFFLINE = "We couldn't reach Nasuru AI. Check your connection and try again.";
 
 const CHANNEL_NAME: Record<Channel, string> = { sms: "SMS", whatsapp: "WhatsApp" };
+
+function resendLabel(channel: Channel, last: Channel): string {
+  if (channel === "whatsapp")
+    return last === "whatsapp" ? "Send again on WhatsApp" : "Send on WhatsApp";
+  return last === "sms" ? "Send a new SMS" : "Send by SMS instead";
+}
 
 const phoneSchema = z.object({
   dialCode: z.string(),
@@ -76,8 +84,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
 
-  const waitUntil =
-    step.kind === "code" ? new Date(step.sent.whatsapp_available_at).getTime() : null;
+  const waitUntil = step.kind === "code" ? resendAt(step.sent) : null;
   const now = useNow(blockedUntil !== null || waitUntil !== null);
   const blocked = blockedUntil !== null && now < blockedUntil;
   const canResend = waitUntil !== null && now >= waitUntil;
@@ -93,7 +100,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
     heading.current?.focus();
   }, [step.kind]);
 
-  async function send(channel: Channel) {
+  async function send(channel?: Channel) {
     const number = step.kind === "phone" ? phoneToE164Input(phoneForm.getValues()) : step.phone;
     setBusy(true);
     setAlertMessage(null);
@@ -101,16 +108,22 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
       const sent = await requestPhoneCode(number, channel);
       codeForm.reset({ code: "" });
       setStep({ kind: "code", phone: number, sent });
-      announce(`Code sent by ${CHANNEL_NAME[channel]}`);
+      announce(`Code sent by ${CHANNEL_NAME[sent.channel]}`);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         setAlertMessage(OFFLINE);
       } else if (error.code === "invalid_phone") {
         phoneForm.setError("number", { type: "server", message: error.message });
-      } else if (error.code === "whatsapp_not_yet" && step.kind === "code") {
-        const at = retryAt(error);
+      } else if (
+        (error.code === "too_soon" || error.code === "whatsapp_not_yet") &&
+        step.kind === "code"
+      ) {
+        const at = retryAt(error)?.toISOString();
         if (at)
-          setStep({ ...step, sent: { ...step.sent, whatsapp_available_at: at.toISOString() } });
+          setStep({
+            ...step,
+            sent: { ...step.sent, resend_available_at: at, whatsapp_available_at: at },
+          });
         setAlertMessage(error.message);
       } else {
         const at = retryAt(error);
@@ -172,7 +185,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
 
   if (step.kind === "phone") {
     return (
-      <form noValidate onSubmit={phoneForm.handleSubmit(() => send("sms"))} className="space-y-5">
+      <form noValidate onSubmit={phoneForm.handleSubmit(() => send())} className="space-y-5">
         <h2 ref={heading} tabIndex={-1} className="sr-only">
           Your phone number
         </h2>
@@ -216,7 +229,7 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
               </div>
               <FieldError errors={[fieldState.error]} />
               <FieldDescription>
-                We&apos;ll text you a 6-digit code. Standard SMS rates may apply.
+                We&apos;ll send a 6-digit code to this number on WhatsApp.
               </FieldDescription>
             </Field>
           )}
@@ -358,31 +371,27 @@ export function PhoneFlow({ onSignedIn }: { onSignedIn: (result: SignedIn) => vo
           <>
             <p className="font-semibold text-ink">Didn&apos;t get it?</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => void send("whatsapp")}
-                disabled={busy || blocked}
-              >
-                <MessageCircle aria-hidden className="size-4" />
-                Send on WhatsApp
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="tertiary"
-                onClick={() => void send("sms")}
-                disabled={busy || blocked}
-              >
-                <Smartphone aria-hidden className="size-4" />
-                Send a new SMS
-              </Button>
+              {channelsFor(step.sent).map((channel, index) => {
+                const Icon = channel === "whatsapp" ? MessageCircle : Smartphone;
+                return (
+                  <Button
+                    key={channel}
+                    type="button"
+                    size="sm"
+                    variant={index === 0 ? "outline" : "tertiary"}
+                    onClick={() => void send(channel)}
+                    disabled={busy || blocked}
+                  >
+                    <Icon aria-hidden className="size-4" />
+                    {resendLabel(channel, step.sent.channel)}
+                  </Button>
+                );
+              })}
             </div>
           </>
         ) : (
           <p>
-            Didn&apos;t get it? You can ask for it again, or on WhatsApp, in{" "}
+            Didn&apos;t get it? You can ask for a new code in{" "}
             <span className="tabular-nums">{formatWait((waitUntil ?? now) - now)}</span>.
           </p>
         )}
