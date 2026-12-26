@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleCard } from "@/components/ai/articles/ArticleCard";
 import { JsonLd } from "@/components/ai/articles/JsonLd";
-import { ARTICLES, articlePath, featuredArticles } from "@/lib/articles";
+import { articlePath, FEATURED_TAG, listGuides, postCountry } from "@/lib/blog";
 import { SITE_NAME, absoluteUrl } from "@/lib/seo";
 
 const TITLE = "Visa guides for Nigerians: Canada, UK, Germany and US";
@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
+/** Refreshed from the blog every few minutes; no deploy needed for an edit. */
+export const revalidate = 300;
+
 const COUNTRIES = [
   { code: "CA", name: "Canada" },
   { code: "DE", name: "Germany" },
@@ -30,8 +33,9 @@ const COUNTRIES = [
   { code: "US", name: "United States" },
 ] as const;
 
-export default function ArticlesPage() {
-  const featured = featuredArticles();
+export default async function ArticlesPage() {
+  const guides = await listGuides();
+  const featured = guides.filter((post) => post.tags.some((tag) => tag.slug === FEATURED_TAG));
   return (
     <main id="main" className="bg-canvas">
       <JsonLd
@@ -43,11 +47,11 @@ export default function ArticlesPage() {
           url: absoluteUrl("/ai/articles"),
           mainEntity: {
             "@type": "ItemList",
-            itemListElement: ARTICLES.map((article, index) => ({
+            itemListElement: guides.map((post, index) => ({
               "@type": "ListItem",
               position: index + 1,
-              url: absoluteUrl(articlePath(article.slug)),
-              name: article.title,
+              url: absoluteUrl(articlePath(post.slug)),
+              name: post.title,
             })),
           },
         }}
@@ -73,21 +77,30 @@ export default function ArticlesPage() {
           </nav>
         </header>
 
-        <section aria-labelledby="featured" className="mt-14">
-          <h2 id="featured" className="text-h2">
-            Featured guides
-          </h2>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {featured.map((article, index) => (
-              <li key={article.slug}>
-                <ArticleCard article={article} priority={index === 0} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        {guides.length === 0 && (
+          <p className="mt-14 text-body-l text-muted">
+            The guides are being updated. Please check back in a few minutes.
+          </p>
+        )}
+
+        {featured.length > 0 && (
+          <section aria-labelledby="featured" className="mt-14">
+            <h2 id="featured" className="text-h2">
+              Featured guides
+            </h2>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {featured.map((post, index) => (
+                <li key={post.slug}>
+                  <ArticleCard post={post} priority={index === 0} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {COUNTRIES.map((country) => {
-          const list = ARTICLES.filter((article) => article.country === country.code);
+          const list = guides.filter((post) => postCountry(post) === country.code);
+          if (list.length === 0) return null;
           return (
             <section
               key={country.code}
@@ -99,9 +112,9 @@ export default function ArticlesPage() {
                 {country.name}
               </h2>
               <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {list.map((article) => (
-                  <li key={article.slug}>
-                    <ArticleCard article={article} />
+                {list.map((post) => (
+                  <li key={post.slug}>
+                    <ArticleCard post={post} />
                   </li>
                 ))}
               </ul>

@@ -2,8 +2,12 @@ import { ArrowRight, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Flag } from "@/components/ai/Flag";
-import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
-import { type Article, articlePath, readingMinutes } from "@/lib/articles";
+import { articlePath, type PostSummary, postCountry } from "@/lib/blog";
+
+/** Unsplash goes through the image optimiser; uploads from the blog are used as they are. */
+export function optimisable(src: string): boolean {
+  return src.startsWith("https://images.unsplash.com/");
+}
 
 /**
  * A guide in a grid. The whole card is one link whose text is the article's
@@ -11,42 +15,48 @@ import { type Article, articlePath, readingMinutes } from "@/lib/articles";
  * "read more".
  */
 export function ArticleCard({
-  article,
+  post,
   headingLevel = "h3",
   priority = false,
 }: {
-  article: Article;
+  post: PostSummary;
   headingLevel?: "h2" | "h3";
   priority?: boolean;
 }) {
   const Heading = headingLevel;
+  const country = postCountry(post);
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-e1 transition duration-m-fast hover:-translate-y-0.5 hover:shadow-e2">
       <div className="relative aspect-[16/9] overflow-hidden bg-sunken">
-        <Image
-          src={COUNTRY_PHOTO[article.country]}
-          alt=""
-          fill
-          priority={priority}
-          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        {post.hero_image && (
+          <Image
+            src={post.hero_image}
+            alt=""
+            fill
+            priority={priority}
+            unoptimized={!optimisable(post.hero_image)}
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <p className="flex items-center gap-2 text-caption font-semibold text-muted">
-          <Flag country={article.country} size={18} />
-          {article.countryName}
-        </p>
+        {post.category && (
+          <p className="flex items-center gap-2 text-caption font-semibold text-muted">
+            {country && <Flag country={country} size={18} />}
+            {post.category.name}
+          </p>
+        )}
         <Heading className="mt-2 text-h4 font-semibold text-balance text-ink">
-          <Link href={articlePath(article.slug)} className="after:absolute after:inset-0">
-            {article.title}
+          <Link href={articlePath(post.slug)} className="after:absolute after:inset-0">
+            {post.title}
           </Link>
         </Heading>
-        <p className="mt-2 flex-1 text-body-s leading-relaxed text-muted">{article.excerpt}</p>
+        <p className="mt-2 flex-1 text-body-s leading-relaxed text-muted">{post.excerpt}</p>
         <p className="mt-4 flex items-center justify-between text-caption text-subtle">
           <span className="inline-flex items-center gap-1.5">
             <Clock aria-hidden className="size-3.5" />
-            {readingMinutes(article)} min read
+            {post.reading_minutes ?? 1} min read
           </span>
           <ArrowRight
             aria-hidden

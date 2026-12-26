@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { ARTICLES, articlePath } from "@/lib/articles";
+import { articlePath, FEATURED_TAG, listGuides } from "@/lib/blog";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
@@ -36,7 +36,9 @@ const STATIC_PAGES: {
   { path: "/ai/refund-policy", priority: 0.4, changeFrequency: "yearly" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const pages: MetadataRoute.Sitemap = STATIC_PAGES.map((page) => ({
     url: absoluteUrl(page.path),
@@ -45,11 +47,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: page.priority,
   }));
   // Each guide carries its own last-updated date, so crawlers re-read it only when it changed.
-  const guides: MetadataRoute.Sitemap = ARTICLES.map((article) => ({
-    url: absoluteUrl(articlePath(article.slug)),
-    lastModified: new Date(`${article.updated}T00:00:00Z`),
+  const guides: MetadataRoute.Sitemap = (await listGuides()).map((post) => ({
+    url: absoluteUrl(articlePath(post.slug)),
+    lastModified: post.published_at ? new Date(post.published_at) : now,
     changeFrequency: "monthly",
-    priority: article.featured ? 0.9 : 0.8,
+    priority: post.tags.some((tag) => tag.slug === FEATURED_TAG) ? 0.9 : 0.8,
   }));
   return [...pages, ...guides];
 }
