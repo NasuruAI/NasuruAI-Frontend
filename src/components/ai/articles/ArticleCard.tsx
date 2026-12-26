@@ -2,8 +2,8 @@ import { ArrowRight, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Flag } from "@/components/ai/Flag";
-import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
 import { type Article, articlePath, readingMinutes } from "@/lib/articles";
+import { articlePhoto } from "@/lib/articles/photos";
 
 /**
  * A guide in a grid. The whole card is one link whose text is the article's
@@ -24,7 +24,7 @@ export function ArticleCard({
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-e1 transition duration-m-fast hover:-translate-y-0.5 hover:shadow-e2">
       <div className="relative aspect-[16/9] overflow-hidden bg-sunken">
         <Image
-          src={COUNTRY_PHOTO[article.country]}
+          src={articlePhoto(article)}
           alt=""
           fill
           priority={priority}

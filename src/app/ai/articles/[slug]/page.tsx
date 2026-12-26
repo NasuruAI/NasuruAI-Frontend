@@ -8,7 +8,7 @@ import { ArticleCard } from "@/components/ai/articles/ArticleCard";
 import { JsonLd } from "@/components/ai/articles/JsonLd";
 import { RichText } from "@/components/ai/articles/RichText";
 import { Flag } from "@/components/ai/Flag";
-import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
+import { articlePhoto } from "@/lib/articles/photos";
 import {
   ARTICLES,
   articlePath,
@@ -47,7 +47,7 @@ export async function generateMetadata(props: PageProps<"/ai/articles/[slug]">):
       modifiedTime: article.updated,
       section: article.countryName,
       tags: article.keywords,
-      images: [{ url: COUNTRY_PHOTO[article.country], alt: article.countryName }],
+      images: [{ url: articlePhoto(article), alt: article.countryName }],
     },
     twitter: {
       card: "summary_large_image",
@@ -87,7 +87,7 @@ function structuredData(slug: string) {
       "@type": "Article",
       headline: article.title,
       description: article.description,
-      image: [COUNTRY_PHOTO[article.country]],
+      image: [articlePhoto(article)],
       datePublished: article.published,
       dateModified: article.updated,
       author: {
@@ -191,7 +191,7 @@ export default async function ArticlePage(props: PageProps<"/ai/articles/[slug]"
 
         <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl bg-sunken">
           <Image
-            src={COUNTRY_PHOTO[article.country]}
+            src={articlePhoto(article)}
             alt=""
             fill
             priority

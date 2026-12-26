@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLES, featuredArticles, getArticle, readingMinutes, relatedArticles } from "./index";
+import { COUNTRY_PHOTO } from "@/lib/ai/country-photos";
+import { ARTICLE_PHOTO, articlePhoto } from "./photos";
 import { linksIn } from "./text";
 import type { Article } from "./types";
 
@@ -150,5 +152,21 @@ describe("route guides", () => {
   it("features a few guides for the home page", () => {
     expect(featuredArticles().length).toBeGreaterThanOrEqual(3);
     expect(getArticle("nope")).toBeUndefined();
+  });
+});
+
+describe("article photos", () => {
+  it("gives every guide its own photo, none repeated and none the country fallback", () => {
+    const photos = ARTICLES.map((article) => articlePhoto(article));
+    expect(new Set(photos).size).toBe(ARTICLES.length);
+    for (const article of ARTICLES) {
+      expect(ARTICLE_PHOTO[article.slug], article.slug).toBeDefined();
+      expect(articlePhoto(article)).not.toBe(COUNTRY_PHOTO[article.country]);
+    }
+  });
+
+  it("has no photo for a guide that doesn't exist", () => {
+    const slugs = new Set(ARTICLES.map((article) => article.slug));
+    expect(Object.keys(ARTICLE_PHOTO).filter((slug) => !slugs.has(slug))).toEqual([]);
   });
 });
