@@ -29,7 +29,7 @@ import { HeroVideo } from "@/components/ai/HeroVideo";
 import { HERO_POSTER } from "@/lib/ai/hero-video";
 import { preconnect, preload } from "react-dom";
 import { ArticleCard } from "@/components/ai/articles/ArticleCard";
-import { featuredArticles } from "@/lib/articles";
+import { featuredGuides } from "@/lib/blog";
 
 export const metadata = {
   title: "Nasuru AI — know your real route abroad",
@@ -192,7 +192,11 @@ function ToneIcon({
   );
 }
 
-export default function AiLandingPage() {
+/** The featured guides come from the blog; refreshed every few minutes. */
+export const revalidate = 300;
+
+export default async function AiLandingPage() {
+  const guides = await featuredGuides();
   // The hero video's poster fills the first screen, so fetch it early.
   preconnect("https://res.cloudinary.com");
   preload(HERO_POSTER, { as: "image", fetchPriority: "high" });
@@ -468,35 +472,37 @@ export default function AiLandingPage() {
         </section>
 
         {/* -------------------------------------------------------- Guides -- */}
-        <section aria-labelledby="guides-heading" className="bg-canvas">
-          <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-overline font-bold text-accent uppercase">Route guides</p>
-                <h2 id="guides-heading" className="mt-3 text-h1 text-balance">
-                  Exactly what each route takes.
-                </h2>
-                <p className="mt-3 max-w-xl text-body-l leading-relaxed text-muted">
-                  Step-by-step visa guides for applying from Nigeria, every rule linked to its
-                  official source.
-                </p>
+        {guides.length > 0 && (
+          <section aria-labelledby="guides-heading" className="bg-canvas">
+            <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-overline font-bold text-accent uppercase">Route guides</p>
+                  <h2 id="guides-heading" className="mt-3 text-h1 text-balance">
+                    Exactly what each route takes.
+                  </h2>
+                  <p className="mt-3 max-w-xl text-body-l leading-relaxed text-muted">
+                    Step-by-step visa guides for applying from Nigeria, every rule linked to its
+                    official source.
+                  </p>
+                </div>
+                <Button asChild variant="tertiary">
+                  <Link href="/ai/articles">
+                    <ArrowRight aria-hidden className="size-4" />
+                    All visa guides
+                  </Link>
+                </Button>
               </div>
-              <Button asChild variant="tertiary">
-                <Link href="/ai/articles">
-                  <ArrowRight aria-hidden className="size-4" />
-                  All visa guides
-                </Link>
-              </Button>
+              <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {guides.slice(0, 4).map((post) => (
+                  <li key={post.slug}>
+                    <ArticleCard post={post} />
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {featuredArticles().map((article) => (
-                <li key={article.slug}>
-                  <ArticleCard article={article} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* --------------------------------------------------------- Tools -- */}
         <section id="tools" className="bg-canvas">

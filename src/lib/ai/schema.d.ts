@@ -6816,6 +6816,8 @@ export interface components {
             readonly published_by_name: string;
             /** Format: uri */
             hero_image?: string | null;
+            /** @description An image hosted elsewhere (e.g. Unsplash). Used when no image is uploaded. */
+            hero_image_url?: string;
             /** @description What the image shows. Required if there is an image — a decorative hero is not a thing on an article. */
             hero_alt?: string;
             /** @description Falls back to the title. Search engines truncate near 60. */
@@ -6863,6 +6865,8 @@ export interface components {
             tag_ids?: string[];
             /** Format: binary */
             hero_image?: string | null;
+            /** @description An image hosted elsewhere (e.g. Unsplash). Used when no image is uploaded. */
+            hero_image_url?: string;
             /** @description What the image shows. Required if there is an image — a decorative hero is not a thing on an article. */
             hero_alt?: string;
             /** @description Falls back to the title. Search engines truncate near 60. */
@@ -10690,6 +10694,8 @@ export interface components {
             tag_ids?: string[];
             /** Format: binary */
             hero_image?: string | null;
+            /** @description An image hosted elsewhere (e.g. Unsplash). Used when no image is uploaded. */
+            hero_image_url?: string;
             /** @description What the image shows. Required if there is an image — a decorative hero is not a thing on an article. */
             hero_alt?: string;
             /** @description Falls back to the title. Search engines truncate near 60. */

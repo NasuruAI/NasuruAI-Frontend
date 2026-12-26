@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { LINK_PATTERN } from "@/lib/articles/text";
+import { LINK_PATTERN } from "@/lib/blog";
 
 /**
  * Guide text with inline `[label](href)` links, so each action links to the
